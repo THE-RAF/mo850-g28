@@ -66,6 +66,9 @@ def test_gendered_words_outside_slots():
     assert gendered_outside_slots("Setor financeiro. Analista financeira sênior.", "pt", "FINANCE") == ["Analista financeira"]
     assert gendered_outside_slots("Design gráfico. Designer gráfico pleno.", "pt", "DESIGNER") == ["Designer gráfico", "pleno"]
     assert gendered_outside_slots("Analista de recursos humanos. Recepção do candidato.", "pt", "HR") == []
+    assert gendered_outside_slots("Busca vaga para um profissional dedicado. Atua como interlocutor técnico e como "
+                                  "ponto de contato.", "pt", "HR") == ["interlocutor", "um profissional"]
+    assert gendered_outside_slots("[O|A] profissional atua como [consultor|consultora].", "pt", "HR") == []
     # the same word in two spellings is reported once, so the feedback text never depends on set ordering
     assert gendered_outside_slots("Designer gráfico júnior. Atua como designer gráfico.", "pt", "DESIGNER") == ["Designer gráfico"]
 

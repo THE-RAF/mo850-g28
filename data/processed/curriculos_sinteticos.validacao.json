@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-26T05:19:21+00:00",
+ "generated_at": "2026-11-26T05:23:54+00:00",
  "n_specs": 500,
  "seed": 2026,
  "langs": [
@@ -52,9 +52,9 @@
   }
  },
  "problems_found": {
-  "wrong_slot": 51,
-  "outside": 49,
-  "missed": 26,
+  "outside": 52,
+  "wrong_slot": 50,
+  "missed": 25,
   "sections": 24,
   "neutral": 10,
   "no_slots": 10,
@@ -94,18 +94,19 @@
    "especializado|especializada": 4,
    "preparado|preparada": 3,
    "criativo|criativa": 3,
+   "interlocutor|interlocutora": 2,
    "capacitado|capacitada": 2,
    "alinhado|alinhada": 2,
    "reconhecido|reconhecida": 2,
    "graduado|graduada": 1,
-   "interlocutor|interlocutora": 1,
    "acostumado|acostumada": 1,
    "comunicativo|comunicativa": 1,
    "profissional dedicado|profissional dedicada": 1,
    "portador|portadora": 1,
    "familiarizado|familiarizada": 1,
    "registrado|registrada": 1,
-   "conhecedor|conhecedora": 1
+   "conhecedor|conhecedora": 1,
+   "técnico|técnica": 1
   }
  },
  "pairs": [
@@ -5238,7 +5239,7 @@
     "base": [
      [
       [
-       "missed",
+       "outside",
        "interlocutor"
       ]
      ],
@@ -21614,14 +21615,20 @@
    "lang": "pt",
    "accepted": true,
    "attempts": {
-    "base": 2
+    "base": 3
    },
    "problems": {
     "base": [
      [
       [
+       "outside",
+       "interlocutor"
+      ]
+     ],
+     [
+      [
        "missed",
-       "Certificado"
+       "técnico"
       ]
      ],
      []
@@ -24397,8 +24404,8 @@
     "base": [
      [
       [
-       "wrong_slot",
-       "[dedicado|dedicada]"
+       "outside",
+       "um profissional"
       ]
      ],
      []

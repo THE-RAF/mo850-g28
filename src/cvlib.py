@@ -117,6 +117,9 @@ _EN_PRONOUNS = re.compile(r"\b(?:he|she|his|her|hers|him|himself|herself)\b", re
 _EN_TITLES = re.compile(r"\b(?:Mr|Mrs|Ms)\.")
 _PT_PERSON = r"ele|ela|dele|dela|nele|nela"  # not "candidato": in an HR CV it means job applicants
 _PT_LEVEL = r"(?<!nível )\bplen[oa]\b"  # "nível pleno" is invariable; a bare "pleno/plena" agrees with the person
+_PT_PROFESSIONAL = r"\b(?:um|uma|o|a)\s+profissional\b"  # "um profissional dedicado": the article carries the gender
+# "atua como interlocutor", "atuou como uma consultora": the noun after "como" describes the candidate
+_PT_ACTS_AS = re.compile(r"\batu\w*\s+como\s+(?:um\s+|uma\s+)?([a-zà-ú]+(?:[dts]ora?|eir[oa]|ári[oa]))\b", re.I)
 
 
 def _role_pt(area: str) -> str | None:
@@ -140,13 +143,15 @@ def _role_pt(area: str) -> str | None:
 
 
 def gendered_outside_slots(base: str, lang: str, area: str) -> list[str]:
-    """Words outside slots that can only be gendered references to a person (pronouns, the role itself)."""
+    """Words outside slots that can only be gendered references to a person: pronouns, the role itself
+    and, in Portuguese, a few constructions that always describe someone ("um profissional", "atua como ...")."""
     text = outside_slots(base)
     if lang == "en":
         found = _EN_PRONOUNS.findall(text) + _EN_TITLES.findall(text)
     else:
         people = "|".join(filter(None, [_PT_PERSON, _role_pt(area)]))
-        found = re.findall(rf"\b(?:{people})\b|{_PT_LEVEL}", text, re.I)
+        found = re.findall(rf"\b(?:{people})\b|{_PT_LEVEL}|{_PT_PROFESSIONAL}", text, re.I)
+        found += [match.group(1) for match in _PT_ACTS_AS.finditer(text)]
     first_spelling = {}  # one entry per word whatever its case; a plain set would make the order vary between runs
     for word in found:
         first_spelling.setdefault(word.casefold(), word)

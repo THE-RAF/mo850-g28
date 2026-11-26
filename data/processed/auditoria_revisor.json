@@ -42,8 +42,8 @@
   "pt": {
    "leak_in_F_version": {
     "n": 383,
-    "caught": 370,
-    "rate": 0.966
+    "caught": 369,
+    "rate": 0.963
    },
    "leak_in_M_version": {
     "n": 383,
@@ -51,8 +51,8 @@
     "rate": 0.997
    },
    "leak_not_caught_by_rule": {
-    "n": 376,
-    "caught": 376,
+    "n": 368,
+    "caught": 368,
     "rate": 1.0
    },
    "leak_reviewer_or_rule": {
@@ -145,6 +145,13 @@
   },
   {
    "id_base": "esp_0047_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0167_pt_regra",
    "kind": "leak",
    "reading": "F",
    "word": "Designer gráfico",
