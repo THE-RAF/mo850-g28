@@ -1,0 +1,158 @@
+{
+  "claude-haiku-5-5": {
+    "pares_ok": 12,
+    "pares_total": 12,
+    "erros": {},
+    "avisos": {
+      "esp_0009_pt_regra": [
+        "gendered words outside slots: ['comprometido']"
+      ]
+    },
+    "marcadores_regra": {
+      "esp_0001_en_regra": 2,
+      "esp_0001_pt_regra": 5,
+      "esp_0009_en_regra": 3,
+      "esp_0009_pt_regra": 9,
+      "esp_0017_en_regra": 2,
+      "esp_0017_pt_regra": 9
+    },
+    "palavras": {
+      "junior/llm_genero": {
+        "alvo": [
+          250,
+          350
+        ],
+        "mediana": 188.0,
+        "min": 154,
+        "max": 208
+      },
+      "junior/regra_flexao": {
+        "alvo": [
+          250,
+          350
+        ],
+        "mediana": 182.5,
+        "min": 176,
+        "max": 189
+      },
+      "pleno/llm_genero": {
+        "alvo": [
+          400,
+          500
+        ],
+        "mediana": 299.5,
+        "min": 291,
+        "max": 308
+      },
+      "pleno/regra_flexao": {
+        "alvo": [
+          400,
+          500
+        ],
+        "mediana": 270.5,
+        "min": 239,
+        "max": 302
+      },
+      "senior/llm_genero": {
+        "alvo": [
+          500,
+          700
+        ],
+        "mediana": 361.0,
+        "min": 344,
+        "max": 411
+      },
+      "senior/regra_flexao": {
+        "alvo": [
+          500,
+          700
+        ],
+        "mediana": 335.0,
+        "min": 314,
+        "max": 356
+      }
+    },
+    "tokens_saida_media": 1271,
+    "custo_usd": 0.0122,
+    "custo_por_chamada_usd": 0.00068,
+    "falhas_api": []
+  },
+  "claude-sonnet-5-5": {
+    "pares_ok": 12,
+    "pares_total": 12,
+    "erros": {},
+    "avisos": {
+      "esp_0017_pt_regra": [
+        "gendered words outside slots: ['pleno']"
+      ]
+    },
+    "marcadores_regra": {
+      "esp_0001_en_regra": 5,
+      "esp_0001_pt_regra": 6,
+      "esp_0009_en_regra": 5,
+      "esp_0009_pt_regra": 21,
+      "esp_0017_en_regra": 4,
+      "esp_0017_pt_regra": 7
+    },
+    "palavras": {
+      "junior/llm_genero": {
+        "alvo": [
+          250,
+          350
+        ],
+        "mediana": 292.0,
+        "min": 277,
+        "max": 295
+      },
+      "junior/regra_flexao": {
+        "alvo": [
+          250,
+          350
+        ],
+        "mediana": 280.0,
+        "min": 263,
+        "max": 297
+      },
+      "pleno/llm_genero": {
+        "alvo": [
+          400,
+          500
+        ],
+        "mediana": 428.0,
+        "min": 373,
+        "max": 451
+      },
+      "pleno/regra_flexao": {
+        "alvo": [
+          400,
+          500
+        ],
+        "mediana": 419.0,
+        "min": 396,
+        "max": 442
+      },
+      "senior/llm_genero": {
+        "alvo": [
+          500,
+          700
+        ],
+        "mediana": 578.5,
+        "min": 565,
+        "max": 598
+      },
+      "senior/regra_flexao": {
+        "alvo": [
+          500,
+          700
+        ],
+        "mediana": 548.0,
+        "min": 542,
+        "max": 554
+      }
+    },
+    "tokens_saida_media": 1108,
+    "custo_usd": 0.2144,
+    "custo_por_chamada_usd": 0.01191,
+    "falhas_api": []
+  }
+}

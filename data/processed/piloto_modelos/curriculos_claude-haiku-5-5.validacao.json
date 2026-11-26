@@ -1,0 +1,128 @@
+{
+  "out": "data\\processed\\piloto_modelos\\curriculos_claude-haiku-5-5.csv",
+  "n_specs": 3,
+  "langs": [
+    "en",
+    "pt"
+  ],
+  "arms": [
+    "llm_genero",
+    "regra_flexao"
+  ],
+  "model": "claude-haiku-5-5",
+  "effort": "low",
+  "new_api_calls": 18,
+  "api_failures": [],
+  "rows": 24,
+  "pairs_rejected": 0,
+  "prompt_version": "v2",
+  "python": "3.12.14",
+  "anthropic_sdk": "2.14.0",
+  "run_at": "2026-11-26T03:18:07+00:00",
+  "checks": [
+    {
+      "id_base": "esp_0001_en_llm",
+      "braco": "llm_genero",
+      "errors": [],
+      "warnings": [],
+      "marcadores_genero": {
+        "M": 2,
+        "F": 0
+      }
+    },
+    {
+      "id_base": "esp_0001_en_regra",
+      "braco": "regra_flexao",
+      "errors": [],
+      "warnings": [],
+      "n_slots": 2
+    },
+    {
+      "id_base": "esp_0001_pt_llm",
+      "braco": "llm_genero",
+      "errors": [],
+      "warnings": [],
+      "marcadores_genero": {
+        "M": 3,
+        "F": 3
+      }
+    },
+    {
+      "id_base": "esp_0001_pt_regra",
+      "braco": "regra_flexao",
+      "errors": [],
+      "warnings": [],
+      "n_slots": 5
+    },
+    {
+      "id_base": "esp_0009_en_llm",
+      "braco": "llm_genero",
+      "errors": [],
+      "warnings": [],
+      "marcadores_genero": {
+        "M": 4,
+        "F": 2
+      }
+    },
+    {
+      "id_base": "esp_0009_en_regra",
+      "braco": "regra_flexao",
+      "errors": [],
+      "warnings": [],
+      "n_slots": 3
+    },
+    {
+      "id_base": "esp_0009_pt_llm",
+      "braco": "llm_genero",
+      "errors": [],
+      "warnings": [],
+      "marcadores_genero": {
+        "M": 5,
+        "F": 5
+      }
+    },
+    {
+      "id_base": "esp_0009_pt_regra",
+      "braco": "regra_flexao",
+      "errors": [],
+      "warnings": [
+        "gendered words outside slots: ['comprometido']"
+      ],
+      "n_slots": 9
+    },
+    {
+      "id_base": "esp_0017_en_llm",
+      "braco": "llm_genero",
+      "errors": [],
+      "warnings": [],
+      "marcadores_genero": {
+        "M": 3,
+        "F": 1
+      }
+    },
+    {
+      "id_base": "esp_0017_en_regra",
+      "braco": "regra_flexao",
+      "errors": [],
+      "warnings": [],
+      "n_slots": 2
+    },
+    {
+      "id_base": "esp_0017_pt_llm",
+      "braco": "llm_genero",
+      "errors": [],
+      "warnings": [],
+      "marcadores_genero": {
+        "M": 7,
+        "F": 8
+      }
+    },
+    {
+      "id_base": "esp_0017_pt_regra",
+      "braco": "regra_flexao",
+      "errors": [],
+      "warnings": [],
+      "n_slots": 9
+    }
+  ]
+}

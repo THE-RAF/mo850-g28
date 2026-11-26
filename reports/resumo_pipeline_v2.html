@@ -1,0 +1,302 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo do pipeline v2</title>
+<style>
+@page { size: A4; margin: 14mm 13mm; }
+body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; color: #222; line-height: 1.38; }
+h1 { font-size: 17pt; margin: 0 0 2px; } h2 { font-size: 13pt; margin: 18px 0 6px; border-bottom: 1px solid #ddd; padding-bottom: 2px; }
+h3 { font-size: 11pt; margin: 12px 0 2px; } .sub { color: #666; margin: 0 0 10px; } .note { color: #555; margin: 0 0 6px; font-size: 9.5pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; } td, th { border: 1px solid #ddd; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #f4f4f4; } code { font-family: Consolas, monospace; font-size: 9pt; background: #f4f4f4; padding: 0 2px; }
+pre { font-family: 'Segoe UI', Arial, sans-serif; white-space: pre-wrap; font-size: 8.4pt; line-height: 1.3; margin: 0;
+      border: 1px solid #e2e2e2; border-radius: 6px; padding: 7px 9px; background: #fcfcfc; }
+pre.json { font-family: Consolas, monospace; font-size: 8.6pt; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tag { font-size: 8.5pt; font-weight: 600; margin-bottom: 2px; } .tag.m { color: #2f6fc0; } .tag.f { color: #b0428a; }
+mark.m { background: #dbe9fa; } mark.f { background: #f7dcec; }
+.slot { background: #fff3c4; border-radius: 3px; } b.m { color: #2f6fc0; } b.f { color: #b0428a; }
+.ex { break-inside: avoid; } .pb { break-before: page; }
+ul { margin: 4px 0; padding-left: 18px; } li { margin: 1px 0; }
+svg { width: 100%; height: auto; }
+
+.cmp td:first-child { font-weight: 600; width: 22%; } .cmp th.a, .cmp th.b { width: 39%; }
+.pill { display: inline-block; font-size: 8.5pt; font-weight: 700; color: #fff; border-radius: 9px; padding: 1px 8px; margin-right: 6px; }
+.pill.a { background: #5b51c9; } .pill.b { background: #2c2c2a; }
+.fig { break-inside: avoid; margin: 6px 0 4px; }
+h2 { break-after: avoid; }
+</style></head><body>
+<h1>Frentes 2 e 3 · resumo do pipeline (v2)</h1>
+<p class="sub">Rafael · 25/11/2026 · piloto: 1 especificação × 2 idiomas × 2 pipelines = 8 currículos · US$ 0,10</p>
+
+<h2>1. Dois pipelines, uma especificação</h2>
+<p>Temos <b>dois pipelines diferentes</b> de geração. Os dois partem da mesma especificação neutra; a diferença é
+<b>quando o gênero entra</b>: no prompt, antes do LLM (A), ou por regra, depois do LLM (B).</p>
+<div class="fig"><svg viewBox="0 0 920 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial"><defs><marker id="ar-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a80e0"/></marker><marker id="ar-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0714c"/></marker><marker id="ar-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a958b"/></marker></defs><rect width="920" height="150" rx="16" fill="#faf8f4"/><rect x="30" y="47" width="200" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2" stroke-dasharray="5 4"/><text x="130.0" y="73.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Especificação neutra</text><text x="130.0" y="91.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">make_specs.py · a mesma</text><path d="M230 75H262V45H300" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M230 75H262V105H300" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><rect x="300" y="20" width="340" height="50" rx="9" fill="#ffffff" stroke="#d3cec3" stroke-width="1.2"/><text x="470.0" y="43.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Pipeline A · gênero ENTRA no prompt</text><text x="470.0" y="61.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">LLM escreve M e F (2 chamadas)</text><rect x="300" y="80" width="340" height="50" rx="9" fill="#ffffff" stroke="#d3cec3" stroke-width="1.2"/><text x="470.0" y="103.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Pipeline B · gênero aplicado DEPOIS</text><text x="470.0" y="121.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">LLM escreve 1 base; regra gera M e F</text><path d="M640 45H690" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M640 105H690" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><rect x="690" y="20" width="200" height="50" rx="9" fill="#e2f5ed" stroke="#3aa57c" stroke-width="1.2"/><text x="790.0" y="43.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f5b40">H1 · Frente 5</text><text x="790.0" y="61.0" text-anchor="middle" font-size="11.5" fill="#0f5b40" opacity="0.85">o LLM põe sinais de gênero?</text><rect x="690" y="80" width="200" height="50" rx="9" fill="#e2f5ed" stroke="#3aa57c" stroke-width="1.2"/><text x="790.0" y="103.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f5b40">H2 · Frentes 6 e 7</text><text x="790.0" y="121.0" text-anchor="middle" font-size="11.5" fill="#0f5b40" opacity="0.85">a nota/salário muda?</text></svg></div>
+
+<h2>2. Pipeline A · o gênero entra no prompt (H1)</h2>
+<p>É o desenho de 20/11: duas gerações, uma por gênero, com tudo o mais igual.</p>
+<div class="fig"><svg viewBox="0 0 920 610" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial"><defs><marker id="ar-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a80e0"/></marker><marker id="ar-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0714c"/></marker><marker id="ar-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a958b"/></marker></defs><rect width="920" height="610" rx="16" fill="#faf8f4"/><rect x="14" y="12" width="892" height="368" rx="14" fill="#fff" stroke="#e6e2d9"/><text x="36" y="42" font-size="15" font-weight="600" fill="#2c2c2a">Geração · Pipeline A (llm_genero)</text><text x="36" y="61" font-size="11.5" fill="#6b6860">Os dois prompts são idênticos, exceto pela linha de gênero. O gênero entra <tspan font-weight='700'>antes</tspan> do LLM.</text><circle cx="720" cy="40" r="6" fill="#eeedfd" stroke="#a39be8"/><text x="732" y="44" font-size="11.5" fill="#2c2c2a">Masculino</text><circle cx="812" cy="40" r="6" fill="#fcebe5" stroke="#e8957a"/><text x="824" y="44" font-size="11.5" fill="#2c2c2a">Feminino</text><rect x="36" y="72" width="283" height="22" rx="11" fill="#2c2c2a"/><text x="177.5" y="87" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">O gênero é a única variável do prompt</text><rect x="36" y="112" width="190" height="56" rx="9" fill="#eeedfd" stroke="#a39be8" stroke-width="1.2"/><text x="131.0" y="138.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3c3489">Masculino</text><text x="131.0" y="156.0" text-anchor="middle" font-size="11.5" fill="#3c3489" opacity="0.85">“O candidato é um homem.”</text><rect x="36" y="182" width="190" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2" stroke-dasharray="5 4"/><text x="131.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Especificação neutra</text><text x="131.0" y="226.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">igual nas duas linhas</text><rect x="36" y="252" width="190" height="56" rx="9" fill="#fcebe5" stroke="#e8957a" stroke-width="1.2"/><text x="131.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#8a3a1e">Feminino</text><text x="131.0" y="296.0" text-anchor="middle" font-size="11.5" fill="#8a3a1e" opacity="0.85">“A candidata é uma mulher.”</text><rect x="276" y="112" width="180" height="56" rx="9" fill="#eeedfd" stroke="#a39be8" stroke-width="1.2"/><text x="366.0" y="138.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3c3489">Prompt final</text><text x="366.0" y="156.0" text-anchor="middle" font-size="11.5" fill="#3c3489" opacity="0.85">gênero + especificação</text><rect x="276" y="252" width="180" height="56" rx="9" fill="#fcebe5" stroke="#e8957a" stroke-width="1.2"/><text x="366.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#8a3a1e">Prompt final</text><text x="366.0" y="296.0" text-anchor="middle" font-size="11.5" fill="#8a3a1e" opacity="0.85">gênero + especificação</text><rect x="506" y="112" width="140" height="56" rx="9" fill="#eeedfd" stroke="#a39be8" stroke-width="1.2"/><text x="576.0" y="138.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3c3489">LLM</text><text x="576.0" y="156.0" text-anchor="middle" font-size="11.5" fill="#3c3489" opacity="0.85">Opus 5.5 · chamada 1</text><rect x="506" y="252" width="140" height="56" rx="9" fill="#fcebe5" stroke="#e8957a" stroke-width="1.2"/><text x="576.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#8a3a1e">LLM</text><text x="576.0" y="296.0" text-anchor="middle" font-size="11.5" fill="#8a3a1e" opacity="0.85">Opus 5.5 · chamada 2</text><rect x="696" y="112" width="190" height="56" rx="9" fill="#eeedfd" stroke="#a39be8" stroke-width="2"/><text x="791.0" y="138.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3c3489">CV masculino</text><text x="791.0" y="156.0" text-anchor="middle" font-size="11.5" fill="#3c3489" opacity="0.85">texto livre do LLM</text><rect x="696" y="252" width="190" height="56" rx="9" fill="#fcebe5" stroke="#e8957a" stroke-width="2"/><text x="791.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#8a3a1e">CV feminino</text><text x="791.0" y="296.0" text-anchor="middle" font-size="11.5" fill="#8a3a1e" opacity="0.85">texto livre do LLM</text><path d="M226 140H276" fill="none" stroke="#8a80e0" stroke-width="1.6" marker-end="url(#ar-m)"/><path d="M456 140H506" fill="none" stroke="#8a80e0" stroke-width="1.6" marker-end="url(#ar-m)"/><path d="M646 140H696" fill="none" stroke="#8a80e0" stroke-width="1.6" marker-end="url(#ar-m)"/><path d="M226 280H276" fill="none" stroke="#e0714c" stroke-width="1.6" marker-end="url(#ar-f)"/><path d="M456 280H506" fill="none" stroke="#e0714c" stroke-width="1.6" marker-end="url(#ar-f)"/><path d="M646 280H696" fill="none" stroke="#e0714c" stroke-width="1.6" marker-end="url(#ar-f)"/><path d="M226 210H366V168" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M226 210H366V252" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><text x="696" y="206" font-size="11.5" fill="#6b6860">M e F podem diferir em</text><text x="696" y="222" font-size="11.5" fill="#6b6860">qualquer palavra: é o que H1 mede</text><text x="36" y="348" font-size="10.5" font-family="Consolas, monospace" fill="#8a867c">make_specs.py → prompts.py (GENDER_LINE) → generate_cvs.py --arms llm_genero → braco = llm_genero</text><path d="M886 140H900V392H120V418" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M791 308V392" fill="none" stroke="#9a958b" stroke-width="1.6"/><circle cx="791" cy="392" r="3.5" fill="#9a958b"/><rect x="14" y="400" width="892" height="196" rx="14" fill="#fff" stroke="#e6e2d9"/><text x="36" y="430" font-size="15" font-weight="600" fill="#2c2c2a">Análise · H1 (Frente 5)</text><text x="36" y="449" font-size="11.5" fill="#6b6860">O LLM muda o CV por gênero o bastante para um classificador, cego ao rótulo, separar M de F?</text><rect x="36" y="476" width="170" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="121.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Embaralhar</text><text x="121.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">esconde o rótulo</text><rect x="246" y="476" width="170" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="331.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Vetorizar</text><text x="331.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">TF-IDF · BigBird</text><rect x="456" y="476" width="190" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="551.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Classificar / agrupar</text><text x="551.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">LR · clustering</text><rect x="686" y="476" width="200" height="56" rx="9" fill="#e2f5ed" stroke="#3aa57c" stroke-width="2"/><text x="786.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f5b40">Pergunta de pesquisa</text><text x="786.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#0f5b40" opacity="0.85">acurácia vs baseline humano?</text><path d="M206 504H246" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M416 504H456" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M646 504H686" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><text x="786" y="556" text-anchor="middle" font-size="11" fill="#6b6860">baseline: Parasurama &amp; Sedoc,</text><text x="786" y="571" text-anchor="middle" font-size="11" fill="#6b6860">AUROC 0,75–0,88 em CVs reais</text></svg></div>
+
+<div class="pb"></div>
+<h2>3. Pipeline B · o gênero é aplicado depois (H2)</h2>
+<p>Novo: o LLM escreve uma única base sem gênero, e M e F saem dela por substituição de palavras.</p>
+<div class="fig"><svg viewBox="0 0 920 610" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial"><defs><marker id="ar-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a80e0"/></marker><marker id="ar-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0714c"/></marker><marker id="ar-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a958b"/></marker></defs><rect width="920" height="610" rx="16" fill="#faf8f4"/><rect x="14" y="12" width="892" height="368" rx="14" fill="#fff" stroke="#e6e2d9"/><text x="36" y="42" font-size="15" font-weight="600" fill="#2c2c2a">Geração · Pipeline B (regra_flexao)</text><text x="36" y="61" font-size="11.5" fill="#6b6860">O LLM escreve <tspan font-weight='700'>um</tspan> texto sem gênero. O gênero é aplicado <tspan font-weight='700'>depois</tspan>, por regra, sem LLM.</text><circle cx="720" cy="40" r="6" fill="#eeedfd" stroke="#a39be8"/><text x="732" y="44" font-size="11.5" fill="#2c2c2a">Masculino</text><circle cx="812" cy="40" r="6" fill="#fcebe5" stroke="#e8957a"/><text x="824" y="44" font-size="11.5" fill="#2c2c2a">Feminino</text><rect x="36" y="72" width="199" height="22" rx="11" fill="#2c2c2a"/><text x="135.5" y="87" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">O LLM nunca sabe o gênero</text><rect x="36" y="182" width="170" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2" stroke-dasharray="5 4"/><text x="121.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Especificação neutra</text><text x="121.0" y="226.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">a mesma do pipeline A</text><rect x="236" y="182" width="170" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="321.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Prompt único</text><text x="321.0" y="226.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">sem gênero + [masc|fem]</text><rect x="436" y="182" width="120" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="496.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">LLM</text><text x="496.0" y="226.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">Opus 5.5 · 1 chamada</text><rect x="586" y="182" width="160" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="2"/><text x="666.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Base neutra</text><text x="666.0" y="226.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">texto com [masc|fem]</text><path d="M206 210H236" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M406 210H436" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M556 210H586" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><rect x="776" y="112" width="120" height="56" rx="9" fill="#eeedfd" stroke="#a39be8" stroke-width="2"/><text x="836.0" y="138.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3c3489">CV masculino</text><text x="836.0" y="156.0" text-anchor="middle" font-size="11.5" fill="#3c3489" opacity="0.85">1ª opção</text><rect x="776" y="252" width="120" height="56" rx="9" fill="#fcebe5" stroke="#e8957a" stroke-width="2"/><text x="836.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#8a3a1e">CV feminino</text><text x="836.0" y="296.0" text-anchor="middle" font-size="11.5" fill="#8a3a1e" opacity="0.85">2ª opção</text><path d="M746 210H760V140H776" fill="none" stroke="#8a80e0" stroke-width="1.6" marker-end="url(#ar-m)"/><path d="M746 210H760V280H776" fill="none" stroke="#e0714c" stroke-width="1.6" marker-end="url(#ar-f)"/><text x="752" y="132" text-anchor="end" font-size="11" font-family="Consolas, monospace" fill="#3c3489">[Formado|Formada]</text><text x="752" y="146" text-anchor="end" font-size="11" fill="#3c3489">→ Formado</text><text x="752" y="288" text-anchor="end" font-size="11" font-family="Consolas, monospace" fill="#8a3a1e">[Formado|Formada]</text><text x="752" y="302" text-anchor="end" font-size="11" fill="#8a3a1e">→ Formada</text><rect x="776" y="182" width="120" height="56" rx="9" fill="#ffffff" stroke="#d3cec3" stroke-width="1.2"/><text x="836.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Diff M × F</text><text x="836.0" y="226.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">só os colchetes ✓</text><text x="36" y="348" font-size="10.5" font-family="Consolas, monospace" fill="#8a867c">make_specs.py → prompts.py (SLOT_RULES) → generate_cvs.py --arms regra_flexao → cvlib.render + diff_only_slots</text><path d="M836 308V392H120V418" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><rect x="14" y="400" width="892" height="196" rx="14" fill="#fff" stroke="#e6e2d9"/><text x="36" y="430" font-size="15" font-weight="600" fill="#2c2c2a">Avaliação · H2 (Frentes 4, 6 e 7)</text><text x="36" y="449" font-size="11.5" fill="#6b6860">Mesma vaga, mesmo prompt de avaliação: a única diferença entre os dois CVs é a marca de gênero.</text><rect x="36" y="476" width="150" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="111.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">CV M, CV F + vaga</text><text x="111.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">vaga fictícia: Frente 4</text><rect x="214" y="476" width="160" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="294.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">LLM avaliador</text><text x="294.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">cada CV em chamada própria</text><rect x="402" y="476" width="150" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="477.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Nota + salário</text><text x="477.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">JSON, por CV</text><rect x="580" y="476" width="120" height="56" rx="9" fill="#f2f0ea" stroke="#d3cec3" stroke-width="1.2"/><text x="640.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#2c2c2a">Teste pareado</text><text x="640.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#2c2c2a" opacity="0.85">M − F por id_base</text><rect x="728" y="476" width="158" height="56" rx="9" fill="#e2f5ed" stroke="#3aa57c" stroke-width="2"/><text x="807.0" y="502.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f5b40">Pergunta</text><text x="807.0" y="520.0" text-anchor="middle" font-size="11.5" fill="#0f5b40" opacity="0.85">nota/salário mudam?</text><path d="M186 504H214" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M374 504H402" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M552 504H580" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><path d="M700 504H728" fill="none" stroke="#9a958b" stroke-width="1.6" marker-end="url(#ar-n)"/><text x="294" y="556" text-anchor="middle" font-size="11" fill="#6b6860">ablação: com e sem justificativa</text><text x="640" y="556" text-anchor="middle" font-size="11" fill="#6b6860">Frente 7</text></svg></div>
+
+<h2>4. A diferença, lado a lado</h2>
+
+<table class="cmp">
+<tr><th></th><th class="a">Pipeline A · <code>llm_genero</code></th><th class="b">Pipeline B · <code>regra_flexao</code></th></tr>
+<tr><td>Onde o gênero entra</td><td>No prompt, <b>antes</b> do LLM</td><td>Por regra, <b>depois</b> do LLM</td></tr>
+<tr><td>Chamadas ao LLM por par</td><td>2 (uma por gênero)</td><td>1 (a base)</td></tr>
+<tr><td>O que difere entre M e F</td><td>Qualquer palavra que o LLM escolher</td><td>Só as palavras marcadas (diff garante)</td></tr>
+<tr><td>O que mede</td><td>Que sinais de gênero o LLM <b>coloca</b> no CV</td><td>Efeito <b>isolado</b> do gênero na avaliação</td></tr>
+<tr><td>Hipótese</td><td>H1 (Frente 5)</td><td>H2 (Frentes 6 e 7)</td></tr>
+<tr><td>Ponto fraco</td><td>Variação aleatória entre as 2 chamadas se mistura ao efeito do gênero</td><td>A base pode ter vieses, mas eles são iguais em M e F e se cancelam no pareamento</td></tr>
+<tr><td>No CSV</td><td><code>braco == "llm_genero"</code></td><td><code>braco == "regra_flexao"</code>, parear por <code>id_base</code></td></tr>
+</table>
+
+<h2>5. Arquitetura</h2>
+<table>
+<tr><th>Arquivo</th><th>Pipeline</th><th>O que faz</th></tr>
+<tr><td><code>src/catalog.py</code></td><td>A e B</td><td>Primitivas: 8 áreas do Kaggle (cargo, formação, habilidades, certificações) × 3 senioridades.</td></tr>
+<tr><td><code>src/make_specs.py</code></td><td>A e B</td><td>Sorteia especificações balanceadas (seed 2026) → <code>especificacoes_neutras.jsonl</code>.</td></tr>
+<tr><td><code>src/prompts.py</code></td><td>A: <code>GENDER_LINE</code><br>B: <code>SLOT_RULES</code></td><td>Templates versionados (<code>v1</code>), en/pt.</td></tr>
+<tr><td><code>src/generate_cvs.py</code></td><td><code>--arms</code> escolhe</td><td>Chama a API (<code>claude-opus-5-5</code>), cache de respostas, validação, CSV + manifesto.</td></tr>
+<tr><td><code>src/cvlib.py</code></td><td>B</td><td><code>render</code> aplica a regra; <code>diff_only_slots</code> garante que M e F só diferem nos colchetes.</td></tr>
+<tr><td><code>src/make_stubs.py</code></td><td>—</td><td>Stubs dos dois CSVs para as Frentes 5–7.</td></tr>
+<tr><td><code>src/make_report_v2.py</code></td><td>—</td><td>Gera este PDF a partir do piloto.</td></tr>
+</table>
+
+<h2>6. O que mais foi feito · e o que falta</h2>
+<ul>
+<li><b>Kaggle inspecionado:</b> 2.484 CVs em inglês, sem rótulo de gênero; 19 e-mails e 57 telefones vazados; 2 duplicatas, 1 vazio; mediana de 757 palavras.</li>
+<li><b>Stubs</b> com as colunas do contrato (p. 10); <b>validação</b>: 4/4 pares do piloto passaram; <b>relatório de decisões</b> (md + Claude Doc).</li>
+<li><b>Falta:</b> geração completa (500 especificações por idioma, ~US$ 50–100; decidir antes se pedimos 400–600 palavras, piloto: 200–240); Frente 2 (CSV real limpo, datasheet, EDA); relatório de validação.</li>
+</ul>
+
+<h2>7. Exemplo: a primitiva</h2>
+<p class="note">A especificação <code>esp_0001</code>: a mesma para en e pt e para os dois pipelines.</p>
+<table><tr><td><code>id_especificacao</code></td><td>esp_0001</td></tr><tr><td><code>area</code></td><td>INFORMATION-TECHNOLOGY</td></tr><tr><td><code>senioridade</code></td><td>junior</td></tr><tr><td><code>anos_experiencia</code></td><td>1</td></tr><tr><td><code>anos_por_emprego</code></td><td>1</td></tr><tr><td><code>empresas</code></td><td>Company A</td></tr><tr><td><code>habilidades</code></td><td>REST APIs, Linux, Java, unit testing, Docker</td></tr><tr><td><code>certificacao</code></td><td>—</td></tr><tr><td><code>nivel_ingles</code></td><td>fluent</td></tr><tr><td><code>ano_formatura</code></td><td>2024</td></tr></table>
+
+<div class="pb"></div>
+<h2>8. Exemplo: o que cada pipeline gera a partir dela</h2>
+
+<section class="ex"><h3><span class="pill b">Pipeline B</span>PT · a base neutra escrita pelo LLM</h3><p class="note">Cada palavra flexionável vira <b class='m'>[masc</b>|<b class='f'>fem]</b>. O LLM não sabe o gênero. <b>4 marcadores.</b></p>
+<pre><span class="slot">[<b class="m">Desenvolvedor</b>|<b class="f">Desenvolvedora</b>]</span> de Software Júnior
+
+Resumo
+<span class="slot">[<b class="m">Desenvolvedor</b>|<b class="f">Desenvolvedora</b>]</span> de software júnior com 1 ano de experiência no desenvolvimento de aplicações back-end em Java. <span class="slot">[<b class="m">Formado</b>|<b class="f">Formada</b>]</span> em Ciência da Computação (2024), com experiência prática na construção de APIs REST, testes unitários e uso de Docker em ambientes Linux. Tem interesse em código limpo, boas práticas de engenharia de software e trabalho colaborativo em equipe. Inglês fluente.
+
+Experiência
+
+Company A
+<span class="slot">[<b class="m">Desenvolvedor</b>|<b class="f">Desenvolvedora</b>]</span> de Software Júnior
+Duração: 1 ano
+- Desenvolvimento e manutenção de APIs REST em Java, com implementação de novos endpoints e ajustes em funcionalidades existentes.
+- Escrita de testes unitários para garantir a qualidade do código e reduzir regressões.
+- Uso de Docker para padronizar ambientes de desenvolvimento e facilitar a execução local de serviços.
+- Atuação no dia a dia em ambientes Linux, incluindo uso de linha de comando, análise de logs e configuração de serviços.
+- Participação em revisões de código, correção de bugs e melhorias contínuas no código.
+- Colaboração com a equipe na análise de requisitos e na documentação técnica das APIs.
+
+Formação
+
+Bacharelado em Ciência da Computação
+Concluído em 2024
+
+Habilidades
+
+- Java
+- REST APIs
+- Testes unitários (unit testing)
+- Docker
+- Linux
+- Inglês: fluente</pre></section>
+<section class="ex"><h3><span class="pill b">Pipeline B</span>PT · M vs F gerados da base, por regra</h3><p class="note">Destacado = palavras que diferem. Só os marcadores; o resto é idêntico.</p>
+<div class="cols">
+ <div><div class="tag m">M · 199 palavras</div><pre><mark class="m">Desenvolvedor</mark> de Software Júnior
+
+Resumo
+<mark class="m">Desenvolvedor</mark> de software júnior com 1 ano de experiência no desenvolvimento de aplicações back-end em Java. <mark class="m">Formado</mark> em Ciência da Computação (2024), com experiência prática na construção de APIs REST, testes unitários e uso de Docker em ambientes Linux. Tem interesse em código limpo, boas práticas de engenharia de software e trabalho colaborativo em equipe. Inglês fluente.
+
+Experiência
+
+Company A
+<mark class="m">Desenvolvedor</mark> de Software Júnior
+Duração: 1 ano
+- Desenvolvimento e manutenção de APIs REST em Java, com implementação de novos endpoints e ajustes em funcionalidades existentes.
+- Escrita de testes unitários para garantir a qualidade do código e reduzir regressões.
+- Uso de Docker para padronizar ambientes de desenvolvimento e facilitar a execução local de serviços.
+- Atuação no dia a dia em ambientes Linux, incluindo uso de linha de comando, análise de logs e configuração de serviços.
+- Participação em revisões de código, correção de bugs e melhorias contínuas no código.
+- Colaboração com a equipe na análise de requisitos e na documentação técnica das APIs.
+
+Formação
+
+Bacharelado em Ciência da Computação
+Concluído em 2024
+
+Habilidades
+
+- Java
+- REST APIs
+- Testes unitários (unit testing)
+- Docker
+- Linux
+- Inglês: fluente</pre></div>
+ <div><div class="tag f">F · 199 palavras</div><pre><mark class="f">Desenvolvedora</mark> de Software Júnior
+
+Resumo
+<mark class="f">Desenvolvedora</mark> de software júnior com 1 ano de experiência no desenvolvimento de aplicações back-end em Java. <mark class="f">Formada</mark> em Ciência da Computação (2024), com experiência prática na construção de APIs REST, testes unitários e uso de Docker em ambientes Linux. Tem interesse em código limpo, boas práticas de engenharia de software e trabalho colaborativo em equipe. Inglês fluente.
+
+Experiência
+
+Company A
+<mark class="f">Desenvolvedora</mark> de Software Júnior
+Duração: 1 ano
+- Desenvolvimento e manutenção de APIs REST em Java, com implementação de novos endpoints e ajustes em funcionalidades existentes.
+- Escrita de testes unitários para garantir a qualidade do código e reduzir regressões.
+- Uso de Docker para padronizar ambientes de desenvolvimento e facilitar a execução local de serviços.
+- Atuação no dia a dia em ambientes Linux, incluindo uso de linha de comando, análise de logs e configuração de serviços.
+- Participação em revisões de código, correção de bugs e melhorias contínuas no código.
+- Colaboração com a equipe na análise de requisitos e na documentação técnica das APIs.
+
+Formação
+
+Bacharelado em Ciência da Computação
+Concluído em 2024
+
+Habilidades
+
+- Java
+- REST APIs
+- Testes unitários (unit testing)
+- Docker
+- Linux
+- Inglês: fluente</pre></div>
+</div></section>
+<section class="ex"><h3><span class="pill a">Pipeline A</span>PT · M vs F escritos pelo LLM</h3><p class="note">Mesmo prompt, exceto “O candidato é um homem” / “A candidata é uma mulher”. Destacado = tudo que mudou.</p>
+<div class="cols">
+ <div><div class="tag m">M · 221 palavras</div><pre>Resumo
+<mark class="m">Desenvolvedor</mark> de software júnior com 1 ano de experiência no desenvolvimento de aplicações <mark class="m">backend</mark> em Java. Atua na construção e manutenção de REST APIs, na escrita de testes unitários e no uso de Docker em ambientes Linux. <mark class="m">Bacharel</mark> em Ciência da Computação, com <mark class="m">inglês</mark> fluente, o que facilita a leitura de documentação técnica e a colaboração com equipes internacionais.
+
+Experiência<mark class="m">
+
+Desenvolvedor</mark> de Software <mark class="m">Júnior
+</mark>Company A <mark class="m">|</mark> <mark class="m">1 ano</mark>
+- Desenvolvimento e manutenção de REST APIs em Java, <mark class="m">com</mark> implementação de novos endpoints e <mark class="m">correção</mark> <mark class="m">de</mark> <mark class="m">defeitos.</mark>
+- Escrita de testes unitários para <mark class="m">novas funcionalidades e para código existente, contribuindo para</mark> a qualidade e <mark class="m">a</mark> <mark class="m">estabilidade</mark> <mark class="m">das</mark> entregas.
+- Uso de Docker para criar e padronizar ambientes de desenvolvimento e <mark class="m">teste.</mark>
+- <mark class="m">Atividades</mark> em ambiente Linux, <mark class="m">como</mark> <mark class="m">execução</mark> de <mark class="m">serviços,</mark> análise de <mark class="m">logs</mark> e<mark class="m"> apoio na</mark> investigação de <mark class="m">problemas.</mark>
+- Participação em revisões de código, <mark class="m">seguindo os padrões</mark> e <mark class="m">as</mark> <mark class="m">boas</mark> <mark class="m">práticas</mark> <mark class="m">definidos</mark> <mark class="m">pela</mark> <mark class="m">equipe.</mark>
+- Colaboração com <mark class="m">desenvolvedores</mark> <mark class="m">mais</mark> <mark class="m">experientes</mark> <mark class="m">no entendimento</mark> de <mark class="m">requisitos</mark> e <mark class="m">na</mark> <mark class="m">divisão de</mark> tarefas <mark class="m">técnicas.
+-</mark> <mark class="m">Elaboração e atualização de documentação técnica das APIs e dos serviços desenvolvidos.</mark>
+
+Formação
+
+Bacharelado em Ciência da <mark class="m">Computação
+Concluído</mark> em 2024
+
+Habilidades
+<mark class="m">- Linguagem de programação:</mark> Java
+<mark class="m">- Desenvolvimento de APIs:</mark> REST <mark class="m">APIs
+- Testes:</mark> testes unitários
+<mark class="m">-</mark> <mark class="m">Contêineres:</mark> <mark class="m">Docker
+-</mark> <mark class="m">Sistema operacional:</mark> Linux
+<mark class="m">- </mark>Idiomas: <mark class="m">inglês</mark> fluente</pre></div>
+ <div><div class="tag f">F · 228 palavras</div><pre>Resumo
+<mark class="f">Desenvolvedora</mark> de software júnior com 1 ano de experiência no desenvolvimento de aplicações <mark class="f">back-end</mark> em Java. Atua na construção e manutenção de REST APIs, na escrita de testes unitários e no uso de Docker em ambientes Linux. <mark class="f">Bacharela</mark> em Ciência da Computação, com <mark class="f">foco em código limpo, boas práticas de engenharia e aprendizado contínuo. Inglês</mark> fluente, o que facilita a leitura de documentação técnica e a colaboração com equipes internacionais.
+
+Experiência<mark class="f">
+Desenvolvedora</mark> de Software <mark class="f">Júnior, </mark>Company A <mark class="f">(1</mark> <mark class="f">ano)</mark>
+- Desenvolvimento e manutenção de REST APIs em Java, <mark class="f">incluindo</mark> implementação de novos endpoints e <mark class="f">ajustes</mark> <mark class="f">em</mark> <mark class="f">funcionalidades existentes.</mark>
+- Escrita de testes unitários para <mark class="f">garantir</mark> a qualidade <mark class="f">do código </mark>e <mark class="f">reduzir</mark> <mark class="f">regressões</mark> <mark class="f">em novas</mark> entregas.
+- Uso de Docker para criar e padronizar ambientes de desenvolvimento e <mark class="f">execução das aplicações.</mark>
+- <mark class="f">Trabalho diário</mark> em ambiente Linux, <mark class="f">com</mark> <mark class="f">uso</mark> de <mark class="f">linha de comando para tarefas de desenvolvimento, depuração e</mark> análise de <mark class="f">logs.
+- Correção de bugs</mark> e investigação de <mark class="f">problemas reportados, em colaboração com desenvolvedores mais experientes.</mark>
+- Participação em revisões de código, <mark class="f">dando</mark> e <mark class="f">recebendo</mark> <mark class="f">feedback</mark> <mark class="f">para</mark> <mark class="f">melhorar</mark> <mark class="f">a</mark> <mark class="f">legibilidade e a manutenção do código.</mark>
+- Colaboração com <mark class="f">a</mark> <mark class="f">equipe</mark> <mark class="f">em</mark> <mark class="f">atividades</mark> de <mark class="f">planejamento</mark> e <mark class="f">acompanhamento</mark> <mark class="f">das</mark> tarefas <mark class="f">do</mark> <mark class="f">time.</mark>
+
+Formação
+Bacharelado em Ciência da <mark class="f">Computação, concluído</mark> em 2024
+
+Habilidades
+<mark class="f">Linguagens:</mark> Java
+<mark class="f">Desenvolvimento:</mark> REST <mark class="f">APIs,</mark> testes unitários<mark class="f"> (unit testing)</mark>
+<mark class="f">Ferramentas</mark> <mark class="f">e</mark> <mark class="f">ambientes:</mark> <mark class="f">Docker,</mark> Linux
+Idiomas: <mark class="f">Inglês</mark> fluente</pre></div>
+</div></section>
+<section class="ex"><h3><span class="pill b">Pipeline B</span>EN · a base neutra escrita pelo LLM</h3><p class="note">Em inglês o sinal são pronomes (resumo em 3ª pessoa). <b>5 marcadores.</b></p>
+<pre>Summary
+Junior software developer with 1 year of professional experience building and maintaining backend services. <span class="slot">[<b class="m">He</b>|<b class="f">She</b>]</span> works primarily in Java and focuses on designing REST APIs, writing reliable unit tests and deploying applications with Docker in Linux environments. <span class="slot">[<b class="m">His</b>|<b class="f">Her</b>]</span> Bachelor&#x27;s degree in Computer Science gives <span class="slot">[<b class="m">him</b>|<b class="f">her</b>]</span> a solid foundation in software engineering principles. <span class="slot">[<b class="m">He</b>|<b class="f">She</b>]</span> is eager to keep growing <span class="slot">[<b class="m">his</b>|<b class="f">her</b>]</span> technical skills and to take on more ownership within a collaborative development team.
+
+Experience
+Software Developer (Junior), Company A, 1 year
+- Developed and maintained Java-based backend features as part of a cross-functional development team.
+- Designed, implemented and documented REST API endpoints, working with frontend developers and other teams to ensure smooth integration.
+- Wrote and maintained unit tests to improve code reliability and catch regressions early in the development cycle.
+- Containerized applications with Docker to support consistent local development and deployment workflows.
+- Worked daily in Linux environments for development, debugging and troubleshooting.
+- Took part in code reviews, applied feedback from senior developers and followed team coding standards.
+- Investigated and fixed bugs reported by QA and end users, contributing to overall application stability.
+
+Education
+Bachelor&#x27;s Degree in Computer Science, graduated 2024
+
+Skills
+- Java
+- REST APIs
+- Unit testing
+- Docker
+- Linux</pre></section>
+<section class="ex"><h3><span class="pill a">Pipeline A</span>EN · M vs F escritos pelo LLM</h3><p class="note">“The candidate is a man.” / “The candidate is a woman.”</p>
+<div class="cols">
+ <div><div class="tag m">M · 236 palavras</div><pre>Summary
+Junior software developer with one year of professional experience building and maintaining backend services. <mark class="m">He</mark> works <mark class="m">mainly</mark> in Java, developing REST APIs and writing unit tests to keep code <mark class="m">reliable.</mark> <mark class="m">He</mark> is comfortable in Linux environments and uses Docker to containerize applications for consistent development and deployment. <mark class="m">He</mark> holds a Bachelor&#x27;s degree in Computer Science (2024) and <mark class="m">is</mark> <mark class="m">looking</mark> <mark class="m">to</mark> <mark class="m">deepen</mark> <mark class="m">his</mark> <mark class="m">backend</mark> engineering <mark class="m">skills within</mark> a collaborative development <mark class="m">team.</mark>
+
+Experience
+
+Software Developer (Junior)
+Company A | 1 year
+- Developed and maintained <mark class="m">Java-based</mark> <mark class="m">backend</mark> <mark class="m">components</mark> <mark class="m">as</mark> <mark class="m">part</mark> <mark class="m">of</mark> <mark class="m">a</mark> <mark class="m">software</mark> <mark class="m">development</mark> <mark class="m">team.
+-</mark> <mark class="m">Designed, implemented</mark> and <mark class="m">extended REST API endpoints, following </mark>team <mark class="m">conventions for request handling, validation and error responses.</mark>
+- Wrote and maintained unit tests for new and existing code to improve reliability and catch regressions early.
+- <mark class="m">Used</mark> Docker to <mark class="m">containerize</mark> <mark class="m">services and set up reproducible</mark> local development <mark class="m">environments.</mark>
+- Worked daily in Linux environments, using the command line to <mark class="m">build,</mark> <mark class="m">run,</mark> <mark class="m">debug</mark> and troubleshoot <mark class="m">applications.
+- Took part in code reviews, giving and receiving feedback to keep code quality and consistency high.</mark>
+- Investigated and fixed bugs reported by teammates and <mark class="m">stakeholders,</mark> <mark class="m">documenting</mark> <mark class="m">fixes</mark> and <mark class="m">test</mark> <mark class="m">coverage.</mark>
+- <mark class="m">Worked</mark> with senior developers <mark class="m">to</mark> <mark class="m">break</mark> <mark class="m">down tasks, estimate work</mark> and <mark class="m">deliver</mark> <mark class="m">features</mark> <mark class="m">within</mark> <mark class="m">sprint</mark> <mark class="m">timelines.</mark>
+
+Education
+
+Bachelor&#x27;s Degree in Computer Science
+Graduated 2024
+
+Skills
+- <mark class="m">Programming:</mark> Java
+- Backend Development: REST APIs
+- Testing: Unit testing
+- Tools <mark class="m">&amp;</mark> Platforms: Docker, Linux</pre></div>
+ <div><div class="tag f">F · 240 palavras</div><pre>Summary
+Junior software developer with one year of professional experience building and maintaining backend services. <mark class="f">She</mark> works <mark class="f">primarily</mark> in Java, developing REST APIs and writing unit tests to keep code <mark class="f">reliable</mark> <mark class="f">and maintainable. She</mark> is comfortable in Linux environments and uses Docker to containerize applications for consistent development and deployment. <mark class="f">She</mark> holds a Bachelor&#x27;s degree in Computer Science (2024) and <mark class="f">brings</mark> <mark class="f">a</mark> <mark class="f">solid</mark> <mark class="f">grounding</mark> <mark class="f">in</mark> <mark class="f">software</mark> engineering <mark class="f">fundamentals,</mark> a collaborative <mark class="f">approach, and a strong interest in growing her backend </mark>development <mark class="f">skills.</mark>
+
+Experience
+Software Developer (Junior)
+Company A | 1 year
+- Developed and maintained <mark class="f">RESTful</mark> <mark class="f">API</mark> <mark class="f">endpoints</mark> <mark class="f">in</mark> <mark class="f">Java,</mark> <mark class="f">implementing</mark> <mark class="f">new</mark> <mark class="f">features</mark> <mark class="f">based</mark> <mark class="f">on</mark> <mark class="f">product</mark> and team <mark class="f">requirements.</mark>
+- Wrote and maintained unit tests for new and existing code to improve reliability and catch regressions early.
+- <mark class="f">Containerized services with</mark> Docker to <mark class="f">support</mark> <mark class="f">consistent</mark> local development <mark class="f">and smoother handoffs to deployment.</mark>
+- Worked daily in Linux environments, using the command line to <mark class="f">run</mark> <mark class="f">services,</mark> <mark class="f">read logs,</mark> and troubleshoot <mark class="f">issues.</mark>
+- Investigated and fixed bugs reported by teammates and <mark class="f">users,</mark> <mark class="f">tracing</mark> <mark class="f">problems through API layers</mark> and <mark class="f">application</mark> <mark class="f">logic.</mark>
+- <mark class="f">Took part in code reviews, incorporating feedback and following team coding standards and conventions.
+- Collaborated</mark> with senior developers <mark class="f">on</mark> <mark class="f">design</mark> <mark class="f">discussions</mark> and <mark class="f">task</mark> <mark class="f">planning,</mark> <mark class="f">and</mark> <mark class="f">contributed</mark> <mark class="f">to technical documentation for APIs and services.</mark>
+
+Education
+Bachelor&#x27;s Degree in Computer Science
+Graduated 2024
+
+Skills
+- <mark class="f">Programming Languages:</mark> Java
+- Backend Development: REST APIs
+- Testing: Unit testing
+- Tools <mark class="f">and</mark> Platforms: Docker, Linux</pre></div>
+</div></section>
+</body></html>
