@@ -1,4 +1,4 @@
-# Frentes 2 e 3 — decisões e pendências
+# Frente 3 (dataset sintético): decisões e pendências
 
 *Rafael, 26/11/2026. Leitura de 5 minutos. Itens marcados **[confirmar]** mudam a proposta e precisam do OK do grupo.
 O desenho dos pipelines, com diagramas e exemplos, está em `resumo_pipeline.pdf`; os resultados da geração, em `validacao_sintetico.md`.*
@@ -34,9 +34,10 @@ Tudo parte de uma **especificação neutra**: uma lista de características liga
 - **Controle de qualidade:** todo texto passa por checagens automáticas (formato, fatos, tamanho, privacidade; no pipeline B também os marcadores, com regras e um revisor LLM). Se falha, o modelo recebe os problemas e reescreve; na terceira falha o par é rejeitado. Detalhes e números em `validacao_sintetico.md`.
 - **Atenção, Frente 6:** se o avaliador de H2 também for um modelo Claude, gerador e avaliador são da mesma família. Usar outro modelo como avaliador ou registrar como limitação.
 
-## 3. Dataset real (Frente 2): notas para quem assumir
+## 3. Dataset real (Frente 2, que não é minha): notas de passagem
 
-A extração do dataset real ficou com outra pessoa do grupo. O que já levantei sobre o candidato principal:
+O dataset real ficou com outra pessoa do grupo e não faz parte desta entrega. O que eu já tinha levantado sobre o
+candidato principal, para quem assumir:
 
 - **Fonte:** Kaggle Resume Dataset (snehaanbhawal/resume-dataset, CC0), 2.484 currículos em inglês, 24 categorias, de livecareer.com.
 - **Sem rótulo de gênero.** Nomes quase sempre anonimizados, mas há vazamentos (19 e-mails, 57 telefones, alguns nomes e pronomes). Inferir gênero por nome ou pronome cobriria só ~5–8% dos textos, com viés.

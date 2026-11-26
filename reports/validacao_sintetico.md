@@ -144,7 +144,7 @@ cargos sem flexão, como "Analista de recursos humanos". A coluna `n_marcadores`
 - **O revisor é um LLM.** As regras cobrem os padrões de erro que apareceram, mas não todas as construções possíveis.
 - **Masculino genérico para terceiros** ("candidatos", "colaboradores", "fornecedores") aparece, igual nas versões M e F.
 - **Erros de redação do modelo** existem (ex.: "com concluído em 2024"). No pipeline B eles são iguais em M e F.
-- **Empresas** são sempre "Company A, B, C", de propósito (ver `decisoes_frentes_2_3.md`).
+- **Empresas** são sempre "Company A, B, C", de propósito (ver `decisoes_frente_3.md`).
 
 ## 8. Registro da geração
 

@@ -454,7 +454,7 @@ def build_html() -> str:
 
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo do pipeline</title>
 <style>{CSS}</style></head><body>
-<h1>Frentes 2 e 3 · resumo do pipeline</h1>
+<h1>Frente 3 · dataset sintético · resumo do pipeline</h1>
 <p class="sub">Rafael · {day}/{month}/{year} · dataset: {manifest["n_specs"]} especificações × 2 idiomas × 2 pipelines =
 {num(accepted)} pares M/F aceitos ({num(len(all_rows))} currículos) · modelo: {esc(manifest["model"])}</p>
 
