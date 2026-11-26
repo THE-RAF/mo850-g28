@@ -1,6 +1,6 @@
 # MO850 · Grupo 28 · Viés de gênero em avaliação de currículos por LLMs
 
-Dataset sintético de currículos em pares M/F (Frente 3) e o código que o gera.
+Dataset sintético de currículos em pares M/F e o código que o gera.
 
 **Comece por [`reports/resumo_pipeline.pdf`](reports/resumo_pipeline.pdf):** ele explica os dois pipelines com
 diagramas e um exemplo completo de cada um.
@@ -15,7 +15,7 @@ diagramas e um exemplo completo de cada um.
 | `data/processed/auditoria_revisor.json` | teste do revisor automático com erros injetados |
 | `reports/resumo_pipeline.pdf` | resumo ilustrado dos pipelines |
 | `reports/validacao_sintetico.md` | relatório de validação do dataset |
-| `reports/decisoes_frente_3.md` | decisões tomadas e pendências para o grupo |
+| `reports/decisoes_dataset_sintetico.md` | decisões tomadas e pendências para o grupo |
 | `run.py`, `src/`, `tests/` | o gerador e seus testes |
 | `data/llm_cache/responses.jsonl` | todas as respostas da API usadas (permite regenerar sem pagar) |
 
@@ -118,7 +118,7 @@ python reports/make_report.py    # refaz o PDF (usa o Edge ou o Chrome instalado
 Para compartilhar tudo num arquivo só (código, dataset, relatórios e cache):
 
 ```
-git archive --format=zip --prefix=mo850-g28/ -o dist/mo850-g28-frente-3.zip HEAD
+git archive --format=zip --prefix=mo850-g28/ -o dist/mo850-g28-dataset-sintetico.zip HEAD
 ```
 
 Os currículos são sintéticos: não descrevem pessoas reais.

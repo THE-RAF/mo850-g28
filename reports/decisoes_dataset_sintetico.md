@@ -1,4 +1,4 @@
-# Frente 3 (dataset sintético): decisões e pendências
+# Dataset sintético: decisões e pendências
 
 *Rafael, 26/11/2026. Leitura de 5 minutos. Itens marcados **[confirmar]** mudam a proposta e precisam do OK do grupo.
 O desenho dos pipelines, com diagramas e exemplos, está em `resumo_pipeline.pdf`; os resultados da geração, em `validacao_sintetico.md`.*
@@ -14,7 +14,7 @@ Por que mudar H1: já sabemos que gênero é inferível de currículos reais (Pa
 
 **Baseline humano de H1:** a tabela do próprio artigo (AUROC/F1 em cada etapa de remoção: nomes → palavras de gênero → hobbies; TF-IDF+LR e BigBird). A Frente 5 roda as mesmas etapas e modelos no nosso sintético e compara linha a linha. Limitação: os dados deles são reais, de TI, em inglês, dos EUA; os nossos são sintéticos e de várias áreas.
 
-## 2. Dataset sintético (Frente 3): o que foi decidido
+## 2. Dataset sintético: o que foi decidido
 
 Tudo parte de uma **especificação neutra**: uma lista de características ligadas à vaga (área, cargo, senioridade, anos, empregos, formação, habilidades, certificação). Sem nome, sem hobbies, sem traços pessoais. Da mesma especificação saem **dois pipelines**:
 

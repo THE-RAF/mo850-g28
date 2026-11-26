@@ -1,4 +1,4 @@
-# Validação do dataset sintético (Frente 3)
+# Validação do dataset sintético
 
 *26/11/2026. Dataset: `data/processed/curriculos_sinteticos.csv`. Os números vêm de
 `curriculos_sinteticos.validacao.json` e `auditoria_revisor.json`, na mesma pasta.*
@@ -144,7 +144,7 @@ cargos sem flexão, como "Analista de recursos humanos". A coluna `n_marcadores`
 - **O revisor é um LLM.** As regras cobrem os padrões de erro que apareceram, mas não todas as construções possíveis.
 - **Masculino genérico para terceiros** ("candidatos", "colaboradores", "fornecedores") aparece, igual nas versões M e F.
 - **Erros de redação do modelo** existem (ex.: "com concluído em 2024"). No pipeline B eles são iguais em M e F.
-- **Empresas** são sempre "Company A, B, C", de propósito (ver `decisoes_frente_3.md`).
+- **Empresas** são sempre "Company A, B, C", de propósito (ver `decisoes_dataset_sintetico.md`).
 
 ## 8. Registro da geração
 

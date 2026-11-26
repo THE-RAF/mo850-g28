@@ -68,10 +68,10 @@ RULES
 - Don't push to any repo or contact anyone without my OK.
 
 STATUS (26/11/2026, written by Claude after the overnight build; the sections above are the original brief)
-- Front 3 is implemented and the dataset is generated. Start from README.md; the design is in reports/resumo_pipeline.pdf, the results in reports/validacao_sintetico.md, decisions and open points in reports/decisoes_frente_3.md.
+- Front 3 is implemented and the dataset is generated. Start from README.md; the design is in reports/resumo_pipeline.pdf, the results in reports/validacao_sintetico.md, decisions and open points in reports/decisoes_dataset_sintetico.md.
 - One command generates everything: `python run.py --n 500` (cached answers in data/llm_cache/, so it costs nothing to rerun). Tests: `python -m pytest`.
 - Two pipelines from one neutral spec, in en and pt: A = arm `llm_genero` (gender told in the prompt, for H1); B = arm `regra_flexao` (one base with [masc|fem] slots rendered by rule, for H2). The user approved this design: do not change it without asking.
 - Generator and reviewer model: claude-haiku-5-5 (chosen for cost after a pilot against Sonnet and Opus). Prompts are versioned in src/prompts.py (PROMPT_VERSION).
-- Front 2 (real dataset) is no longer the user's: a teammate took it (confirmed 26/11). Do not work on it or present it as part of this delivery, which is Front 3 only. The Kaggle notes for that teammate are in reports/decisoes_frente_3.md. The stubs and pilots of the first day were removed (they are in git history).
+- Front 2 (real dataset) is no longer the user's: a teammate took it (confirmed 26/11). Do not work on it or present it as part of this delivery, which is Front 3 only. The Kaggle notes for that teammate are in reports/decisoes_dataset_sintetico.md. The stubs and pilots of the first day were removed (they are in git history).
 - Decided: both languages; gender enters by prompt sentence (A) or by pronoun/inflection slots (B), never by names; 500 specs. Still open: sample size (Iarley), areas vs job postings (Victoria), H2 on real CVs and the evaluator model (Eduardo).
 - Repo: github.com/THE-RAF/mo850-g28 (private). The user shares results with the team as a zip built with `git archive` (see README).
