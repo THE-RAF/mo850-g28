@@ -1,0 +1,9 @@
+# One line-ending convention for every text file, whatever the OS.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+
+# Left out of the zip that `git archive` builds for the team (see README).
+CLAUDE.md export-ignore
+docs/ export-ignore
+.gitattributes export-ignore

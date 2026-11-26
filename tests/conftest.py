@@ -36,7 +36,7 @@ class FakeLLM:
     """Stands in for llm.LLM: `answer(prompt, schema)` returns the text; every prompt is recorded."""
 
     def __init__(self, answer):
-        self.answer, self.prompts, self.spent_usd = answer, [], 0.0
+        self.answer, self.prompts, self.spent_usd, self.used_usd = answer, [], 0.0, 0.0
 
     def ask(self, system, prompt, schema=None, model=None, effort=None):
         self.prompts.append(prompt)

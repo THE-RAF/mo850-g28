@@ -3,7 +3,8 @@ import pytest
 from conftest import cv_text
 
 from cvlib import (Problem, bad_slots, check_base, check_cv, collapse_identical_slots, diff_outside_slots,
-                   existing_slots, find_sections, gendered_outside_slots, is_gender_pair, render, words_outside_slots)
+                   existing_slots, find_sections, gendered_outside_slots, is_gender_pair, render, slots_after_perfil,
+                   words_outside_slots)
 
 
 def codes(problems):
@@ -65,6 +66,15 @@ def test_gendered_words_outside_slots():
     assert gendered_outside_slots("Setor financeiro. Analista financeira sênior.", "pt", "FINANCE") == ["Analista financeira"]
     assert gendered_outside_slots("Design gráfico. Designer gráfico pleno.", "pt", "DESIGNER") == ["Designer gráfico", "pleno"]
     assert gendered_outside_slots("Analista de recursos humanos. Recepção do candidato.", "pt", "HR") == []
+    # the same word in two spellings is reported once, so the feedback text never depends on set ordering
+    assert gendered_outside_slots("Designer gráfico júnior. Atua como designer gráfico.", "pt", "DESIGNER") == ["Designer gráfico"]
+
+
+def test_adjectives_of_perfil_must_not_be_slots():
+    assert slots_after_perfil("Perfil [dedicado|dedicada] à qualidade.") == ["[dedicado|dedicada]"]
+    assert slots_after_perfil("Perfil analítico, [organizado|organizada] e [atento|atenta] a prazos.") == [
+        "[organizado|organizada]", "[atento|atenta]"]
+    assert slots_after_perfil("Tem perfil analítico e é [dedicado|dedicada]. [Formado|Formada] em Economia.") == []
 
 
 def test_reviewer_findings_are_kept_only_if_they_exist_in_the_base():
@@ -128,5 +138,6 @@ def test_base_checks(specs, any_length):
     assert codes(check_base(good.replace("[formado|formada]", "[formado]"), spec, "pt")) == ["brackets"]
     assert codes(check_base(good.replace("[formado|formada]", "[rápido|cuidadosa]"), spec, "pt")) == ["bad_slot"]
     assert codes(check_base(good.replace("nível pleno", "pleno"), spec, "pt")) == ["outside"]
+    assert codes(check_base(good.replace("Work done.", "Perfil [atento|atenta].", 1), spec, "pt")) == ["wrong_slot"]
     assert codes(check_base(good.replace("[formado|formada]", "formad[o|a]"), spec, "pt")) == ["subword"]
     assert codes(check_base(good.replace("2 anos", "9 anos"), spec, "pt")) == ["durations"]  # facts are checked too

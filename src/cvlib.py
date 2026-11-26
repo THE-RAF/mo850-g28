@@ -147,7 +147,27 @@ def gendered_outside_slots(base: str, lang: str, area: str) -> list[str]:
     else:
         people = "|".join(filter(None, [_PT_PERSON, _role_pt(area)]))
         found = re.findall(rf"\b(?:{people})\b|{_PT_LEVEL}", text, re.I)
-    return sorted(set(found), key=str.casefold)
+    first_spelling = {}  # one entry per word whatever its case; a plain set would make the order vary between runs
+    for word in found:
+        first_spelling.setdefault(word.casefold(), word)
+    return sorted(first_spelling.values(), key=str.casefold)
+
+
+# "perfil", optionally followed by adjectives joined by commas or "e", then a slot.
+_PT_PERFIL_SLOT = re.compile(r"\bperfil\s+(?:[\w-]+\s*(?:,|\s+e\b)\s*)*(\[[^\[\]]*\])", re.I)
+
+
+def slots_after_perfil(base: str) -> list[str]:
+    """Slots on adjectives of the noun "perfil": "Perfil [dedicado|dedicada]", "Perfil analítico e [atento|atenta]".
+
+    Such an adjective agrees with "perfil", not with the candidate, so it must not be a slot. It is the
+    most common wrong slot in practice, which is why it has a rule besides the LLM audit.
+    """
+    found, text = [], base
+    while match := _PT_PERFIL_SLOT.search(text):
+        found.append(match.group(1))
+        text = text[:match.start(1)] + render(match.group(1), "M") + text[match.end(1):]  # look past this slot
+    return found
 
 
 def words_outside_slots(words: list[str], base: str) -> list[str]:
@@ -274,6 +294,8 @@ def check_base(base: str, spec: dict, lang: str) -> list[Problem]:
         problems.append(Problem("bad_slot", ", ".join(bad)))
     if words := gendered_outside_slots(base, lang, spec["area"]):
         problems.append(Problem("outside", ", ".join(words)))
+    if lang == "pt" and (wrong := slots_after_perfil(base)):
+        problems.append(Problem("wrong_slot", ", ".join(wrong)))
     if stray := diff_outside_slots(base):
         problems.append(Problem("subword", "; ".join(stray)))
     return problems + check_cv(render(base, "M"), spec, lang)

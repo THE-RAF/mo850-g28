@@ -25,6 +25,7 @@ def test_the_same_question_is_paid_once_even_across_runs(tmp_path):
     first = llm.ask("system", "question")
     assert first["text"] == "answer" and llm.ask("system", "question") is first
     assert llm.calls == 1 and llm.spent_usd == pytest.approx(0.60)  # 1M tokens in + 1M out on Haiku
+    assert llm.used_usd == pytest.approx(1.20)  # the answer was used twice, paid once
     again = LLM("claude-haiku-5-5", cache_path=cache, client=client)  # a new run reads the cache file
     assert again.ask("system", "question")["text"] == "answer" and again.calls == 0 and len(client.calls) == 1
     assert again.cached("system", "another question") is None
@@ -57,6 +58,17 @@ def test_an_incomplete_answer_is_an_error_and_is_not_reused(tmp_path):
         with pytest.raises(LLMError):
             llm.ask("s", "q")
     assert len(client.calls) == 2
+
+
+def test_a_line_cut_short_by_a_crash_is_skipped(tmp_path):
+    cache, client = tmp_path / "c.jsonl", FakeAnthropic()
+    LLM("claude-haiku-5-5", cache_path=cache, client=client).ask("s", "q")
+    with cache.open("a", encoding="utf-8") as f:
+        f.write('{"key": "half a rec')  # the process died while writing
+    llm = LLM("claude-haiku-5-5", cache_path=cache, client=client)
+    assert llm.ask("s", "q")["text"] == "answer" and llm.calls == 0
+    llm.ask("s", "new question")  # must land on a line of its own
+    assert LLM("claude-haiku-5-5", cache_path=cache, client=client).cached("s", "new question")
 
 
 def test_unknown_model_is_refused():

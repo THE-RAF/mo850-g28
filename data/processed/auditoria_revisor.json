@@ -1,0 +1,175 @@
+{
+ "dataset": "curriculos_sinteticos.csv",
+ "bases_per_lang": 150,
+ "seed": 2026,
+ "review_model": "claude-haiku-5-5",
+ "review_effort": "medium",
+ "spent_usd": 0.0,
+ "errors": {},
+ "summary": {
+  "en": {
+   "leak_in_F_version": {
+    "n": 445,
+    "caught": 445,
+    "rate": 1.0
+   },
+   "leak_in_M_version": {
+    "n": 445,
+    "caught": 445,
+    "rate": 1.0
+   },
+   "leak_not_caught_by_rule": {
+    "n": 0,
+    "caught": 0,
+    "rate": null
+   },
+   "leak_reviewer_or_rule": {
+    "n": 890,
+    "caught": 890,
+    "rate": 1.0
+   },
+   "wrong_slot": {
+    "n": 0,
+    "caught": 0,
+    "rate": null
+   },
+   "false_alarm_on_accepted_bases": {
+    "n": 150,
+    "caught": 0,
+    "rate": 0.0
+   }
+  },
+  "pt": {
+   "leak_in_F_version": {
+    "n": 383,
+    "caught": 370,
+    "rate": 0.966
+   },
+   "leak_in_M_version": {
+    "n": 383,
+    "caught": 382,
+    "rate": 0.997
+   },
+   "leak_not_caught_by_rule": {
+    "n": 376,
+    "caught": 376,
+    "rate": 1.0
+   },
+   "leak_reviewer_or_rule": {
+    "n": 766,
+    "caught": 766,
+    "rate": 1.0
+   },
+   "wrong_slot": {
+    "n": 107,
+    "caught": 107,
+    "rate": 1.0
+   },
+   "false_alarm_on_accepted_bases": {
+    "n": 150,
+    "caught": 0,
+    "rate": 0.0
+   }
+  }
+ },
+ "missed": [
+  {
+   "id_base": "esp_0456_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0168_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0405_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "financeiro",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0238_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0291_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Desenvolvedor",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0291_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Desenvolvedor",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0023_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0263_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0239_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0261_pt_regra",
+   "kind": "leak",
+   "reading": "M",
+   "word": "financeira",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0047_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0408_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0312_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  },
+  {
+   "id_base": "esp_0432_pt_regra",
+   "kind": "leak",
+   "reading": "F",
+   "word": "Designer gráfico",
+   "reported": []
+  }
+ ]
+}

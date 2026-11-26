@@ -52,14 +52,24 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
     return (input_tokens * price_in + output_tokens * price_out) / 1e6
 
 
+def read_records(cache_path: Path = CACHE) -> list[dict]:
+    """Every answer stored in the cache file. A line cut short by a crash is skipped."""
+    if not cache_path.exists():
+        return []
+    records = []
+    with cache_path.open(encoding="utf-8") as f:
+        for line in f:
+            try:
+                records.append(json.loads(line))
+            except ValueError:
+                continue
+    return records
+
+
 def logged_spend(cache_path: Path = CACHE) -> float:
     """Total US$ of every call recorded in the cache file (all runs, all models)."""
-    if not cache_path.exists():
-        return 0.0
-    with cache_path.open(encoding="utf-8") as f:
-        records = [json.loads(line) for line in f]
     return sum(cost_usd(r["model_requested"], r["input_tokens"], r["output_tokens"])
-               for r in records if r.get("model_requested") in PRICES)
+               for r in read_records(cache_path) if r.get("model_requested") in PRICES)
 
 
 class LLM:
@@ -71,18 +81,18 @@ class LLM:
             raise ValueError(f"no price for model {model!r}: add it to PRICES in src/llm.py")
         self.model, self.effort, self.max_usd = model, effort, max_usd
         self.cache_path = cache_path
-        self.spent_usd = 0.0  # this run only
+        self.spent_usd = 0.0  # paid in this run
         self.calls = 0  # API calls made in this run (cache hits are not calls)
+        self.used_usd = 0.0  # price of every answer this run used, cached or new: the cost from scratch
         self._client = client
         self._lock = threading.Lock()
         self._cache = self._load()
 
     def _load(self) -> dict:
-        if not self.cache_path.exists():
-            return {}
-        with self.cache_path.open(encoding="utf-8") as f:
-            records = [json.loads(line) for line in f]
-        return {r["key"]: r for r in records if r.get("stop_reason") == "end_turn"}
+        if self.cache_path.exists() and not self.cache_path.read_bytes().endswith(b"\n"):
+            with self.cache_path.open("a", encoding="utf-8", newline="\n") as f:
+                f.write("\n")  # a crash left a partial line: keep the next answer on a line of its own
+        return {r["key"]: r for r in read_records(self.cache_path) if r.get("stop_reason") == "end_turn"}
 
     @staticmethod
     def _key(model, effort, system, prompt, schema) -> str:
@@ -103,14 +113,16 @@ class LLM:
         """
         model, effort = model or self.model, effort or self.effort
         key = self._key(model, effort, system, prompt, schema)
-        if key in self._cache:
-            return self._cache[key]
+        record = self._cache.get(key)
+        if record is None:
+            with self._lock:
+                if self.max_usd is not None and self.spent_usd >= self.max_usd:
+                    raise BudgetExceeded(f"spend cap of US$ {self.max_usd:.2f} reached")
+            record = self._call(key, model, effort, system, prompt, schema)
+            if record["stop_reason"] != "end_turn" or not record["text"]:
+                raise LLMError(f"no complete answer (stop_reason={record['stop_reason']})")
         with self._lock:
-            if self.max_usd is not None and self.spent_usd >= self.max_usd:
-                raise BudgetExceeded(f"spend cap of US$ {self.max_usd:.2f} reached")
-        record = self._call(key, model, effort, system, prompt, schema)
-        if record["stop_reason"] != "end_turn" or not record["text"]:
-            raise LLMError(f"no complete answer (stop_reason={record['stop_reason']})")
+            self.used_usd += cost_usd(record["model_requested"], record["input_tokens"], record["output_tokens"])
         return record
 
     def _call(self, key, model, effort, system, prompt, schema) -> dict:

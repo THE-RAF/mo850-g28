@@ -1,1 +1,2 @@
-anthropic>=2.14,<3
+anthropic>=2.14,<3   # Claude API client
+pytest>=8            # only needed to run the tests

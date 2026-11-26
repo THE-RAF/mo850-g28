@@ -191,8 +191,9 @@ FEEDBACK = {
                    "como [masculino|feminino]; se não, reescreva a frase sem elas.",
         "missed": "Estas palavras se referem à pessoa, mas ficaram fora dos colchetes: {d}. Escreva cada uma como "
                   "[masculino|feminino]. Se alguma não se referir à pessoa, reescreva a frase sem ela.",
-        "wrong_slot": "Estas marcações não se referem à pessoa: {d}. Tire os colchetes e deixe a forma que "
-                      "concorda com a frase.",
+        "wrong_slot": "Estas marcações não se referem à pessoa: {d}. Elas concordam com outra palavra da frase, que "
+                      "não muda com o gênero da pessoa. Tire os colchetes e escreva só a forma que concorda com essa "
+                      "palavra (por exemplo: \"Perfil dedicado\", \"de forma organizada\").",
     },
 }
 
@@ -206,10 +207,18 @@ FIX = {
 }
 
 
-def fix_prompt(lang: str, task: str, draft: str, problems: list) -> str:
+# Added to the last correction request. Without it, a model that returns its draft unchanged would get
+# the very same request again, and the cache would answer it with the very same draft.
+LAST_CHANCE = {
+    "en": " This is the last attempt: check that every problem listed is really fixed.",
+    "pt": " Esta é a última tentativa: confira se todos os problemas listados foram mesmo corrigidos.",
+}
+
+
+def fix_prompt(lang: str, task: str, draft: str, problems: list, last: bool = False) -> str:
     """Ask for a rewrite: the original task, the failed draft and one line per problem (code, detail)."""
     lines = "\n".join("- " + FEEDBACK[lang][code].format(d=detail) for code, detail in problems)
-    return FIX[lang].format(task=task, draft=draft, problems=lines)
+    return FIX[lang].format(task=task, draft=draft, problems=lines) + (LAST_CHANCE[lang] if last else "")
 
 
 # ------------------------------------------------------------------ reviewing a pipeline B base

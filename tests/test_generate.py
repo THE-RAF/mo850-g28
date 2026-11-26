@@ -47,6 +47,8 @@ def test_a_text_that_never_passes_is_rejected(specs):
     rows, entry = Generator(llm).pair_a(spec, "en")
     assert rows == [] and not entry["accepted"] and entry["attempts"] == {"M": 3, "F": 3}
     assert len(llm.prompts) == 2 * generate_cvs.MAX_ATTEMPTS
+    first_fix, last_fix = llm.prompts[1], llm.prompts[2]  # same draft, same problems...
+    assert last_fix != first_fix and "last attempt" in last_fix  # ...but never the same request twice
 
 
 def test_pipeline_b_renders_both_versions_from_one_base(specs):

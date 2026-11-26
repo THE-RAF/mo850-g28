@@ -64,7 +64,7 @@ class Generator:
         """Ask for a text, check it and ask for corrections until it passes or attempts run out."""
         draft, prompt = Draft(), task
         try:
-            for _ in range(MAX_ATTEMPTS):
+            for attempt in range(1, MAX_ATTEMPTS + 1):
                 draft.record = self.llm.ask(prompts.SYSTEM[lang], prompt)
                 text = tidy(draft.record["text"])
                 problems = check(text)
@@ -72,7 +72,7 @@ class Generator:
                 if not problems:
                     draft.text = text
                     break
-                prompt = prompts.fix_prompt(lang, task, text, problems)
+                prompt = prompts.fix_prompt(lang, task, text, problems, last=attempt == MAX_ATTEMPTS - 1)
         except LLMError as error:
             draft.error = str(error)
         return draft

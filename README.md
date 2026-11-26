@@ -1,9 +1,51 @@
 # MO850 · Grupo 28 · Viés de gênero em avaliação de currículos por LLMs
 
-Gerador do dataset sintético de currículos M/F (Frentes 2 e 3). Explicação completa dos dois pipelines, com
-exemplos: [`reports/resumo_pipeline_v3.pdf`](reports/resumo_pipeline_v3.pdf).
+Dataset sintético de currículos em pares M/F (Frente 3) e o código que o gera.
 
-## Rodar em 3 passos
+**Comece por [`reports/resumo_pipeline.pdf`](reports/resumo_pipeline.pdf):** ele explica os dois pipelines com
+diagramas e um exemplo completo de cada um.
+
+## O que tem aqui
+
+| Caminho | O que é |
+|---|---|
+| `data/processed/curriculos_sinteticos.csv` | **o dataset**: N_ROWS currículos = N_PAIRS pares M/F |
+| `data/processed/curriculos_sinteticos.validacao.json` | o que foi checado, corrigido e rejeitado, par a par |
+| `data/processed/especificacoes_neutras.jsonl` | as 500 especificações neutras de onde tudo sai |
+| `data/processed/auditoria_revisor.json` | teste do revisor automático com erros injetados |
+| `reports/resumo_pipeline.pdf` | resumo ilustrado dos pipelines |
+| `reports/validacao_sintetico.md` | relatório de validação do dataset |
+| `reports/decisoes_frentes_2_3.md` | decisões tomadas e pendências para o grupo |
+| `run.py`, `src/`, `tests/` | o gerador e seus testes |
+| `data/llm_cache/responses.jsonl` | todas as respostas da API usadas (permite regenerar sem pagar) |
+
+## Usar o dataset
+
+```python
+import pandas as pd
+
+df = pd.read_csv("data/processed/curriculos_sinteticos.csv")
+h1 = df[df.braco == "llm_genero"]      # pipeline A: o LLM soube o gênero (Frente 5)
+h2 = df[df.braco == "regra_flexao"]    # pipeline B: mesma base, gênero por regra (Frentes 6 e 7)
+pares = h2.pivot(index="id_base", columns="versao_genero", values="texto")   # uma linha por par, colunas M e F
+```
+
+| Coluna | Significado |
+|---|---|
+| `id_texto` | único, ex. `esp_0001_pt_regra_F` |
+| `id_base` | igual para M e F do mesmo par |
+| `versao_genero` | `M` / `F` |
+| `texto` | o currículo |
+| `area`, `senioridade`, `idioma` | categoria Kaggle; `junior` / `pleno` / `senior`; `en` / `pt` |
+| `braco` | `llm_genero` (pipeline A) ou `regra_flexao` (pipeline B) |
+| `id_especificacao` | especificação de origem, igual entre pipelines e idiomas |
+| `sinalizacao_genero` | `genero_no_prompt` (A), `flexao` (B em pt) ou `pronome` (B em en) |
+| `modelo`, `versao_prompt`, `data_geracao` | rastreabilidade |
+| `n_palavras`, `n_marcadores` | tamanho; número de colchetes `[masc\|fem]` da base (só B) |
+| `tentativas` | versões escritas até passar nas checagens (1 = de primeira) |
+| `texto_base_slots` | a base com os colchetes (só B) |
+
+## Gerar de novo, ou gerar mais
 
 ```
 pip install -r requirements.txt
@@ -11,50 +53,63 @@ python run.py --n 20
 ```
 
 1. Precisa de Python 3.10+ e de uma chave da API Anthropic.
-2. Na primeira vez, o script pede a chave (ela não aparece na tela) e pergunta se deve salvá-la em `.env`.
-   Alternativa: copie `.env.example` para `.env` e cole a chave lá, ou defina a variável `ANTHROPIC_API_KEY`.
-3. Antes de gastar, o script mostra quantas chamadas fará e o custo estimado, e pede confirmação.
+2. Sem chave configurada, o script pede uma (ela não aparece na tela) e pergunta se deve salvá-la em `.env`.
+   Alternativa: copie `.env.example` para `.env` e cole a chave lá.
+3. Antes de gastar, o script mostra o custo estimado e pede confirmação; ele para sozinho ao chegar em `--max-usd`.
 
-`--n` é o número de **especificações neutras**. Cada uma vira 1 par M/F por pipeline e por idioma, então
-`--n 20` com os padrões (pipelines A e B, inglês e português) gera 80 pares = 160 currículos.
+`--n` é o número de **especificações neutras**. Cada uma vira 1 par M/F por pipeline e por idioma: `--n 20` com os
+padrões gera até 80 pares = 160 currículos.
 
 | Opção | Padrão | O que faz |
 |---|---|---|
 | `--n` | (obrigatório) | número de especificações neutras |
 | `--pipelines` | `A B` | `A` = gênero no prompt (H1); `B` = base neutra + regra (H2) |
 | `--langs` | `en pt` | idiomas |
-| `--model` | `claude-opus-5-5` | modelo gerador |
-| `--workers` | `8` | chamadas simultâneas à API |
-| `--seed` | `2026` | semente das especificações (mesma semente = mesmas especificações) |
-| `--yes` | — | não pede confirmação do custo |
-| `--dry-run` | — | só mostra os prompts, sem chamar a API |
+| `--model` | `claude-haiku-5-5` | modelo que escreve os currículos |
+| `--review-model` | o mesmo | modelo que revisa as bases do pipeline B |
+| `--max-usd` | `5` | teto de gasto da execução |
+| `--workers` | `8` | pares gerados em paralelo |
+| `--seed` | `2026` | semente das especificações |
+| `--yes` | | não pede confirmação do custo |
+| `--dry-run` | | mostra os prompts da 1ª especificação e sai |
 
-Custo de referência (piloto, Opus 5.5): ~US$ 0,016 por chamada. O pipeline A faz 2 chamadas por par, o B faz 1.
-`--n 20` completo ≈ 120 chamadas ≈ US$ 2.
+**Cache.** Cada resposta da API fica em `data/llm_cache/responses.jsonl`. Rodar o mesmo comando de novo não gasta nada
+e reproduz o mesmo CSV; `python run.py --n 500` recria o dataset deste repositório sem chamar a API. Aumentar `--n`
+só paga as especificações novas, porque as primeiras continuam iguais. Se a execução for interrompida, é só rodar de novo.
 
-## O que sai
+**Custo de referência** (Haiku 5.5): cerca de US$ COST_PER_PAIR por par, somando escrita, revisão e correções.
 
-| Arquivo | Conteúdo |
-|---|---|
-| `data/processed/especificacoes_neutras.jsonl` | as especificações (1 por linha) |
-| `data/processed/curriculos_sinteticos.csv` | 1 linha por currículo; filtre pela coluna `braco` |
-| `data/processed/curriculos_sinteticos.validacao.json` | checagens por par, versões, falhas |
-| `data/llm_cache/responses.jsonl` | todas as respostas da API |
+## Como a qualidade é garantida
 
-- H1 (Frente 5): `braco == "llm_genero"`.
-- H2 (Frentes 6 e 7): `braco == "regra_flexao"`, pareando M e F por `id_base`.
+Todo texto passa por **escrever → checar → corrigir**: se uma checagem falha, o modelo recebe a lista de problemas e
+reescreve; na terceira falha o par é rejeitado (e fica registrado no `.validacao.json`).
 
-**Cache:** rodar de novo não gasta nada. Aumentar `--n` só paga as especificações novas, porque as primeiras
-continuam iguais (mesma semente). Se alguma chamada falhar, rode o mesmo comando de novo: só o que faltou é refeito.
-Para compartilhar resultados sem gastar, envie a pasta `data/llm_cache/` junto com o código.
+- **Nos dois pipelines:** formato (4 seções), sem dados de contato, fatos iguais aos da especificação (empresas, ordem,
+  durações, ano de formatura, certificação) e tamanho.
+- **No pipeline B:** cada colchete tem que ser o masculino e o feminino da mesma palavra; M e F só podem diferir nos
+  colchetes (diff automático); nenhum pronome ou nome de cargo fica fora deles; e um **revisor LLM** lê a versão feminina
+  procurando palavras no masculino, a masculina procurando palavras no feminino, e confere se cada colchete se refere
+  mesmo à pessoa candidata.
+
+Resultados, limites e o teste do revisor estão em [`reports/validacao_sintetico.md`](reports/validacao_sintetico.md).
 
 ## Código
 
 | Arquivo | Papel |
 |---|---|
-| `run.py` | o comando único acima |
+| `run.py` | o comando único |
 | `src/catalog.py` | primitivas: áreas, cargos, formações, habilidades, senioridades |
 | `src/make_specs.py` | sorteia as especificações neutras |
-| `src/prompts.py` | textos dos prompts (versão `PROMPT_VERSION`) |
-| `src/generate_cvs.py` | chama a API, guarda o cache, valida e grava o CSV |
-| `src/cvlib.py` | regra `[masc\|fem]` → M/F e checagens (diff, contato, gênero fora dos colchetes) |
+| `src/prompts.py` | todo texto enviado ao modelo (versão em `PROMPT_VERSION`) |
+| `src/llm.py` | cliente da API: cache das respostas e teto de gasto |
+| `src/cvlib.py` | regra `[masc\|fem]` → M/F e as checagens automáticas |
+| `src/generate_cvs.py` | os dois pipelines, o ciclo escrever → checar → corrigir e a gravação do CSV |
+| `src/audit_reviewer.py` | mede o revisor LLM com erros injetados |
+| `reports/make_report.py` | gera o PDF de resumo a partir dos dados |
+| `tests/` | testes do código e do dataset gravado |
+
+```
+python -m pytest                 # testes: não usam a API
+python src/audit_reviewer.py     # refaz o teste do revisor (em cache)
+python reports/make_report.py    # refaz o PDF (usa o Edge ou o Chrome instalado)
+```

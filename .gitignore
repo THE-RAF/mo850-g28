@@ -1,4 +1,11 @@
+# secrets and local environment
 .env
 .venv/
 __pycache__/
+.pytest_cache/
+
+# Kaggle resumes: downloaded by whoever needs them, never committed
 data/raw/
+
+# zip built for sharing
+dist/

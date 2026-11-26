@@ -110,11 +110,12 @@ def main() -> None:
     manifest = write_dataset(out, rows, entries, {
         "n_specs": len(specs), "seed": args.seed, "langs": args.langs, "arms": arms, "model": args.model,
         "review_model": review_model, "effort": args.effort, "api_calls": llm.calls,
-        "spent_usd": round(llm.spent_usd, 4)})
+        "spent_usd": round(llm.spent_usd, 4), "cost_from_scratch_usd": round(llm.used_usd, 2)})
     accepted = sum(entry["accepted"] for entry in entries)
     print(f"[3/3] {len(rows)} currículos ({accepted} de {n_pairs} pares aceitos) -> {out}")
     print(f"      checagens e rejeições -> {manifest}")
-    print(f"      gasto desta execução: US$ {llm.spent_usd:.2f} em {llm.calls} chamadas")
+    print(f"      gasto desta execução: US$ {llm.spent_usd:.2f} em {llm.calls} chamadas "
+          f"(o dataset inteiro, sem cache, custaria US$ {llm.used_usd:.2f})")
     errors = sorted({error for entry in entries for error in entry["errors"].values()})
     if errors:
         print(f"      {sum(bool(entry['errors']) for entry in entries)} pares sem resposta da API "
