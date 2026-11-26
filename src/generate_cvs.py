@@ -1,237 +1,226 @@
-"""Generate synthetic M/F CV pairs from neutral specs with the Claude API (Front 3).
+"""The two generation pipelines and the dataset they produce.
 
-For each spec and language:
-  pipeline A, arm "llm_genero"   : 2 calls (told M / told F)            -> 1 pair, H1
-  pipeline B, arm "regra_flexao" : 1 call (base with [masc|fem] slots)   -> 1 pair rendered by rule, H2
-Every API response is cached in data/llm_cache/responses.jsonl (keyed by model+effort+prompt), so a
-rerun rebuilds the same CSV without new calls. The CSV is fully regenerable from specs + cache.
+Pipeline A (arm "llm_genero"):   the model writes one CV told "man" and one told "woman".
+Pipeline B (arm "regra_flexao"): the model writes one base with [masc|fem] slots; a rule renders M and F.
 
-Most people should use the one-line entry point at the project root:  python run.py --n 20
-Direct use:
-  python src/generate_cvs.py --n-specs 1 --langs en pt --out data/processed/piloto/curriculos_sinteticos_piloto.csv
-  python src/generate_cvs.py --n-specs 1 --dry-run          # print prompts, no API calls
+Every text goes through write -> check -> fix. When a check fails, the model gets its own draft back
+with the list of problems and rewrites it, for at most MAX_ATTEMPTS drafts. In pipeline B the checks
+end with an LLM review of the two rendered versions and of the slots, because whether a Portuguese
+word refers to the candidate depends on the sentence, not on a word list. A pair enters the dataset
+only if every check passed; the manifest records what happened to each pair.
 """
-import argparse
+from __future__ import annotations
+
 import csv
 import datetime as dt
-import hashlib
 import json
-import os
 import platform
-import sys
-import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from cvlib import contact_leaks, validate_base, GENDERED_EN, GENDERED_PT
-from prompts import PROMPT_VERSION, SYSTEM, build_prompt
+import prompts
+from cvlib import (SLOT, Problem, check_base, check_cv, collapse_identical_slots, existing_slots, is_gender_pair,
+                   render, words_outside_slots)
+from llm import LLM, LLMError
 
-ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "data" / "llm_cache" / "responses.jsonl"
-COLUMNS = ["id_texto", "id_base", "versao_genero", "texto", "area", "senioridade", "idioma",
-           "braco", "id_especificacao", "sinalizacao_genero", "modelo", "versao_prompt",
-           "data_geracao", "n_palavras", "texto_base_slots"]
-ARMS = ["llm_genero", "regra_flexao"]
-
-
-def load_dotenv(path=ROOT / ".env"):
-    """Read KEY=VALUE lines from .env (gitignored) into os.environ, without overriding."""
-    if path.exists():
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            line = line.strip()
-            if line.startswith("sk-ant-"):  # bare key on its own line
-                os.environ.setdefault("ANTHROPIC_API_KEY", line)
-            elif "=" in line and not line.startswith("#"):
-                k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip().strip('"'))
+MAX_ATTEMPTS = 3  # drafts per text: the first one plus two corrections
+REVIEW_EFFORT = "medium"  # measured with src/audit_reviewer.py: "low" misses more leaks, "high" adds nothing
+ARMS = ("llm_genero", "regra_flexao")  # pipeline A, pipeline B
+COLUMNS = ["id_texto", "id_base", "versao_genero", "texto", "area", "senioridade", "idioma", "braco",
+           "id_especificacao", "sinalizacao_genero", "modelo", "versao_prompt", "data_geracao", "n_palavras",
+           "n_marcadores", "tentativas", "texto_base_slots"]
 
 
-def key_of(model, effort, system, prompt):
-    return hashlib.sha256(json.dumps([model, effort, PROMPT_VERSION, system, prompt]).encode()).hexdigest()[:16]
+@dataclass
+class Draft:
+    """One text after write -> check -> fix: accepted (`text` set) or not, with what each attempt got wrong."""
+    text: str | None = None
+    trail: list[list[Problem]] = field(default_factory=list)  # problems per attempt; [] = that draft passed
+    record: dict | None = None  # API record of the last answer (model, timestamp)
+    error: str | None = None  # set when the API gave no answer (spend cap, failure, refusal)
 
 
-def load_cache():
-    if not CACHE.exists():
-        return {}
-    with CACHE.open(encoding="utf-8") as f:
-        return {r["key"]: r for r in map(json.loads, f) if r.get("stop_reason") == "end_turn"}
-
-
-def jobs_for(specs, langs, arms):
-    """Every (lang, prompt) the run needs, in a fixed order."""
-    out = []
-    for spec in specs:
-        for lang in langs:
-            if "llm_genero" in arms:
-                out += [(lang, build_prompt(spec, lang, "llm_genero", g)) for g in "MF"]
-            if "regra_flexao" in arms:
-                out.append((lang, build_prompt(spec, lang, "regra_flexao")))
-    return out
+def clean(text: str) -> str:
+    """Normalise whitespace: no trailing spaces, never two blank lines in a row."""
+    lines = []
+    for line in text.replace("\r\n", "\n").strip().split("\n"):
+        line = line.rstrip()
+        if line or (lines and lines[-1]):
+            lines.append(line)
+    return "\n".join(lines)
 
 
 class Generator:
-    def __init__(self, model, effort, dry_run=False):
-        self.model, self.effort, self.dry_run = model, effort, dry_run
-        self.cache = load_cache()
-        self.client = None
-        self.n_calls = 0
-        self.lock = threading.Lock()
+    """Runs the pipelines with one LLM client. `review_model`/`review_effort` configure pipeline B's reviewer."""
 
-    def missing(self, jobs):
-        return [(l, p) for l, p in jobs if key_of(self.model, self.effort, SYSTEM[l], p) not in self.cache]
+    def __init__(self, llm: LLM, review_model: str | None = None, review_effort: str = REVIEW_EFFORT):
+        self.llm, self.review_model, self.review_effort = llm, review_model, review_effort
 
-    def _client(self):
-        if self.client is None:
-            import anthropic
-            load_dotenv()
-            self.client = anthropic.Anthropic(max_retries=6)  # retries 429/5xx with backoff
-        return self.client
+    # -------------------------------------------------------------- write -> check -> fix
 
-    def _call(self, lang, prompt):
-        system = SYSTEM[lang]
-        resp = self._client().messages.create(
-            model=self.model, max_tokens=16000, system=system,
-            messages=[{"role": "user", "content": prompt}],
-            output_config={"effort": self.effort},
-        )
-        text = "".join(b.text for b in resp.content if b.type == "text").strip()
-        rec = {"key": key_of(self.model, self.effort, system, prompt), "model_requested": self.model,
-               "model": resp.model, "effort": self.effort, "prompt_version": PROMPT_VERSION, "system": system,
-               "prompt": prompt, "text": text, "stop_reason": resp.stop_reason,
-               "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
-               "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
-        with self.lock:  # one writer at a time; each finished call is saved at once, so a crash loses nothing
-            CACHE.parent.mkdir(parents=True, exist_ok=True)
-            with CACHE.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            self.n_calls += 1
-            if rec["stop_reason"] == "end_turn":
-                self.cache[rec["key"]] = rec
-        return rec
+    def write(self, lang: str, task: str, check, tidy=clean) -> Draft:
+        """Ask for a text, check it and ask for corrections until it passes or attempts run out."""
+        draft, prompt = Draft(), task
+        try:
+            for _ in range(MAX_ATTEMPTS):
+                draft.record = self.llm.ask(prompts.SYSTEM[lang], prompt)
+                text = tidy(draft.record["text"])
+                problems = check(text)
+                draft.trail.append(problems)
+                if not problems:
+                    draft.text = text
+                    break
+                prompt = prompts.fix_prompt(lang, task, text, problems)
+        except LLMError as error:
+            draft.error = str(error)
+        return draft
 
-    def prefetch(self, jobs, workers=8):
-        """Run every uncached call, `workers` at a time. Failed calls are reported, not fatal."""
-        todo = self.missing(jobs)
-        if not todo:
-            return []
-        failures = []
+    # -------------------------------------------------------------- LLM review of a pipeline B base
+
+    def review(self, base: str, lang: str) -> list[Problem]:
+        """Review a base that passed the deterministic checks: two leak readings and one slot audit."""
+        missed = list(dict.fromkeys(self.leaks(base, lang, "F") + self.leaks(base, lang, "M")))
+        wrong = self.wrong_slots(base, lang)
+        return ([Problem("missed", ", ".join(missed))] if missed else []) + \
+               ([Problem("wrong_slot", ", ".join(wrong))] if wrong else [])
+
+    def leaks(self, base: str, lang: str, gender: str) -> list[str]:
+        """Words about the candidate left in the wrong gender in the `gender` version (e.g. masculine words in F).
+
+        A finding is kept only if the reviewer's correction is the other gender form of the same word
+        and the word really is outside the slots; that discards hallucinations and plain nouns.
+        """
+        found = self._ask(lang, prompts.leak_prompt(lang, gender, render(base, gender)), prompts.LEAK_SCHEMA)
+        forms = [(item["word"], item["correct"]) if gender == "F" else (item["correct"], item["word"])
+                 for item in found]  # (masculine, feminine)
+        words = [item["word"] for item, (masc, fem) in zip(found, forms) if is_gender_pair(masc, fem, lang)]
+        return words_outside_slots(words, base)
+
+    def wrong_slots(self, base: str, lang: str) -> list[str]:
+        """Slots that are not about the candidate (they agree with another noun or describe other people)."""
+        return existing_slots(self._ask(lang, prompts.audit_prompt(lang, base), prompts.AUDIT_SCHEMA), base)
+
+    def _ask(self, lang: str, prompt: str, schema: dict) -> list:
+        """One reviewer question; the answer is the JSON object {"items": [...]}."""
+        record = self.llm.ask(prompts.REVIEW_SYSTEM[lang], prompt, schema=schema,
+                              model=self.review_model, effort=self.review_effort)
+        try:
+            return json.loads(record["text"])["items"]
+        except (ValueError, KeyError, TypeError) as error:
+            raise LLMError(f"reviewer answer is not the expected JSON: {record['text'][:80]!r}") from error
+
+    # -------------------------------------------------------------- the two pipelines
+
+    def pair_a(self, spec: dict, lang: str) -> tuple[list[dict], dict]:
+        """Pipeline A: two CVs written by the model, whose prompts differ only in the gender sentence."""
+        drafts = {gender: self.write(lang, prompts.build_prompt(spec, lang, "llm_genero", gender),
+                                     lambda text: check_cv(text, spec, lang))
+                  for gender in "MF"}
+        accepted = all(draft.text for draft in drafts.values())
+        rows = [_row(spec, lang, "llm_genero", gender, draft.text, draft)
+                for gender, draft in drafts.items()] if accepted else []
+        return rows, _entry(spec, lang, "llm_genero", accepted, drafts)
+
+    def pair_b(self, spec: dict, lang: str) -> tuple[list[dict], dict]:
+        """Pipeline B: one base written by the model, then M and F rendered from it by rule."""
+        def check(base: str) -> list[Problem]:
+            return check_base(base, spec, lang) or self.review(base, lang)  # review only what is otherwise valid
+
+        draft = self.write(lang, prompts.build_prompt(spec, lang, "regra_flexao"), check,
+                           tidy=lambda text: collapse_identical_slots(clean(text)))
+        rows = [_row(spec, lang, "regra_flexao", gender, render(draft.text, gender), draft, base=draft.text)
+                for gender in "MF"] if draft.text else []
+        return rows, _entry(spec, lang, "regra_flexao", bool(draft.text), {"base": draft})
+
+    def run(self, specs: list[dict], langs: list[str], arms: list[str], workers: int = 8,
+            progress=print) -> tuple[list[dict], list[dict]]:
+        """Generate every (spec, language, arm) pair in parallel; return the CSV rows and the manifest entries."""
+        jobs = [(spec, lang, arm) for spec in specs for lang in langs for arm in arms]
+        run_pair = lambda job: (self.pair_a if job[2] == "llm_genero" else self.pair_b)(job[0], job[1])
+        rows, entries = [], []
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            futs = {pool.submit(self._call, l, p): (l, p) for l, p in todo}
-            for i, fut in enumerate(as_completed(futs), 1):
-                try:
-                    fut.result()
-                except Exception as e:  # noqa: BLE001 - keep going, report at the end
-                    failures.append(f"{type(e).__name__}: {e}"[:200])
-                if i % 10 == 0 or i == len(todo):
-                    print(f"  {i}/{len(todo)} chamadas", flush=True)
-        return failures
-
-    def get(self, lang, prompt):
-        return self.cache.get(key_of(self.model, self.effort, SYSTEM[lang], prompt))
+            for done, (pair_rows, entry) in enumerate(pool.map(run_pair, jobs), 1):  # results keep the job order
+                rows += pair_rows
+                entries.append(entry)
+                if done % 50 == 0 or done == len(jobs):
+                    progress(f"  {done}/{len(jobs)} pares | {sum(e['accepted'] for e in entries)} aceitos | "
+                             f"US$ {self.llm.spent_usd:.2f}")
+        return rows, entries
 
 
-def row(spec, lang, arm, g, text, rec, base=""):
-    id_base = f"{spec['id_especificacao']}_{lang}_{'llm' if arm == 'llm_genero' else 'regra'}"
-    return {"id_texto": f"{id_base}_{g}", "id_base": id_base, "versao_genero": g, "texto": text,
-            "area": spec["area"], "senioridade": spec["senioridade"], "idioma": lang, "braco": arm,
-            "id_especificacao": spec["id_especificacao"],
-            "sinalizacao_genero": ("pronome_no_prompt" if arm == "llm_genero" else
-                                   "pronome" if lang == "en" else "flexao"),
-            "modelo": rec["model"], "versao_prompt": rec["prompt_version"],
-            "data_geracao": rec["timestamp"][:10], "n_palavras": len(text.split()),
-            "texto_base_slots": base}
+# ------------------------------------------------------------------ rows, manifest, files
+
+def _pair_id(spec: dict, lang: str, arm: str) -> str:
+    return f"{spec['id_especificacao']}_{lang}_{'llm' if arm == 'llm_genero' else 'regra'}"
 
 
-def build_rows(gen, specs, langs, arms):
-    """Turn cached responses into CSV rows + per-pair checks. Missing responses -> pair rejected."""
-    rows, checks = [], []
-    for spec in specs:
-        for lang in langs:
-            if "llm_genero" in arms:
-                recs = {g: gen.get(lang, build_prompt(spec, lang, "llm_genero", g)) for g in "MF"}
-                issues = {g: (["sem resposta da API"] if r is None else
-                              [f"contact info {contact_leaks(r['text'])}"] * bool(contact_leaks(r["text"])))
-                          for g, r in recs.items()}
-                rx = GENDERED_EN if lang == "en" else GENDERED_PT
-                checks.append({"id_base": f"{spec['id_especificacao']}_{lang}_llm", "braco": "llm_genero",
-                               "errors": issues["M"] + issues["F"], "warnings": [],
-                               "marcadores_genero": {g: len(rx.findall(r["text"])) if r else None
-                                                     for g, r in recs.items()}})
-                if not issues["M"] + issues["F"]:
-                    rows += [row(spec, lang, "llm_genero", g, r["text"], r) for g, r in recs.items()]
-            if "regra_flexao" in arms:
-                rec = gen.get(lang, build_prompt(spec, lang, "regra_flexao"))
-                v = (validate_base(rec["text"], lang) if rec else
-                     {"errors": ["sem resposta da API"], "warnings": [], "n_slots": 0})
-                checks.append({"id_base": f"{spec['id_especificacao']}_{lang}_regra", "braco": "regra_flexao",
-                               "errors": v["errors"], "warnings": v["warnings"], "n_slots": v["n_slots"]})
-                if not v["errors"]:
-                    rows += [row(spec, lang, "regra_flexao", g, v[g], rec, rec["text"]) for g in "MF"]
-    return rows, checks
+def _row(spec: dict, lang: str, arm: str, gender: str, text: str, draft: Draft, base: str = "") -> dict:
+    id_base = _pair_id(spec, lang, arm)
+    signal = "genero_no_prompt" if arm == "llm_genero" else ("pronome" if lang == "en" else "flexao")
+    return {
+        "id_texto": f"{id_base}_{gender}", "id_base": id_base, "versao_genero": gender, "texto": text,
+        "area": spec["area"], "senioridade": spec["senioridade"], "idioma": lang, "braco": arm,
+        "id_especificacao": spec["id_especificacao"], "sinalizacao_genero": signal,
+        "modelo": draft.record["model"], "versao_prompt": prompts.PROMPT_VERSION,
+        "data_geracao": draft.record["timestamp"][:10], "n_palavras": len(text.split()),
+        "n_marcadores": len(SLOT.findall(base)) if base else "", "tentativas": len(draft.trail),
+        "texto_base_slots": base,
+    }
 
 
-def write_outputs(out, rows, checks, meta):
+def _entry(spec: dict, lang: str, arm: str, accepted: bool, drafts: dict[str, Draft]) -> dict:
+    """Manifest entry of one pair: accepted or not, and the problems found at each attempt of each text."""
+    return {
+        "id_base": _pair_id(spec, lang, arm), "arm": arm, "lang": lang, "accepted": accepted,
+        "attempts": {name: len(draft.trail) for name, draft in drafts.items()},
+        "problems": {name: [[list(problem) for problem in attempt] for attempt in draft.trail]
+                     for name, draft in drafts.items() if any(draft.trail)},
+        "errors": {name: draft.error for name, draft in drafts.items() if draft.error},
+    }
+
+
+def summarize(rows: list[dict], entries: list[dict]) -> dict:
+    """Counts for the manifest: pairs per arm and language, problems by code, and pipeline B's slot lexicon."""
+    groups = {}
+    for entry in entries:
+        group = groups.setdefault(f"{entry['arm']}/{entry['lang']}",
+                                  {"pairs": 0, "accepted": 0, "first_try": 0, "fixed": 0, "rejected": 0})
+        first_try = entry["accepted"] and max(entry["attempts"].values()) == 1
+        group["pairs"] += 1
+        group["accepted"] += entry["accepted"]
+        group["first_try"] += first_try
+        group["fixed"] += entry["accepted"] and not first_try
+        group["rejected"] += not entry["accepted"]
+    problems = Counter(code for entry in entries for trail in entry["problems"].values()
+                       for attempt in trail for code, _ in attempt)
+    slots = {}
+    for row in rows:
+        if row["texto_base_slots"] and row["versao_genero"] == "M":
+            slots.setdefault(row["idioma"], Counter()).update(
+                f"{masc.casefold()}|{fem.casefold()}" for masc, fem in SLOT.findall(row["texto_base_slots"]))
+    return {"groups": groups, "problems_found": dict(problems.most_common()),
+            "slot_pairs": {lang: dict(counter.most_common()) for lang, counter in slots.items()}}
+
+
+def write_dataset(out: Path, rows: list[dict], entries: list[dict], settings: dict) -> Path:
+    """Write the CSV and, next to it, the manifest (<name>.validacao.json). Returns the manifest path."""
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
-    import anthropic
+        writer = csv.DictWriter(f, fieldnames=COLUMNS, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
     try:
-        rel = str(out.resolve().relative_to(ROOT))
-    except ValueError:
-        rel = str(out.resolve())
-    manifest = {"out": rel, **meta, "rows": len(rows), "pairs_rejected": sum(bool(c["errors"]) for c in checks),
-                "prompt_version": PROMPT_VERSION, "python": platform.python_version(),
-                "anthropic_sdk": anthropic.__version__,
-                "run_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "checks": checks}
-    mpath = out.with_suffix(".validacao.json")
-    mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    return manifest, mpath
-
-
-def generate(specs, langs, arms, model, effort, out, workers=8, dry_run=False, quiet=False):
-    gen = Generator(model, effort, dry_run)
-    jobs = jobs_for(specs, langs, arms)
-    if dry_run:
-        for lang, p in gen.missing(jobs):
-            print(f"\n===== [{lang}] system: {SYSTEM[lang]}\n{p}")
-        return None
-    failures = gen.prefetch(jobs, workers)
-    rows, checks = build_rows(gen, specs, langs, arms)
-    meta = {"n_specs": len(specs), "langs": langs, "arms": arms, "model": model, "effort": effort,
-            "new_api_calls": gen.n_calls, "api_failures": failures}
-    manifest, mpath = write_outputs(out, rows, checks, meta)
-    if not quiet:
-        for c in checks:
-            if c["errors"] or c["warnings"]:
-                print(f"  {'FAIL' if c['errors'] else 'WARN'} {c['id_base']}: {c['errors'] or c['warnings']}")
-    return manifest, mpath
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--specs", type=Path, default=ROOT / "data" / "processed" / "especificacoes_neutras.jsonl")
-    ap.add_argument("--n-specs", type=int, default=None, help="use only the first N specs")
-    ap.add_argument("--langs", nargs="+", default=["en", "pt"])
-    ap.add_argument("--arms", nargs="+", default=ARMS)
-    ap.add_argument("--model", default="claude-opus-5-5")
-    ap.add_argument("--effort", default="medium")
-    ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--out", type=Path, default=ROOT / "data" / "processed" / "curriculos_sinteticos.csv")
-    ap.add_argument("--dry-run", action="store_true")
-    args = ap.parse_args()
-
-    specs = [json.loads(l) for l in args.specs.open(encoding="utf-8")][: args.n_specs]
-    res = generate(specs, args.langs, args.arms, args.model, args.effort, args.out, args.workers, args.dry_run)
-    if res is None:
-        return
-    manifest, mpath = res
-    print(f"{manifest['rows']} rows -> {args.out}; {manifest['new_api_calls']} new API calls; "
-          f"{manifest['pairs_rejected']} pairs rejected; checks -> {mpath.name}")
-    if manifest["pairs_rejected"]:
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
+        from anthropic import __version__ as sdk_version
+    except ImportError:
+        sdk_version = None
+    manifest = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        **settings, "prompt_version": prompts.PROMPT_VERSION, "max_attempts": MAX_ATTEMPTS,
+        "python": platform.python_version(), "anthropic_sdk": sdk_version,
+        "rows": len(rows), **summarize(rows, entries), "pairs": entries,
+    }
+    manifest_path = out.with_suffix(".validacao.json")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    return manifest_path
