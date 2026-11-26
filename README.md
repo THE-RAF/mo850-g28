@@ -9,7 +9,7 @@ diagramas e um exemplo completo de cada um.
 
 | Caminho | O que é |
 |---|---|
-| `data/processed/curriculos_sinteticos.csv` | **o dataset**: N_ROWS currículos = N_PAIRS pares M/F |
+| `data/processed/curriculos_sinteticos.csv` | **o dataset**: 3.998 currículos = 1.999 pares M/F |
 | `data/processed/curriculos_sinteticos.validacao.json` | o que foi checado, corrigido e rejeitado, par a par |
 | `data/processed/especificacoes_neutras.jsonl` | as 500 especificações neutras de onde tudo sai |
 | `data/processed/auditoria_revisor.json` | teste do revisor automático com erros injetados |
@@ -77,7 +77,8 @@ padrões gera até 80 pares = 160 currículos.
 e reproduz o mesmo CSV; `python run.py --n 500` recria o dataset deste repositório sem chamar a API. Aumentar `--n`
 só paga as especificações novas, porque as primeiras continuam iguais. Se a execução for interrompida, é só rodar de novo.
 
-**Custo de referência** (Haiku 5.5): cerca de US$ COST_PER_PAIR por par, somando escrita, revisão e correções.
+**Custo e tempo de referência** (Haiku 5.5): US$ 4,60 para as 500 especificações (2.000 pares), cerca de US$ 0,0023 por
+par, somando escrita, revisão e correções. Com `--workers 32`, levou 10 minutos.
 
 ## Como a qualidade é garantida
 
@@ -113,3 +114,11 @@ python -m pytest                 # testes: não usam a API
 python src/audit_reviewer.py     # refaz o teste do revisor (em cache)
 python reports/make_report.py    # refaz o PDF (usa o Edge ou o Chrome instalado)
 ```
+
+Para compartilhar tudo num arquivo só (código, dataset, relatórios e cache):
+
+```
+git archive --format=zip --prefix=mo850-g28/ -o dist/mo850-g28-frentes-2-3.zip HEAD
+```
+
+Os currículos são sintéticos: não descrevem pessoas reais.

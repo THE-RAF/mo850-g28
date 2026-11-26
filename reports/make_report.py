@@ -327,9 +327,14 @@ CHECKS = """
 <tr><td>Fatos</td><td>Empresas na ordem da especificação, duração de cada emprego, nenhum ano além do de formatura, certificação presente.</td><td>A e B</td></tr>
 <tr><td>Tamanho</td><td>Faixa de palavras da senioridade (aceito de 0,8× o mínimo a 1,25× o máximo).</td><td>A e B</td></tr>
 <tr><td>Marcadores bem formados</td><td>Cada colchete traz o masculino e o feminino da mesma palavra; M e F só diferem nos colchetes (diff automático).</td><td>B</td></tr>
-<tr><td>Nada de gênero fora dos colchetes</td><td>Regra fixa: pronomes e o nome do cargo. <b>Revisor LLM</b>: lê a versão F procurando masculino, e a versão M procurando feminino.</td><td>B</td></tr>
-<tr><td>Colchete só para a pessoa</td><td><b>Revisor LLM</b> audita cada marcação: não vale a que concorda com outra palavra (“perfil [organizado|organizada]”) ou descreve terceiros.</td><td>B</td></tr>
+<tr><td>Nada de gênero fora dos colchetes</td><td>Regras fixas: pronomes, o nome do cargo, “um/uma profissional”, “atua como + substantivo”. <b>Revisor LLM</b>: lê a versão F procurando masculino, e a versão M procurando feminino.</td><td>B</td></tr>
+<tr><td>Colchete só para a pessoa</td><td>Regra fixa: adjetivo de “perfil” não leva colchete (“perfil [organizado|organizada]”). <b>Revisor LLM</b> audita cada marcação: não vale a que concorda com outra palavra ou descreve terceiros.</td><td>B</td></tr>
 </table>"""
+
+
+def num(n: int) -> str:
+    """1999 -> 1.999 (Portuguese thousands separator)"""
+    return f"{n:,}".replace(",", ".")
 
 
 def short_model(model_id: str) -> str:
@@ -364,8 +369,9 @@ def audit_sentence(audit: dict | None) -> str:
             f"{pt['false_alarm_on_accepted_bases']['n'] + en['false_alarm_on_accepted_bases']['n']}.</p>")
 
 
-def correction_example(manifest: dict, cache: list[dict]) -> str:
+def correction_example(manifest: dict, cache: list[dict], specs: list[dict]) -> str:
     """One real case where a check failed and the model fixed its draft (pipeline B, Portuguese)."""
+    spec_of = {spec["id_especificacao"]: spec for spec in specs}
     wanted = ("wrong_slot", "missed", "outside")
     for code in wanted:
         for pair in manifest["pairs"]:
@@ -373,7 +379,8 @@ def correction_example(manifest: dict, cache: list[dict]) -> str:
             if not (pair["accepted"] and pair["lang"] == "pt" and len(trail) == 2 and [p[0] for p in trail[0]] == [code]):
                 continue
             feedback = prompts.FEEDBACK["pt"][code].format(d=trail[0][0][1])
-            fix = next((r for r in cache if "\n---\n" in r["prompt"] and feedback in r["prompt"]), None)
+            task = prompts.build_prompt(spec_of[pair["id_base"][:8]], "pt", "regra_flexao")  # this pair's own request
+            fix = next((r for r in cache if r["prompt"].startswith(task + "\n\n---") and feedback in r["prompt"]), None)
             if not fix:
                 continue
             before = re.search(r"<curriculo>\n(.*?)\n</curriculo>", fix["prompt"], re.S).group(1).split("\n")
@@ -449,7 +456,7 @@ def build_html() -> str:
 <style>{CSS}</style></head><body>
 <h1>Frentes 2 e 3 · resumo do pipeline</h1>
 <p class="sub">Rafael · {day}/{month}/{year} · dataset: {manifest["n_specs"]} especificações × 2 idiomas × 2 pipelines =
-{accepted} pares M/F aceitos ({len(all_rows)} currículos) · modelo: {esc(manifest["model"])}</p>
+{num(accepted)} pares M/F aceitos ({num(len(all_rows))} currículos) · modelo: {esc(manifest["model"])}</p>
 
 <h2>1. Dois pipelines, uma especificação</h2>
 <p>Temos <b>dois pipelines diferentes</b> de geração. Os dois partem da mesma especificação neutra; a diferença é
@@ -488,12 +495,12 @@ python -m pytest                  # testes do código (não usam a API)</pre>
 na terceira falha o par é rejeitado e fica registrado em <code>curriculos_sinteticos.validacao.json</code>.</p>
 {quality_loop()}
 {CHECKS}
-<p><b>Resultado nesta geração</b> ({pairs} pares pedidos, {accepted} aceitos):</p>
+<p><b>Resultado nesta geração</b> ({num(pairs)} pares pedidos, {num(accepted)} aceitos):</p>
 {results_table(manifest, all_rows)}
 {audit_sentence(audit)}
 <p class="note">Limites: as habilidades não são conferidas automaticamente (em português elas são traduzidas); o revisor é
 um LLM, então pode deixar passar algum caso; no pipeline A o modelo às vezes escreve sem pronome algum (isso é dado, não erro).
-Custo de todas as respostas usadas (dataset + teste do revisor): US$ {logged_spend():.2f}.</p>
+Custo de todas as respostas usadas (dataset + teste do revisor): US$ {f"{logged_spend():.2f}".replace(".", ",")}.</p>
 
 <div class="pb"></div>
 <h2>7. Exemplo completo · a primitiva</h2>
@@ -506,7 +513,7 @@ textos reais do dataset.</p>
 
 <div class="pb"></div>
 <h2>9. {B_PILL}{pt} Exemplo completo, em português</h2>
-{worked_b("pt", spec, rows, correction_example(manifest, cache))}
+{worked_b("pt", spec, rows, correction_example(manifest, cache, specs))}
 
 <div class="pb"></div>
 <h2>10. {A_PILL}{en} Exemplo completo, em inglês</h2>

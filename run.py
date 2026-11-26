@@ -28,16 +28,17 @@ from llm import LLM, PRICES, cost_usd, load_dotenv  # noqa: E402
 from make_specs import make_specs, write_specs  # noqa: E402
 
 PIPELINES = {"A": "llm_genero", "B": "regra_flexao"}
-# Rough (input, output) tokens per call, measured on Haiku 5.5 at effort "low"; only used for the estimate.
-WRITE_TOKENS, REVIEW_TOKENS = (700, 1600), (1200, 250)
+# Mean (input, output) tokens per call in the 500-spec run on Haiku 5.5 (thinking counts as output).
+# Only used for the cost estimate shown before spending.
+WRITE_TOKENS, REVIEW_TOKENS = (750, 2200), (1700, 250)
 
 
 def estimate(llm: LLM, review_model: str, specs, langs, arms) -> tuple[int, float]:
     """(pairs not generated yet, rough US$ to generate them). A pair counts as done if its first answer is cached."""
     write = cost_usd(llm.model, *WRITE_TOKENS)
     review = cost_usd(review_model, *REVIEW_TOKENS)
-    per_pair = {"llm_genero": 2 * write * 1.2,  # two CVs, ~20% need a correction
-                "regra_flexao": (write + 3 * review) * 1.3}  # one base + three reviewer questions
+    per_pair = {"llm_genero": 2 * write * 1.05,  # two CVs; few need a correction
+                "regra_flexao": (write + 3 * review) * 1.2}  # one base + three reviewer questions; ~1 in 5 is corrected
     todo = [arm for spec in specs for lang in langs for arm in arms
             if not all(llm.cached(prompts.SYSTEM[lang], prompts.build_prompt(spec, lang, arm, gender))
                        for gender in ("MF" if arm == "llm_genero" else [None]))]

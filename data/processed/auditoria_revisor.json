@@ -4,7 +4,7 @@
  "seed": 2026,
  "review_model": "claude-haiku-5-5",
  "review_effort": "medium",
- "spent_usd": 0.0,
+ "cost_from_scratch_usd": 0.78,
  "errors": {},
  "summary": {
   "en": {
@@ -72,7 +72,7 @@
    }
   }
  },
- "missed": [
+ "missed_by_reviewer": [
   {
    "id_base": "esp_0456_pt_regra",
    "kind": "leak",

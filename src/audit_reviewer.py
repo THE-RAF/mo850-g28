@@ -144,12 +144,14 @@ def main() -> None:
               for c in cases if c["kind"] != "control" and c.get("caught") is False]
     report = {"dataset": args.dataset.name, "bases_per_lang": args.per_lang, "seed": args.seed,
               "review_model": args.review_model or args.model, "review_effort": args.review_effort,
-              "spent_usd": round(llm.spent_usd, 4), "errors": Counter(c["error"] for c in cases if "error" in c),
-              "summary": summary, "missed": missed}
+              "cost_from_scratch_usd": round(llm.used_usd, 2),  # every answer used, cached or not
+              "errors": Counter(c["error"] for c in cases if "error" in c),
+              "summary": summary, "missed_by_reviewer": missed}
     out = args.out or args.dataset.with_name("auditoria_revisor.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))
-    print(f"{len(missed)} injected errors not reported; details -> {out}  (US$ {llm.spent_usd:.2f})")
+    print(f"{len(missed)} injected errors not reported by the reviewer alone; details -> {out}  "
+          f"(spent US$ {llm.spent_usd:.2f})")
 
 
 if __name__ == "__main__":
