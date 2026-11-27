@@ -1,59 +1,63 @@
-// Chapter "Neutralizar" (pipeline A, H1): every rule that turns a CV into its version without gender, in order.
+// Chapter "Neutralizar" (pipeline A, H1): how each rule turns a CV into its version without gender, one rule at a time.
 import { html, Card } from "/static/ui.js";
-import { Box, Arrow, Text, Svg, elbow } from "/static/diagrams.js";
 import { Head } from "/static/chapters/study.js";
+import { Box, Arrow, Svg } from "/static/diagrams.js";
 
-/** The rules, applied in this order to every CV, M and F alike. Capital letters do not matter. */
-const RULES = [
-  ["Pronomes viram pron", "lista fixa",
-    "he, she, him, her, his, hers, himself, herself",
-    "ele, ela, eles, elas, dele, dela, deles, delas, nele, nela, neles, nelas",
-    ["Ela é formada", "pron é formada"]],
-  ["Palavras de pessoa viram person / pessoa", "lista fixa",
-    "man, woman, men, women, male, female → person · salesman, saleswoman → salesperson (todo -man/-woman)",
-    "homem, mulher, homens, mulheres → pessoa",
-    ["a dedicated woman", "a dedicated person"]],
-  ["Artigos, contrações e demonstrativos saem", "lista fixa",
-    "—",
-    "o, a, os, as, um, uma, uns, umas, do, da, dos, das, no, na, nos, nas, ao, à, aos, às, pelo, pela, pelos, pelas, num, numa, este, esta, esse, essa, aquele, aquela (e plurais e contrações)",
-    ["a candidata", "candidata"]],
-  ["Palavras com par masculino/feminino viram o radical", "regra pelas terminações",
-    "actor/actress, waiter/waitress (-or/-ress, -er/-ress) → act·, wait·",
-    "-o/-a, -os/-as, -or/-ora, -ores/-oras, -ão/-ã, -ês/-esa, -eu/-eia, quando as duas formas aparecem nos textos",
-    ["formada, formado", "formad·, formad·"]],
-];
-
-/** Rule 4 needs a dictionary of pairs, built once per language from the words of all texts (no label used).
- *  Then each CV is split into words and each word goes through the rules in order; the first that matches wins. */
-function How() {
-  const y = 132, h = 50, rules = [["1", "pronome?", "→ pron"], ["2", "pessoa?", "→ person / pessoa"], ["3", "artigo?", "→ sai"], ["4", "no dicionário?", "→ radical"]];
-  return html`<${Svg} height="290">
-    <${Text} x="24" y="30" size="12.5" color="#2c2c2a" weight="600">Uma vez por idioma<//>
-    <${Box} x="170" y="44" w="200" h=${h} kind="n" dashed title="Todos os textos" sub="treino e teste, sem o rótulo"/>
-    <${Arrow} d="M370 69H400"/>
-    <${Box} x="400" y="44" w="236" h=${h} title="Achar pares por terminação" sub="formado + formada: os dois existem"/>
-    <${Arrow} d="M636 69H664"/>
-    <${Box} x="664" y="44" w="200" h=${h} kind="g" title="Dicionário de pares" sub="formado, formada → formad·"/>
-    <${Text} x="24" y=${y - 10} size="12.5" color="#2c2c2a" weight="600">Para cada CV<//>
-    <${Box} x="24" y=${y} w="120" h=${h} kind="n" dashed title="CV" sub="M ou F"/>
-    <${Arrow} d=${`M144 ${y + h / 2}H166`}/>
-    <${Box} x="166" y=${y} w="120" h=${h} title="Separar palavras" sub="minúsculas"/>
-    <${Arrow} d=${`M286 ${y + h / 2}H308`}/>
-    ${rules.map(([n, q, a], i) => html`<${Box} x=${308 + i * 132} y=${y} w="120" h=${h} title=${`${n} · ${q}`} sub=${a}/>
-      ${i < 3 && html`<${Arrow} d=${`M${428 + i * 132} ${y + h / 2}H${440 + i * 132}`}/>`}`)}
-    <path d=${`M764 94V${y}`} fill="none" stroke="#3aa57c" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ar)"/>
-    <${Arrow} d=${`M824 ${y + h / 2}H848V${y + 101}H760`}/>
-    <${Box} x="560" y=${y + 76} w="200" h=${h} kind="g" title="CV sem gênero" sub="palavras de volta na ordem"/>
-    <${Text} x="24" y=${y + 100} size="11.5">A primeira regra que casa decide; se nenhuma casa, a palavra fica como está.<//>
-    <${Text} x="24" y=${y + 118} size="11.5">Pontuação e quebras de linha ficam onde estavam.<//>
+/** One row per example word: the word, the question the rule asks, the answer, and what comes out. */
+function Decide({ rows }) {
+  const h = 40, gap = 14;
+  return html`<${Svg} height=${rows.length * (h + gap) + 14}>
+    ${rows.map(([word, question, yes, out], i) => { const y = 14 + i * (h + gap), mid = y + h / 2;
+      return html`<g>
+        <${Box} x="16" y=${y} w="150" h=${h} kind="n" title=${word}/>
+        <${Arrow} d=${`M166 ${mid}H190`}/>
+        <${Box} x="190" y=${y} w="400" h=${h} title=${question}/>
+        <${Arrow} d=${`M590 ${mid}H614`} color=${yes ? "#3aa57c" : "#9a958b"}/>
+        <${Box} x="614" y=${y} w="70" h=${h} kind=${yes ? "g" : "w"} title=${yes ? "sim" : "não"}/>
+        <${Arrow} d=${`M684 ${mid}H708`}/>
+        <${Box} x="708" y=${y} w="196" h=${h} kind=${yes ? "i" : "w"} bold=${yes} title=${out}/></g>`; })}
   <//>`;
 }
 
-const CODE = [
-  ["src/h1_neutralize.py", "as listas das regras 1–3, build_pairs(textos, idioma) e neutralize(texto, idioma, pares)"],
-  ["data/processed/h1/", "os textos neutralizados e o relatório de cobertura, regerados pelo script"],
-  ["tests/test_h1_neutralize.py", "um teste por regra e o teste de cobertura com o pipeline B"],
+/** The four rules, applied in this order to every word of every CV, M and F alike. */
+const RULES = [
+  { title: "Pronomes viram pron",
+    how: "Compara a palavra inteira, em minúsculas, com a lista. Pedaço de palavra não conta.",
+    en: "he, she, him, her, his, hers, himself, herself",
+    pt: "ele, ela, eles, elas, dele, dela, deles, delas, nele, nela, neles, nelas",
+    rows: [["Ela", "\"ela\" está na lista de pronomes?", true, "pron"],
+           ["elaborou", "\"elaborou\" está na lista de pronomes?", false, "elaborou"]] },
+  { title: "Palavras de pessoa viram person / pessoa",
+    how: "Também por lista, com a palavra inteira. Os compostos com -man/-woman também estão na lista: não é qualquer palavra terminada em \"man\".",
+    en: "man, woman, men, women, male, female → person · salesman, saleswoman, businessman, businesswoman, chairman, chairwoman, spokesman, spokeswoman → sales-, business-, chair-, spokesperson",
+    pt: "homem, mulher, homens, mulheres → pessoa",
+    rows: [["saleswoman", "\"saleswoman\" está na lista de pessoa?", true, "salesperson"],
+           ["human", "\"human\" está na lista de pessoa?", false, "human"]] },
+  { title: "Artigos, contrações e demonstrativos saem",
+    how: "Por lista, com a palavra inteira. Só em português, onde eles concordam com o gênero (o candidato, a candidata).",
+    en: "—",
+    pt: "o, a, os, as, um, uma, uns, umas, do, da, dos, das, no, na, nos, nas, ao, à, aos, às, pelo, pela, pelos, pelas, num, numa, este, esta, estes, estas, esse, essa, esses, essas, aquele, aquela, aqueles, aquelas",
+    rows: [["a", "\"a\" está na lista de artigos?", true, "(sai)"],
+           ["área", "\"área\" está na lista de artigos?", false, "área"]] },
+  { title: "Palavras com par masculino/feminino viram o radical",
+    how: "Antes de tudo, o script monta um dicionário: para cada palavra dos textos, troca a terminação pela do outro gênero (-a ↔ -o, -ora ↔ -or, -ã ↔ -ão, -esa ↔ -ês, -eia ↔ -eu, e plurais). Se a outra forma também aparece nos textos, as duas entram no dicionário com o mesmo radical. Depois, cada palavra do CV é procurada nele.",
+    en: "pares -or/-ress e -er/-ress (actor, actress → act·)",
+    pt: "-o/-a, -os/-as, -or/-ora, -ores/-oras, -ão/-ã, -ês/-esa, -eu/-eia",
+    rows: [["formada", "\"formado\" também aparece nos textos?", true, "formad·"],
+           ["empresa", "\"empreso\" também aparece nos textos?", false, "empresa"]],
+    note: "Também junta pares que não falam da pessoa (nova e novo viram nov·). Isso não cria sinal de gênero: acontece igual em M e em F." },
 ];
+
+function Rule({ n, rule }) {
+  return html`<${Card} title=${html`<span class="walk-n small-n inline">${n}</span> ${rule.title}`}>
+    <p class="rule-how">${rule.how}</p>
+    <${Decide} rows=${rule.rows}/>
+    <table class="grid compact rule-lists"><tbody>
+      <tr><td><b>EN</b></td><td class="small">${rule.en}</td></tr>
+      <tr><td><b>PT</b></td><td class="small">${rule.pt}</td></tr></tbody></table>
+    ${rule.note && html`<p class="muted small">${rule.note}</p>`}
+  <//>`;
+}
 
 const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span class="muted small">aguardando a análise</span></div>`;
 
@@ -65,21 +69,11 @@ export function Neutralize() {
         <div><h4>Original</h4><pre class="cv small-cv"><mark class="f">She</mark> led the sales team…${"\n"}<mark class="f">Ela</mark> é <mark class="f">formada</mark> em Administração…</pre></div>
         <div><h4>Sem gênero</h4><pre class="cv small-cv"><mark class="info-mark">pron</mark> led the sales team…${"\n"}<mark class="info-mark">pron</mark> é <mark class="info-mark">formad·</mark> em Administração…</pre></div>
       </div>
+      <p class="muted small">Cada palavra passa pelas regras na ordem abaixo; a primeira que casa decide, e a palavra que nenhuma regra pega fica como está.
+        Pontuação e quebras de linha não mudam.</p>
     <//>
-    <${Card} title="Regras, na ordem em que são aplicadas">
-      <table class="grid rules"><thead><tr><th>#</th><th>regra</th><th>EN</th><th>PT</th><th>exemplo</th></tr></thead>
-        <tbody>${RULES.map(([title, kind, en, pt, [before, after]], i) => html`<tr>
-          <td><span class="walk-n small-n">${i + 1}</span></td>
-          <td><b>${title}</b><div class="muted small">${kind}</div></td>
-          <td class="small">${en}</td><td class="small">${pt}</td>
-          <td class="small nowrap"><span class="muted">${before}</span><br/>→ <b>${after}</b></td></tr>`)}</tbody></table>
-      <p class="muted small">Maiúsculas não importam. A regra 4 também junta pares que não falam da pessoa (novo/nova); isso não cria sinal de gênero.</p>
-    <//>
-    <${Card} title="Como é implementado">
-      <${How}/>
-      <table class="grid compact code-map"><tbody>${CODE.map(([f, what]) => html`<tr><td><code>${f}</code></td><td class="small">${what}</td></tr>`)}</tbody></table>
-    <//>
-    <${Card} title="Resultados">
+    ${RULES.map((rule, i) => html`<${Rule} n=${i + 1} rule=${rule}/>`)}
+    <${Card} title="Resultados" aside=${html`<span class="muted small"><code>src/h1_neutralize.py</code> · testes em <code>tests/test_h1_neutralize.py</code></span>`}>
       <div class="slots">
         <${Slot} title="Cobertura: pares do pipeline B que ficam idênticos"/>
         <${Slot} title="Palavras com gênero que sobraram (pipeline A)"/>

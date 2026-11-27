@@ -259,3 +259,5 @@ mark.info-mark { background: var(--info-soft); color: var(--info); font-weight: 
 .versions { margin-bottom: 8px; }
 .walk-n.small-n { width: 24px; height: 24px; font-size: 12px; }
 table.rules td { vertical-align: top; } .nowrap { white-space: nowrap; }
+.walk-n.small-n.inline { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+.rule-how { margin: 0 0 10px; } .rule-lists { margin-top: 10px; } .rule-lists td:first-child { width: 40px; vertical-align: top; }
