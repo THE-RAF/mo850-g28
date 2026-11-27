@@ -25,9 +25,8 @@ function Flow({ train, test }) {
 }
 
 // The toy example: three tiny CVs, the weight of each word, and the matrix they become.
-const DOCS = [["CV 1", "she led the sales team"], ["CV 2", "he led the sales team"], ["CV 3", "he managed the budget"]];
-const WORDS = [["she", 1, "1,10"], ["he", 2, "0,41"], ["led", 2, "0,41"], ["sales", 2, "0,41"], ["team", 2, "0,41"],
-               ["managed", 1, "1,10"], ["budget", 1, "1,10"], ["the", 3, "0"]];
+const DOCS = [["CV 1", "led the sales team"], ["CV 2", "managed the sales team"], ["CV 3", "managed the budget"]];
+const WORDS = [["led", 1, "1,10"], ["managed", 2, "0,41"], ["sales", 2, "0,41"], ["team", 2, "0,41"], ["budget", 1, "1,10"], ["the", 3, "0"]];
 const IDF = Object.fromEntries(WORDS.map(([w, , idf]) => [w, idf]));
 
 function Toy() {
@@ -37,7 +36,7 @@ function Toy() {
     <div><h4>2 · O peso de cada palavra (IDF)</h4>
       <table class="grid compact"><thead><tr><th>palavra</th><th>em quantos CVs</th><th>peso</th></tr></thead>
         <tbody>${WORDS.map(([w, n, idf]) => html`<tr><td>${w}</td><td>${n} de 3</td><td><b>${idf}</b></td></tr>`)}</tbody></table>
-      <p class="muted small">peso = log(3 ÷ em quantos CVs). Palavra em todo CV (the) pesa 0; palavra rara pesa mais.</p></div>
+      <p class="muted small">peso = log(3 ÷ em quantos CVs). Palavra que está em todo CV (the) pesa 0; palavra rara (led, budget) pesa mais.</p></div>
     <div><h4>3 · Cada CV vira uma linha de números</h4>
       <table class="grid compact heat"><thead><tr><th></th>${WORDS.map(([w]) => html`<th>${w}</th>`)}</tr></thead>
         <tbody>${DOCS.map(([n, t]) => html`<tr><td><b>${n}</b></td>${WORDS.map(([w]) => {
