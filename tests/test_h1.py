@@ -47,3 +47,13 @@ def test_tfidf_settings_learn_vocabulary_and_drop_rare_terms():
     vocab = set(vec.get_feature_names_out())
     assert "sales team" in vocab and "led" not in vocab  # pairs of words count; a term in one CV only is dropped
     assert abs((matrix.multiply(matrix)).sum(axis=1) - 1).max() < 1e-9  # every row has length 1
+
+
+def test_accuracy_interval_resamples_whole_specs():
+    import numpy as np
+    from h1_classify import interval
+    correct = np.array([1, 1, 0, 0, 1, 1])
+    groups = np.array(["a", "a", "b", "b", "c", "c"])
+    low, high = interval(correct, groups, reps=500)
+    assert 0 <= low <= correct.mean() <= high <= 1
+    assert interval(np.ones(4, dtype=bool), np.array(["a", "a", "b", "b"]), reps=50) == [1.0, 1.0]

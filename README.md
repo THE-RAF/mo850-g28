@@ -49,6 +49,7 @@ geração roda `python run.py ... --events` num processo separado, e a página s
 python src/h1_split.py        # treino e teste: 80/20 por especificação
 python src/h1_neutralize.py   # versão sem gênero dos textos + checagens de cobertura
 python src/h1_vectorize.py    # matrizes TF-IDF (original e sem gênero)
+python src/h1_classify.py     # o modelo acerta M ou F? acurácia no teste
 ```
 
 Os resultados ficam em `data/processed/h1/` e aparecem nas páginas Separar, Neutralizar e Vetorizar do painel.

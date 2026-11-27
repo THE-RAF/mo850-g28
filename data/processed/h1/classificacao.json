@@ -1,0 +1,60 @@
+{
+ "c_grid": [
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "seed": 2026,
+ "languages": {
+  "en": {
+   "original": {
+    "accuracy": 0.9115,
+    "interval": [
+     0.8698,
+     0.9531
+    ],
+    "test_cvs": 192,
+    "train_cvs": 808,
+    "C": 0.01,
+    "cv_accuracy": 0.9332
+   },
+   "neutralizado": {
+    "accuracy": 0.526,
+    "interval": [
+     0.4635,
+     0.5938
+    ],
+    "test_cvs": 192,
+    "train_cvs": 808,
+    "C": 0.01,
+    "cv_accuracy": 0.5124
+   }
+  },
+  "pt": {
+   "original": {
+    "accuracy": 0.8958,
+    "interval": [
+     0.849,
+     0.9375
+    ],
+    "test_cvs": 192,
+    "train_cvs": 808,
+    "C": 100,
+    "cv_accuracy": 0.8849
+   },
+   "neutralizado": {
+    "accuracy": 0.5208,
+    "interval": [
+     0.4583,
+     0.5833
+    ],
+    "test_cvs": 192,
+    "train_cvs": 808,
+    "C": 0.01,
+    "cv_accuracy": 0.5458
+   }
+  }
+ }
+}

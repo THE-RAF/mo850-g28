@@ -161,7 +161,8 @@ def diagrams():
 
 # ------------------------------------------------------------------ H1 results
 
-H1 = {"divisao": "h1_split.py", "neutralizacao": "h1_neutralize.py", "vetorizacao": "h1_vectorize.py"}
+H1 = {"divisao": "h1_split.py", "neutralizacao": "h1_neutralize.py", "vetorizacao": "h1_vectorize.py",
+      "classificacao": "h1_classify.py"}
 
 
 @app.get("/api/h1/{name}")
