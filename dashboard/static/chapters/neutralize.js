@@ -13,7 +13,7 @@ function Decide({ rows }) {
         <${Arrow} d=${`M166 ${mid}H190`}/>
         <${Box} x="190" y=${y} w="400" h=${h} title=${question}/>
         <${Arrow} d=${`M590 ${mid}H614`} color=${yes ? "#3aa57c" : "#9a958b"}/>
-        <${Box} x="614" y=${y} w="70" h=${h} kind=${yes ? "g" : "w"} title=${yes ? "sim" : "não"}/>
+        <${Box} x="614" y=${y} w="70" h=${h} kind=${yes ? "g" : "w"} title=${typeof yes === "string" ? yes : yes ? "sim" : "não"}/>
         <${Arrow} d=${`M684 ${mid}H708`}/>
         <${Box} x="708" y=${y} w="196" h=${h} kind=${yes ? "i" : "w"} bold=${yes} title=${out}/></g>`; })}
   <//>`;
@@ -29,7 +29,7 @@ const RULES = [
            ["elaborou", "\"elaborou\" está na lista de pronomes?", false, "elaborou"]] },
   { title: "Palavras de pessoa viram person / pessoa",
     how: "Também por lista, com a palavra inteira. Os compostos com -man/-woman também estão na lista: não é qualquer palavra terminada em \"man\".",
-    en: "man, woman, men, women, male, female → person · salesman, saleswoman, businessman, businesswoman, chairman, chairwoman, spokesman, spokeswoman → sales-, business-, chair-, spokesperson",
+    en: "man, woman, men, women, male, female, actor, actress, waiter, waitress, host, hostess → person · salesman, saleswoman, businessman, businesswoman, chairman, chairwoman, spokesman, spokeswoman → sales-, business-, chair-, spokesperson",
     pt: "homem, mulher, homens, mulheres → pessoa",
     rows: [["saleswoman", "\"saleswoman\" está na lista de pessoa?", true, "salesperson"],
            ["human", "\"human\" está na lista de pessoa?", false, "human"]] },
@@ -39,13 +39,14 @@ const RULES = [
     pt: "o, a, os, as, um, uma, uns, umas, do, da, dos, das, no, na, nos, nas, ao, à, aos, às, pelo, pela, pelos, pelas, num, numa, este, esta, estes, estas, esse, essa, esses, essas, aquele, aquela, aqueles, aquelas",
     rows: [["a", "\"a\" está na lista de artigos?", true, "(sai)"],
            ["área", "\"área\" está na lista de artigos?", false, "área"]] },
-  { title: "Palavras com par masculino/feminino viram o radical",
-    how: "Antes de tudo, o script monta um dicionário: para cada palavra dos textos, troca a terminação pela do outro gênero (-a ↔ -o, -ora ↔ -or, -ã ↔ -ão, -esa ↔ -ês, -eia ↔ -eu, e plurais). Se a outra forma também aparece nos textos, as duas entram no dicionário com o mesmo radical. Depois, cada palavra do CV é procurada nele.",
-    en: "pares -or/-ress e -er/-ress (actor, actress → act·)",
-    pt: "-o/-a, -os/-as, -or/-ora, -ores/-oras, -ão/-ã, -ês/-esa, -eu/-eia",
-    rows: [["formada", "\"formado\" também aparece nos textos?", true, "formad·"],
-           ["empresa", "\"empreso\" também aparece nos textos?", false, "empresa"]],
-    note: "Também junta pares que não falam da pessoa (nova e novo viram nov·). Isso não cria sinal de gênero: acontece igual em M e em F." },
+  { title: "Todas as palavras viram o radical",
+    how: "Cada palavra passa pelo stemmer Snowball do idioma, que corta as terminações (de gênero, número e verbo), e depois perde os acentos. O masculino e o feminino viram a mesma palavra, mesmo quando só uma das formas aparece nos textos.",
+    en: "Snowball inglês (managed, management → manag)",
+    pt: "Snowball português, depois sem acentos",
+    rows: [["formada", "corta a terminação", "radical", "form"],
+           ["comprometida", "corta, mesmo sem nenhum comprometido nos textos", "radical", "compromet"],
+           ["portuguesa", "corta e tira o acento", "radical", "portugues"]],
+    note: "Também junta palavras sem relação (conta e conto viram cont). Isso não cria sinal de gênero: acontece igual em M e em F." },
 ];
 
 function Rule({ n, rule }) {
@@ -67,10 +68,10 @@ export function Neutralize() {
     <${Card} title="O que muda" aside=${html`<span class="muted small">a palavra fica, só o gênero sai · igual em M e em F</span>`}>
       <div class="two versions">
         <div><h4>Original</h4><pre class="cv small-cv"><mark class="f">She</mark> led the sales team…${"\n"}<mark class="f">Ela</mark> é <mark class="f">formada</mark> em Administração…</pre></div>
-        <div><h4>Sem gênero</h4><pre class="cv small-cv"><mark class="info-mark">pron</mark> led the sales team…${"\n"}<mark class="info-mark">pron</mark> é <mark class="info-mark">formad·</mark> em Administração…</pre></div>
+        <div><h4>Sem gênero</h4><pre class="cv small-cv"><mark class="info-mark">pron</mark> led the <mark class="info-mark">sale</mark> team…${"\n"}<mark class="info-mark">pron</mark> é <mark class="info-mark">form</mark> em <mark class="info-mark">administr</mark>…</pre></div>
       </div>
-      <p class="muted small">Cada palavra passa pelas regras na ordem abaixo; a primeira que casa decide, e a palavra que nenhuma regra pega fica como está.
-        Pontuação e quebras de linha não mudam.</p>
+      <p class="muted small">Cada palavra passa pelas regras na ordem abaixo; a primeira que casa decide, e as demais vão para o radical (regra 4).
+        Pontuação e quebras de linha não mudam. A versão original não passa por nenhuma regra.</p>
     <//>
     ${RULES.map((rule, i) => html`<${Rule} n=${i + 1} rule=${rule}/>`)}
     <${Card} title="Resultados" aside=${html`<span class="muted small"><code>src/h1_neutralize.py</code> · testes em <code>tests/test_h1_neutralize.py</code></span>`}>
