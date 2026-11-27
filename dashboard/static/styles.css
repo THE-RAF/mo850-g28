@@ -261,3 +261,11 @@ mark.info-mark { background: var(--info-soft); color: var(--info); font-weight: 
 table.rules td { vertical-align: top; } .nowrap { white-space: nowrap; }
 .walk-n.small-n.inline { display: inline-flex; vertical-align: middle; margin-right: 6px; }
 .rule-how { margin: 0 0 10px; } .rule-lists { margin-top: 10px; } .rule-lists td:first-child { width: 40px; vertical-align: top; }
+
+/* ---------- TF-IDF toy example */
+.toy { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+.toy > div:last-child { grid-column: 1 / -1; }
+table.heat td { text-align: center; min-width: 54px; font-variant-numeric: tabular-nums; }
+table.heat td.hot { background: #cfe0f5; font-weight: 700; } table.heat td.warm { background: #e9f1fb; }
+table.heat td.empty { color: var(--line); } table.heat td:first-child { text-align: left; }
+table.settings td { vertical-align: top; }
