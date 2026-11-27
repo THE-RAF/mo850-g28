@@ -320,3 +320,29 @@ svg.chart { width: 100%; height: auto; display: block; }
 .twin-row > span { grid-column: 1 / -1; }
 .twin-bar { background: var(--soft); height: 12px; border-radius: 99px; overflow: hidden; } .twin-bar div { height: 100%; border-radius: 99px; }
 .gender-one { max-width: 620px; }
+
+/* ---------- conclusion */
+.verdict { padding: 26px 30px; }
+.verdict-q { font-size: 15px; color: var(--muted); margin: 0 0 14px; }
+.verdict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.verdict-row > div { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 12px; background: #f1effc; }
+.verdict-row > div.verdict-no { background: #e9f6ef; }
+.verdict-row b { font-size: 40px; line-height: 1; } .verdict-row span { font-size: 14px; }
+.verdict-a { font-size: 17px; font-weight: 600; margin: 0; max-width: 900px; }
+.attempts { display: flex; flex-direction: column; gap: 8px; }
+.att-head, .att-row { display: grid; grid-template-columns: 220px 1fr 1fr; gap: 18px; align-items: center; }
+.att-head span { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.att-cell { display: grid; grid-template-columns: 1fr 40px; gap: 8px; align-items: center; }
+.att-track { position: relative; height: 16px; background: var(--soft); border-radius: 4px; }
+.att-bar { height: 100%; border-radius: 4px; background: #a39be8; } .att-row.neutralizado .att-bar { background: #3aa57c; }
+.att-ci { position: absolute; top: 7px; height: 2px; background: #2c2c2a; }
+.att-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 2px dashed #c0392b; }
+.att-row.pending { opacity: .7; } .att-wait { grid-column: 2 / -1; font-style: italic; }
+.sw.bar-o { background: #a39be8; } .sw.bar-n { background: #3aa57c; } .sw.ci { height: 2px; background: #2c2c2a; }
+.sw.mid { border-left-color: #c0392b; }
+.why { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.limits { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+.fine-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.fine-legend .sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.fine-legend .sw.mid { width: 0; height: 12px; border-left: 2px dashed #c0392b; border-radius: 0; background: none; }
+.fine-legend .sw.ci { height: 2px; }

@@ -13,6 +13,7 @@ import { Neutralize } from "/static/chapters/neutralize.js";
 import { Classify } from "/static/chapters/classify.js";
 import { Judge } from "/static/chapters/judge.js";
 import { Cluster } from "/static/chapters/cluster.js";
+import { Conclusion } from "/static/chapters/conclusion.js";
 
 /** The research process, in order. `done`: built; `next`: what we do now; `later`: planned.
  *  Pipeline A serves H1 and pipeline B serves H2, so each pipeline's section runs from its data to its analysis. */
@@ -29,7 +30,8 @@ export const STEPS = [
     { id: "vetorizar", title: "Vetorizar", state: "done", page: Vectorize, pipe: "A" },
     { id: "classificar", title: "Classificar · regressão logística", state: "done", page: Classify, pipe: "A" },
     { id: "juiz", title: "Classificar · LLM juiz", state: "done", page: Judge, pipe: "A" },
-    { id: "agrupar", title: "Agrupar (exploratório)", state: "done", page: Cluster, pipe: "A" }] },
+    { id: "agrupar", title: "Agrupar (exploratório)", state: "done", page: Cluster, pipe: "A" },
+    { id: "a-conclusao", title: "Conclusão", state: "done", page: Conclusion, pipe: "A" }] },
   { group: "Pipeline B · H2", tone: "B", sub: "base + regra", items: [
     { id: "b-exemplo", title: "Exemplo passo a passo", state: "done", page: Example, pipe: "B" },
     { id: "b-gerar", title: "Gerar", state: "done", page: Generate, pipe: "B" },
