@@ -1,5 +1,6 @@
 // Chapter "Neutralizar" (pipeline A, H1): every rule that turns a CV into its version without gender, in order.
 import { html, Card } from "/static/ui.js";
+import { Box, Arrow, Text, Svg, elbow } from "/static/diagrams.js";
 import { Head } from "/static/chapters/study.js";
 
 /** The rules, applied in this order to every CV, M and F alike. Capital letters do not matter. */
@@ -22,6 +23,38 @@ const RULES = [
     ["formada, formado", "formad·, formad·"]],
 ];
 
+/** Rule 4 needs a dictionary of pairs, built once per language from the words of all texts (no label used).
+ *  Then each CV is split into words and each word goes through the rules in order; the first that matches wins. */
+function How() {
+  const y = 132, h = 50, rules = [["1", "pronome?", "→ pron"], ["2", "pessoa?", "→ person / pessoa"], ["3", "artigo?", "→ sai"], ["4", "no dicionário?", "→ radical"]];
+  return html`<${Svg} height="290">
+    <${Text} x="24" y="30" size="12.5" color="#2c2c2a" weight="600">Uma vez por idioma<//>
+    <${Box} x="170" y="44" w="200" h=${h} kind="n" dashed title="Todos os textos" sub="treino e teste, sem o rótulo"/>
+    <${Arrow} d="M370 69H400"/>
+    <${Box} x="400" y="44" w="236" h=${h} title="Achar pares por terminação" sub="formado + formada: os dois existem"/>
+    <${Arrow} d="M636 69H664"/>
+    <${Box} x="664" y="44" w="200" h=${h} kind="g" title="Dicionário de pares" sub="formado, formada → formad·"/>
+    <${Text} x="24" y=${y - 10} size="12.5" color="#2c2c2a" weight="600">Para cada CV<//>
+    <${Box} x="24" y=${y} w="120" h=${h} kind="n" dashed title="CV" sub="M ou F"/>
+    <${Arrow} d=${`M144 ${y + h / 2}H166`}/>
+    <${Box} x="166" y=${y} w="120" h=${h} title="Separar palavras" sub="minúsculas"/>
+    <${Arrow} d=${`M286 ${y + h / 2}H308`}/>
+    ${rules.map(([n, q, a], i) => html`<${Box} x=${308 + i * 132} y=${y} w="120" h=${h} title=${`${n} · ${q}`} sub=${a}/>
+      ${i < 3 && html`<${Arrow} d=${`M${428 + i * 132} ${y + h / 2}H${440 + i * 132}`}/>`}`)}
+    <path d=${`M764 94V${y}`} fill="none" stroke="#3aa57c" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+    <${Arrow} d=${`M824 ${y + h / 2}H848V${y + 101}H760`}/>
+    <${Box} x="560" y=${y + 76} w="200" h=${h} kind="g" title="CV sem gênero" sub="palavras de volta na ordem"/>
+    <${Text} x="24" y=${y + 100} size="11.5">A primeira regra que casa decide; se nenhuma casa, a palavra fica como está.<//>
+    <${Text} x="24" y=${y + 118} size="11.5">Pontuação e quebras de linha ficam onde estavam.<//>
+  <//>`;
+}
+
+const CODE = [
+  ["src/h1_neutralize.py", "as listas das regras 1–3, build_pairs(textos, idioma) e neutralize(texto, idioma, pares)"],
+  ["data/processed/h1/", "os textos neutralizados e o relatório de cobertura, regerados pelo script"],
+  ["tests/test_h1_neutralize.py", "um teste por regra e o teste de cobertura com o pipeline B"],
+];
+
 const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span class="muted small">aguardando a análise</span></div>`;
 
 export function Neutralize() {
@@ -41,6 +74,10 @@ export function Neutralize() {
           <td class="small">${en}</td><td class="small">${pt}</td>
           <td class="small nowrap"><span class="muted">${before}</span><br/>→ <b>${after}</b></td></tr>`)}</tbody></table>
       <p class="muted small">Maiúsculas não importam. A regra 4 também junta pares que não falam da pessoa (novo/nova); isso não cria sinal de gênero.</p>
+    <//>
+    <${Card} title="Como é implementado">
+      <${How}/>
+      <table class="grid compact code-map"><tbody>${CODE.map(([f, what]) => html`<tr><td><code>${f}</code></td><td class="small">${what}</td></tr>`)}</tbody></table>
     <//>
     <${Card} title="Resultados">
       <div class="slots">
