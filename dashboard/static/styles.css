@@ -294,3 +294,5 @@ table.settings td { vertical-align: top; }
 .heat-legend .ramp { width: 160px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #f4f6fb, #1d4f86); }
 .decide { align-items: center; } .decide-out p { margin: 0 0 8px; }
 table.grid tr.sum td { border-top: 2px solid var(--line); }
+svg.chart { width: 100%; height: auto; display: block; }
+.steps-mini { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

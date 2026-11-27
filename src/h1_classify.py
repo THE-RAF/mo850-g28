@@ -43,12 +43,17 @@ def evaluate(docs: list[str], rows: list[dict], train: set) -> dict:
     y = np.array([r["versao_genero"] == "F" for r in rows], dtype=int)
     groups = np.array([r["id_especificacao"] for r in rows])
     is_train = np.array([g in train for g in groups])
-    search = GridSearchCV(LogisticRegression(max_iter=5000), {"C": C_GRID}, cv=GroupKFold(n_splits=5), scoring="accuracy")
+    search = GridSearchCV(LogisticRegression(max_iter=5000), {"C": C_GRID}, cv=GroupKFold(n_splits=5), scoring="accuracy",
+                          return_train_score=True)
     search.fit(x[is_train], y[is_train], groups=groups[is_train])
     correct = search.predict(x[~is_train]) == y[~is_train]
     return {"accuracy": round(float(correct.mean()), 4), "interval": interval(correct, groups[~is_train]),
             "test_cvs": int((~is_train).sum()), "train_cvs": int(is_train.sum()),
-            "C": search.best_params_["C"], "cv_accuracy": round(float(search.best_score_), 4)}
+            "C": search.best_params_["C"], "cv_accuracy": round(float(search.best_score_), 4),
+            "matrix": [int(is_train.sum()), int(x.shape[1])],
+            # the training curve: for each C, mean accuracy on the 4 training parts and on the held-out part
+            "curve": [{"C": c, "train": round(float(t), 4), "validation": round(float(v), 4)} for c, t, v in
+                      zip(C_GRID, search.cv_results_["mean_train_score"], search.cv_results_["mean_test_score"])]}
 
 
 def main() -> None:
