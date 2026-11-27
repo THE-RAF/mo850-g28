@@ -194,7 +194,9 @@ table.kv td { padding: 5px 0; }
   .main { padding: 24px 18px; } .two, .two.wide-left, .grid3 { grid-template-columns: 1fr; }
   .steps li { grid-template-columns: 1fr; gap: 6px; } .flow, .flow .branch { flex-direction: column; align-items: stretch; }
 }
-.form label > .seg, .form label > select { align-self: flex-start; min-width: 260px; }
+.form label > .seg { align-self: flex-start; }
+.form label > select { align-self: flex-start; min-width: 260px; }
+.form > button.link { align-self: flex-start; }
 
 /* ---------- diagrams */
 .fig svg, .raw-fig svg { width: 100%; height: auto; display: block; }
