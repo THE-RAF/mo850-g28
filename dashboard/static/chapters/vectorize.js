@@ -32,7 +32,7 @@ const IDF = Object.fromEntries(WORDS.map(([w, , idf]) => [w, idf]));
 
 function Toy() {
   return html`<div class="toy">
-    <div><h4>1 · Três CVs de brinquedo</h4>
+    <div><h4>1 · Exemplo com três CVs de uma frase</h4>
       <table class="grid compact">${DOCS.map(([n, t]) => html`<tr><td><b>${n}</b></td><td><i>${t}</i></td></tr>`)}</table></div>
     <div><h4>2 · O peso de cada palavra (IDF)</h4>
       <table class="grid compact"><thead><tr><th>palavra</th><th>em quantos CVs</th><th>peso</th></tr></thead>
