@@ -39,6 +39,9 @@ def test_the_project_dataset_is_listed_and_browsable():
     pair = client.get("/api/datasets/projeto/pairs/esp_0014_pt_regra").json()
     assert set(pair["texts"]) == {"M", "F"} and "[" in pair["base"] and set(pair["prompts"]) == {"base"}
     assert pair["entry"]["attempts"] == {"base": 2}
+    parts = pair["parts"]["base"]  # the worked-example page rebuilds the exact prompt from its parts
+    assert pair["prompts"]["base"] == f"{parts['task']} {parts['how']}\n\n{parts['label']}\n{parts['facts']}\n\n{parts['rules']}"
+    assert pair["catalog"]["jobs"] == len(pair["spec"]["empresas"])
 
 
 def test_a_run_from_the_cache_streams_its_events_and_becomes_a_dataset(tmp_path, monkeypatch):

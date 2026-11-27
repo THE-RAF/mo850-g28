@@ -21,13 +21,14 @@ export async function api(path, body) {
 
 /** {data, error, reload} for GET /api/<path>; refetches when `path` changes. */
 export function useApi(path) {
-  const [state, setState] = useState({ data: null, error: null });
+  const [state, setState] = useState({ path: null, data: null, error: null });
   const reload = useCallback(() => {
     if (!path) return;
-    api(path).then(data => setState({ data, error: null }), error => setState(s => ({ ...s, error })));
+    api(path).then(data => setState({ path, data, error: null }), error => setState(s => ({ ...s, path, error })));
   }, [path]);
-  useEffect(() => { setState({ data: null, error: null }); reload(); }, [reload]);
-  return { ...state, reload };
+  useEffect(() => { reload(); }, [reload]);
+  const current = state.path === path;  // never hand out the answer to a previous path
+  return { data: current ? state.data : null, error: current ? state.error : null, reload };
 }
 
 /** Set a stored value from outside a component; every useStored(key) follows. */
@@ -121,7 +122,7 @@ export function diff(a, b) {
   return [left, right];
 }
 
-const Marked = ({ tokens, kind }) => html`<pre class="cv">${tokens.map(([t, changed]) =>
+export const Marked = ({ tokens, kind }) => html`<pre class="cv">${tokens.map(([t, changed]) =>
   changed ? html`<mark class=${kind}>${t}</mark>` : t)}</pre>`;
 
 /** A pipeline B base with its [masc|fem] slots drawn as two colored halves. */
@@ -139,7 +140,7 @@ export function Base({ text }) {
 
 // ---------------------------------------------------------------- the pair viewer
 
-function Checks({ entry }) {
+export function Checks({ entry }) {
   if (!entry) return html`<${Note}>Sem registro de checagens para este par.<//>`;
   const names = Object.keys(entry.attempts);
   return html`<div class="checks">${names.map(name => {

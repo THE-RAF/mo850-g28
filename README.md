@@ -28,14 +28,16 @@ Em outro sistema: `pip install -r requirements.txt` e `python -m dashboard`.
 O painel mostra as etapas da pesquisa, uma por página:
 
 1. **O estudo:** a pergunta, H1 e H2, os dois pipelines e onde cada etapa está.
-2. **Gerar:** escolha quantas especificações, pipelines, idiomas e modelo; o painel mostra o custo antes de começar e
+2. **Exemplo passo a passo:** uma especificação seguida até o fim, em qualquer idioma e pipeline: de onde vem cada
+   campo, o prompt exato (com a parte que leva o gênero marcada), o texto do LLM, as checagens e o par M/F.
+3. **Gerar:** escolha quantas especificações, pipelines, idiomas e modelo; o painel mostra o custo antes de começar e
    depois cada par sendo escrito, checado e corrigido, ao vivo. A chave da API pode ser colada ali mesmo (fica só no
    servidor local; opcionalmente em `.env`). Com a semente 2026 e até 500 especificações, tudo vem do cache: grátis e
    instantâneo.
-3. **Datasets:** o dataset do projeto e cada geração feita pelo painel (`data/runs/<data>_n<N>/`). Escolha o que as
+4. **Datasets:** o dataset do projeto e cada geração feita pelo painel (`data/runs/<data>_n<N>/`). Escolha o que as
    próximas etapas vão usar e abra qualquer par: M × F com as diferenças marcadas, a base com colchetes, a
    especificação, o prompt exato e o histórico de checagens.
-4. **H1, H2 e resultados:** por enquanto, o plano de cada etapa.
+5. **H1, H2 e resultados:** por enquanto, o plano de cada etapa.
 
 Para usar o dataset de um colega, copie a pasta dele para `data/runs/`. O painel nunca chama a API por conta própria: cada
 geração roda `python run.py ... --events` num processo separado, e a página segue o arquivo de eventos.

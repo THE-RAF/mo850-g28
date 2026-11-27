@@ -6,11 +6,13 @@ import { Study } from "/static/chapters/study.js";
 import { Generate } from "/static/chapters/generate.js";
 import { Datasets } from "/static/chapters/datasets.js";
 import { Planned } from "/static/chapters/planned.js";
+import { Example } from "/static/chapters/example.js";
 
 /** The research process, in order. `done`: built; `next`: what we do now; `later`: planned. */
 export const STEPS = [
   { group: "Visão geral", items: [{ id: "estudo", title: "O estudo", state: "done", page: Study }] },
   { group: "1 · Dataset sintético", items: [
+    { id: "exemplo", title: "Exemplo passo a passo", state: "done", page: Example },
     { id: "gerar", title: "Gerar", state: "done", page: Generate },
     { id: "datasets", title: "Datasets", state: "done", page: Datasets }] },
   { group: "2 · H1: o gênero aparece no texto?", items: [

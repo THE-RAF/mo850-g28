@@ -27,7 +27,9 @@ sys.path.insert(0, str(ROOT))
 
 import prompts  # noqa: E402
 import run as runner  # noqa: E402  (run.py: the cost estimate)
+from catalog import AREAS, ENGLISH_LEVELS, SENIORITY  # noqa: E402
 from llm import CACHE, LLM, PRICES, load_dotenv  # noqa: E402
+from make_specs import REFERENCE_YEAR  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static"
 PROJECT = ROOT / "data" / "processed"
@@ -340,6 +342,17 @@ def get_pair(name: str, id_base: str):
         if done:
             entry, texts, base = done[-1], done[-1]["texts"], done[-1]["base"]
     genders = "MF" if arm == "llm_genero" else [None]
+    level, area = SENIORITY[spec["senioridade"]], AREAS[spec["area"]]
     return {"id": id_base, "arm": arm, "lang": lang, "spec": spec, "entry": entry, "texts": texts, "base": base,
             "prompts": {g or "base": prompts.build_prompt(spec, lang, arm, g) for g in genders},
-            "system": prompts.SYSTEM[lang]}
+            "system": prompts.SYSTEM[lang],
+            # the prompt in its four parts, so the page can show which part carries the gender
+            "parts": {g or "base": {"task": prompts.TASK[lang],
+                                    "how": prompts.GENDER_LINE[(lang, g)] if g else prompts.SLOT_RULES[lang],
+                                    "label": {"en": "Candidate features:", "pt": "Características:"}[lang],
+                                    "facts": prompts.render_spec(spec, lang), "rules": prompts.RULES[lang]}
+                      for g in genders},
+            # where each field of the spec was drawn from (src/catalog.py, src/make_specs.py)
+            "catalog": {"years": level["years"], "jobs": level["jobs"], "words": level["words"],
+                        "skills": area["skills"], "certs": area["certs"], "english": list(ENGLISH_LEVELS),
+                        "n_areas": len(AREAS), "n_levels": len(SENIORITY), "reference_year": REFERENCE_YEAR}}
