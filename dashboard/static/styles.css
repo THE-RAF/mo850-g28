@@ -204,3 +204,4 @@ table.kv td { padding: 5px 0; }
 .hyps { margin-bottom: 18px; } .hyps .hyp { background: var(--panel); }
 .spec-explain { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
 .spec-explain p { margin: 0 0 8px; }
+.spec-explain.one { grid-template-columns: 1fr; max-width: 820px; }

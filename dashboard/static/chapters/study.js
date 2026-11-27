@@ -1,20 +1,10 @@
 // Chapter "O estudo": the two hypotheses, the two pipelines, what the dataset is made of and the research steps.
 import { useState } from "/static/vendor/hooks.mjs";
-import { html, useApi, Card, Tabs } from "/static/ui.js";
-import { DatasetTree, StepsFlow, Raw } from "/static/diagrams.js";
+import { html, useApi, Card, Tabs, AREA } from "/static/ui.js";
+import { DatasetGrid, StepsFlow, Raw } from "/static/diagrams.js";
 
 export const Head = ({ eyebrow, title, lead }) => html`<header class="page-head">
   <div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${lead && html`<p class="lead">${lead}</p>`}</header>`;
-
-const LABEL = {
-  area: "área", senioridade: "senioridade", anos_experiencia: "anos de experiência", anos_por_emprego: "anos por emprego",
-  empresas: "empresas", habilidades: "habilidades", certificacao: "certificação", nivel_ingles: "inglês", ano_formatura: "ano de formatura",
-};
-
-function Spec({ spec }) {
-  const show = v => v == null ? "—" : Array.isArray(v) ? v.join(", ") : String(v);
-  return html`<table class="kv">${Object.entries(LABEL).map(([k, label]) => html`<tr><th>${label}</th><td>${show(spec[k])}</td></tr>`)}</table>`;
-}
 
 export function Study({ steps }) {
   const { data } = useApi("datasets/projeto");
@@ -38,14 +28,13 @@ export function Study({ steps }) {
     <//>
 
     ${data && html`<${Card} title="O dataset">
-      <${DatasetTree} d=${data}/>
-      <div class="spec-explain">
+      <${DatasetGrid} d=${data} spec=${pair.data?.spec} area=${a => AREA[a] || a}/>
+      <div class="spec-explain one">
         <div><h4>O que é uma especificação</h4>
           <p>A ficha neutra de um candidato: só o que importa para a vaga. Não tem nome, gênero, hobbies nem traços pessoais.
             As ${data.n_specs} especificações são sorteadas com semente fixa, equilibradas em 8 áreas × 3 senioridades.
             Todos os currículos que saem dela têm exatamente esses fatos.</p>
           <p class="muted small">Ver todas, e os currículos de cada uma, em <a href="#/datasets">Datasets</a>.</p></div>
-        <div><h4>Exemplo: esp_0001</h4>${pair.data && html`<${Spec} spec=${pair.data.spec}/>`}</div>
       </div>
     <//>`}
 

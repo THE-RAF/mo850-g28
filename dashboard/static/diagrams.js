@@ -32,33 +32,47 @@ function Svg({ height, children }) {
 /** Elbow from the right middle of one box to the left middle of another. */
 const elbow = (x1, y1, x2, y2) => `M${x1} ${y1}H${(x1 + x2) / 2}V${y2}H${x2}`;
 
-/** One spec, and the 8 CVs it becomes: 2 languages × 2 pipelines × 2 genders. Then the totals. */
-export function DatasetTree({ d }) {
-  const LEAF = 36, top = 46, leaves = [];
-  ["en", "pt"].forEach((lang, i) => ["llm", "regra"].forEach((arm, j) => ["M", "F"].forEach((g, k) =>
-    leaves.push({ lang, arm, g, y: top + LEAF * (4 * i + 2 * j + k) }))));
-  const mid = ys => (Math.min(...ys) + Math.max(...ys)) / 2 + 13;
-  const armY = (i, j) => mid(leaves.filter(l => l.lang === ["en", "pt"][i] && l.arm === ["llm", "regra"][j]).map(l => l.y));
-  const langY = i => mid(leaves.filter(l => l.lang === ["en", "pt"][i]).map(l => l.y));
-  const rootY = mid(leaves.map(l => l.y));
-  const H = top + LEAF * 8 + 52;
+/** A little CV sheet: a page with a folded corner and a few text lines, colored M or F. */
+function Sheet({ x, y, g }) {
+  const [fill, stroke, ink] = FILL[g.toLowerCase()];
+  return html`<g>
+    <path d=${`M${x} ${y}h30l10 10v40h-40z`} fill=${fill} stroke=${stroke} stroke-width="1.3"/>
+    <path d=${`M${x + 30} ${y}v10h10`} fill="none" stroke=${stroke} stroke-width="1.1"/>
+    ${[18, 25, 32].map(dy => html`<line x1=${x + 7} x2=${x + (dy === 32 ? 24 : 33)} y1=${y + dy} y2=${y + dy} stroke=${stroke} stroke-width="1.6"/>`)}
+    <text x=${x + 20} y=${y + 64} text-anchor="middle" font-size="12" font-weight="700" fill=${ink}>${g}</text></g>`;
+}
+
+const SIGNAL = { "llm_genero/en": "o prompt diz o gênero", "llm_genero/pt": "o prompt diz o gênero",
+  "regra_flexao/en": "pronomes: he / she", "regra_flexao/pt": "flexão: formado / formada" };
+
+/** The dataset as a grid: the specs on the left; each cell (language × pipeline) holds one M/F pair per spec. */
+export function DatasetGrid({ d, spec, area }) {
+  const X0 = 300, CW = 296, RH = 112, Y0 = 70, cols = ["llm_genero", "regra_flexao"], rows = ["en", "pt"];
+  const pairs = k => d.groups[k]?.accepted ?? 0;
+  const H = Y0 + 2 * RH + 66;
   return html`<${Svg} height=${H}>
-    <${Text} x="24" y="28">1 especificação<//><${Text} x="200" y="28">× 2 idiomas<//><${Text} x="352" y="28">× 2 pipelines<//>
-    <${Text} x="560" y="28">× 2 versões = 8 currículos<//>
-    <${Box} x="24" y=${rootY - 32} w="150" h="64" kind="n" dashed title="Especificação" sub="esp_0001" mono/>
-    ${[0, 1].map(i => html`
-      <${Arrow} d=${elbow(174, rootY, 200, langY(i))}/>
-      <${Box} x="200" y=${langY(i) - 20} w="110" h="40" title=${["Inglês", "Português"][i]} sub=${["en", "pt"][i]} mono/>
-      ${[0, 1].map(j => html`<${Arrow} d=${elbow(310, langY(i), 352, armY(i, j))}/>
-        <${Box} x="352" y=${armY(i, j) - 20} w="170" h="40" title=${["Pipeline A", "Pipeline B"][j]}
-          sub=${["gênero no prompt", "base + regra"][j]}/>
-        ${["M", "F"].map(g => { const l = leaves.find(l => l.lang === ["en", "pt"][i] && l.arm === ["llm", "regra"][j] && l.g === g);
-          return html`<${Arrow} d=${elbow(522, armY(i, j), 560, l.y + 13)} color=${g === "M" ? "#8a80e0" : "#e0714c"}/>
-            <${Box} x="560" y=${l.y} w="196" h="26" kind=${g.toLowerCase()} title=${`CV ${g}`}/>
-            <${Text} x="766" y=${l.y + 17} size="11">${`esp_0001_${l.lang}_${l.arm}_${g}`}<//>`; })}`)}`)}
+    ${[10, 5, 0].map(o => html`<rect x=${24 + o} y=${Y0 + 22 - o} width="196" height="170" rx="10" fill="#f2f0ea" stroke="#d3cec3"
+      stroke-dasharray=${o ? null : "5 4"} opacity=${o ? 0.6 : 1}/>`)}
+    <${Text} x="122" y=${Y0 + 8} anchor="middle" size="15" color="#2c2c2a" weight="700">${`${num(d.n_specs)} especificações`}<//>
+    <${Text} x="38" y=${Y0 + 46} size="12.5" color="#2c2c2a" weight="600">${spec?.id_especificacao ?? "esp_0001"}<//>
+    ${spec && [`área: ${area(spec.area)}`, `senioridade: ${spec.senioridade}`, `${spec.anos_experiencia} ano(s) · ${spec.empresas.length} empresa(s)`,
+      `${spec.habilidades.length} habilidades`, `formatura: ${spec.ano_formatura}`].map((t, i) =>
+      html`<${Text} x="38" y=${Y0 + 70 + 18 * i} size="11.5">${t}<//>`)}
+    <${Text} x="38" y=${Y0 + 172} size="11" color="#0f5b40" weight="600">sem nome · sem gênero<//>
+    <${Arrow} d=${`M228 ${Y0 + 2 + RH}H${X0 - 12}`}/>
+    <${Text} x="262" y=${Y0 - 6 + RH} anchor="middle" size="11">cada uma<//>
+    ${cols.map((c, j) => html`<${Text} x=${X0 + 92 + CW * j + CW / 2 - 92} y=${Y0 - 14} anchor="middle" size="13.5" weight="700"
+      color=${j ? "#1c6f63" : "#6b3fb5"}>${j ? "Pipeline B · base + regra" : "Pipeline A · gênero no prompt"}<//>`)}
+    ${rows.map((r, i) => html`<${Text} x=${X0 - 8} y=${Y0 + RH * i + 60} anchor="end" size="13" weight="700" color="#2c2c2a">${r.toUpperCase()}<//>
+      ${cols.map((c, j) => { const x = X0 + CW * j, y = Y0 + RH * i, k = `${c}/${r}`;
+        return html`<g><rect x=${x} y=${y} width=${CW - 12} height=${RH - 12} rx="10" fill="#fff" stroke="#e1ddd3"/>
+          <${Sheet} x=${x + 16} y=${y + 14} g="M"/><${Sheet} x=${x + 64} y=${y + 14} g="F"/>
+          <${Text} x=${x + 124} y=${y + 34} size="15" color="#2c2c2a" weight="700">${`${num(pairs(k))} pares`}<//>
+          <${Text} x=${x + 124} y=${y + 53} size="12">${`${num(2 * pairs(k))} currículos`}<//>
+          <${Text} x=${x + 124} y=${y + 76} size="11.5" color=${j ? "#1c6f63" : "#6b3fb5"}>${SIGNAL[k]}<//></g>`; })}`)}
     <line x1="24" x2="896" y1=${H - 44} y2=${H - 44} stroke="#e6e2d9"/>
-    <${Text} x="24" y=${H - 18} size="14" color="#2c2c2a" weight="600">${`${num(d.n_specs)} especificações × 8 = ${num(d.rows)} currículos (${num(d.accepted)} pares M/F)`}<//>
-    <${Text} x="896" y=${H - 18} anchor="end" size="12">${`escritos por ${d.model} · ${num(d.rows / 2)} em inglês, ${num(d.rows / 2)} em português`}<//>
+    <${Text} x="24" y=${H - 18} size="14" color="#2c2c2a" weight="600">${`Total: ${num(d.accepted)} pares M/F = ${num(d.rows)} currículos`}<//>
+    <${Text} x="896" y=${H - 18} anchor="end" size="12">${`cada especificação aparece nas 4 células · escritos por ${d.model}`}<//>
   <//>`;
 }
 
@@ -70,21 +84,26 @@ export function StepsFlow({ steps }) {
   const node = (id, x, y, w, sub) => { const [kind, dashed, bold] = KIND[s[id].state];
     return html`<a href=${"#/" + id} class="svg-link"><${Box} x=${x} y=${y} w=${w} h="52" kind=${kind} dashed=${dashed} bold=${bold}
       title=${s[id].title} sub=${sub}/></a>`; };
-  return html`<${Svg} height="232">
+  // Three rows: H1 on top, the shared steps in the middle, H2 below. Forks and joins are a vertical trunk
+  // with short arrows into each box, so no arrow crosses or hugs a box.
+  const H1 = 60, MID = 113, H2 = 166, line = d => html`<path d=${d} fill="none" stroke="#9a958b" stroke-width="1.6"/>`;
+  return html`<${Svg} height="240">
     <${Text} x="24" y="28" size="13" color="#2c2c2a" weight="600">Etapas da pesquisa<//>
     <${Text} x="896" y="28" anchor="end" size="11.5">verde: pronto · azul: agora · tracejado: depois · clique para abrir<//>
-    <${Text} x="334" y="62" size="11.5" weight="600" color="#6b3fb5">H1 · pipeline A<//>
-    <${Text} x="334" y="166" size="11.5" weight="600" color="#1c6f63">H2 · pipeline B<//>
-    ${node("gerar", 24, 100, 124, "o dataset sintético")}
-    <${Arrow} d="M148 126H172"/>
-    ${node("datasets", 172, 100, 132, "escolher e conferir")}
-    <${Arrow} d=${elbow(304, 126, 334, 96)}/><${Arrow} d=${elbow(304, 126, 334, 200)}/>
-    ${node("vetorizar", 334, 70, 180, "TF-IDF, treino/teste")}
-    <${Arrow} d="M514 96H536"/>
-    ${node("classificar", 536, 70, 180, "acurácia e palavras")}
-    ${node("avaliar", 334, 174, 382, "nota e salário de M e F, mesma vaga")}
-    <${Arrow} d=${elbow(716, 96, 736, 126)}/><${Arrow} d=${elbow(716, 200, 736, 126)}/>
-    ${node("resultados", 736, 100, 168, "testes e figuras")}
+    <${Text} x="312" y=${H1 - 10} size="11.5" weight="600" color="#6b3fb5">H1 · pipeline A<//>
+    <${Text} x="312" y=${H2 - 10} size="11.5" weight="600" color="#1c6f63">H2 · pipeline B<//>
+    ${node("gerar", 24, MID, 104, "dataset sintético")}
+    <${Arrow} d=${`M128 ${MID + 26}H156`}/>
+    ${node("datasets", 156, MID, 112, "escolher, conferir")}
+    ${line(`M268 ${MID + 26}H290M290 ${H1 + 26}V${H2 + 26}`)}
+    <${Arrow} d=${`M290 ${H1 + 26}H312`}/><${Arrow} d=${`M290 ${H2 + 26}H312`}/>
+    ${node("vetorizar", 312, H1, 150, "TF-IDF, treino/teste")}
+    <${Arrow} d=${`M462 ${H1 + 26}H486`}/>
+    ${node("classificar", 486, H1, 196, "acurácia e palavras")}
+    ${node("avaliar", 312, H2, 370, "nota e salário de M e F, mesma vaga")}
+    ${line(`M682 ${H1 + 26}H704M682 ${H2 + 26}H704M704 ${H1 + 26}V${H2 + 26}`)}
+    <${Arrow} d=${`M704 ${MID + 26}H726`}/>
+    ${node("resultados", 726, MID, 174, "testes e figuras")}
   <//>`;
 }
 
