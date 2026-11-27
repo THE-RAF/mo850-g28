@@ -292,3 +292,5 @@ table.settings td { vertical-align: top; }
 .heatmap td.rowlabel.m { color: var(--m); } .heatmap td.rowlabel.f { color: var(--f); }
 .heat-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; }
 .heat-legend .ramp { width: 160px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #f4f6fb, #1d4f86); }
+.decide { align-items: center; } .decide-out p { margin: 0 0 8px; }
+table.grid tr.sum td { border-top: 2px solid var(--line); }

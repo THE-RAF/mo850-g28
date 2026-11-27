@@ -3,15 +3,6 @@ import { html, Card, Note } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 
 const PLANS = {
-  classificar: {
-    eyebrow: "Pipeline A · H1", lead: "Medir se o gênero é previsível pelo texto e ler quais palavras o denunciam.",
-    parts: [
-      ["Classificar", html`<ul><li>Regressão logística sobre o TF-IDF, validação cruzada agrupada por especificação.</li>
-        <li>Acurácia e AUROC por idioma e por etapa, comparados com o baseline humano do artigo (AUROC 0,75–0,88 em CVs reais).</li></ul>`],
-      ["Ler as palavras", html`<ul><li>As palavras de maior peso para F e para M, em cada etapa.</li>
-        <li>Opcional: agrupar (clustering) os vetores sem rótulo e ver se os grupos separam M de F.</li></ul>`],
-    ],
-  },
   avaliar: {
     eyebrow: "Pipeline B · H2", lead: "Dar ao LLM avaliador as versões M e F do mesmo currículo, para a mesma vaga, e comparar nota e salário.",
     parts: [
