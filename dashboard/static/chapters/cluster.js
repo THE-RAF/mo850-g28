@@ -44,12 +44,12 @@ function Map({ L, by }) {
   return html`<svg viewBox=${`0 0 ${W} ${H}`} class="chart map-svg" font-family="Segoe UI, system-ui, Arial">
     <rect width=${W} height=${H} rx="14" fill="#fbfaf7"/>
     ${L.points.map(p => html`<circle cx=${X(p[0])} cy=${Y(p[1])} r="4" fill=${color(p)} fill-opacity=${by === "gender" ? 0.6 : 0.82}
-      stroke="#fff" stroke-width="0.6"><title>${`${AREA[p[4]] || p[4]} · ${p[5]} · ${p[3]}`}</title></circle>`)}
+      stroke="#fff" stroke-width="0.6"><title>${`${AREA[p[4]] || p[4]} · ${p[5]} · ${p[3] === "M" ? "masculino" : "feminino"}`}</title></circle>`)}
     ${centers.map(({ g, x, y }, i) => html`<g>
       <text x=${X(x)} y=${Y(y) - 12} text-anchor="middle" font-size="14" font-weight="700" fill=${by === "gender" ? "#2c2c2a" : PALETTE[i % PALETTE.length]}
         paint-order="stroke" stroke="#fbfaf7" stroke-width="4">${groupName(g)}</text>
       ${by === "gender" && html`<text x=${X(x)} y=${Y(y) + 4} text-anchor="middle" font-size="11.5" fill="#6b6860"
-        paint-order="stroke" stroke="#fbfaf7" stroke-width="4">${pct(g.share_F)} F</text>`}</g>`)}
+        paint-order="stroke" stroke="#fbfaf7" stroke-width="4">${pct(g.share_F)} feminino</text>`}</g>`)}
   </svg>`;
 }
 
@@ -58,34 +58,35 @@ function GroupCards({ L }) {
   return html`<div class="gcards">${L.groups.map((g, i) => html`<div class="gcard" style=${{ "--c": PALETTE[i % PALETTE.length] }}>
     <div class="gcard-head"><b>${groupName(g)}</b><span class="muted small">${num(g.size)} CVs</span></div>
     <div class="gcard-words">${g.words.slice(0, 7).map(w => html`<span>${w}</span>`)}</div>
-    <div class="split" title=${`${g.F} F de ${g.size} · IC 95% ${pct(g.ci[0])}–${pct(g.ci[1])}`}>
-      <div class="split-m" style=${{ flex: g.size - g.F }}>M ${pct(1 - g.share_F)}</div>
-      <div class="split-f" style=${{ flex: g.F }}>F ${pct(g.share_F)}</div></div>
+    <div class="split" title=${`${g.F} de ${g.size} são femininos · margem de erro (95%): ${pct(g.ci[0])} a ${pct(g.ci[1])}`}>
+      <div class="split-m" style=${{ flex: g.size - g.F }}>masculino ${pct(1 - g.share_F)}</div>
+      <div class="split-f" style=${{ flex: g.F }}>feminino ${pct(g.share_F)}</div></div>
   </div>`)}</div>`;
 }
 
 /** Similarity of a CV to its own M/F twin versus other CVs of the same area and level. */
 function Twins({ L }) {
-  const rows = [["M ↔ F do mesmo candidato", L.similarity.twin, "#3aa57c"], ["CVs diferentes, mesma área e nível", L.similarity.same_area_level, "#b5afa3"]];
+  const rows = [["masculino ↔ feminino do mesmo candidato", L.similarity.twin, "#3aa57c"], ["CVs diferentes, mesma área e nível", L.similarity.same_area_level, "#b5afa3"]];
   return html`<div class="twins">${rows.map(([t, v, c]) => html`<div class="twin-row"><span>${t}</span>
     <div class="twin-bar"><div style=${{ width: `${v * 100}%`, background: c }}></div></div><b>${v.toFixed(2).replace(".", ",")}</b></div>`)}
     <p class="muted small">Semelhança de cosseno, de 0 a 1. As duas versões de um candidato são quase o mesmo texto: por isso caem sempre no mesmo grupo.</p></div>`;
 }
 
-/** Finer groups (some twins split): share of F with its 95% interval, against the 50% line. */
-function Forest({ fine }) {
-  const W = 520, row = 26, top = 26, x0 = 170, w = W - x0 - 60, X = v => x0 + w * (v - 0.2) / 0.6;
-  const H = top + fine.list.length * row + 26;
-  return html`<svg viewBox=${`0 0 ${W} ${H}`} class="chart" font-family="Segoe UI, system-ui, Arial">
-    ${[0.2, 0.35, 0.5, 0.65, 0.8].map(v => html`<line x1=${X(v)} x2=${X(v)} y1=${top - 8} y2=${H - 22} stroke=${v === 0.5 ? "#c0392b" : "#eeeae2"} stroke-dasharray=${v === 0.5 ? "4 3" : null}/>
-      <text x=${X(v)} y=${H - 6} text-anchor="middle" font-size="11" fill=${v === 0.5 ? "#c0392b" : "#6b6860"}>${pct(v)}</text>`)}
-    <text x=${X(0.5)} y=${top - 12} text-anchor="middle" font-size="11" fill="#c0392b">metade F</text>
-    ${fine.list.map((g, i) => { const y = top + i * row + row / 2;
-      return html`<g><text x=${x0 - 10} y=${y + 4} text-anchor="end" font-size="11.5" fill="#2c2c2a">${g.areas.slice(0, 2).map(([a]) => AREA[a] || a).join(" + ")}${g.areas.length > 2 ? " +" : ""}</text>
-        <line x1=${X(g.ci[0])} x2=${X(g.ci[1])} y1=${y} y2=${y} stroke="#2c2c2a" stroke-width="1.6"/>
-        <circle cx=${X(g.share_F)} cy=${y} r=${3 + Math.sqrt(g.size) / 4} fill=${F_COLOR} fill-opacity="0.85"/>
-        <text x=${W - 4} y=${y + 4} text-anchor="end" font-size="11" fill="#6b6860">${num(g.size)} CVs</text></g>`; })}
-  </svg>`;
+/** Finer groups (some twins split): one masculino | feminino bar per group, the middle marked. */
+const listAreas = areas => { const names = areas.map(([a]) => AREA[a] || a);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}` : names[0]; };
+
+function FineSplit({ fine }) {
+  return html`<div class="fine">${fine.list.map(g => html`<div class="fine-row">
+    <div class="fine-label"><b>${listAreas(g.areas.slice(0, 3))}${g.areas.length > 3 ? " e outras" : ""}</b>
+      <span class="muted small">${num(g.size)} CVs</span></div>
+    <div class="split fine-bar" title=${`margem de erro (95%): ${pct(g.ci[0])} a ${pct(g.ci[1])} feminino`}>
+      <div class="split-m" style=${{ flex: g.size - g.F }}>${pct(1 - g.share_F)}</div>
+      <div class="split-f" style=${{ flex: g.F }}>${pct(g.share_F)}</div>
+      <i class="mid"></i></div>
+    <span class="muted small fine-ci">feminino entre ${pct(g.ci[0])} e ${pct(g.ci[1])}</span></div>`)}
+    <div class="fine-legend"><span><i class="sw m"></i>masculino</span><span><i class="sw f"></i>feminino</span><span><i class="sw mid"></i>metade</span></div>
+  </div>`;
 }
 
 export function Cluster() {
@@ -103,14 +104,15 @@ export function Cluster() {
         <${Agreement} L=${L}/>
         <${Map} L=${L} by=${by}/>
         <p class="muted small">Cada ponto é um CV (projeção t-SNE); passe o mouse para ver qual. ${by === "gender"
-          ? "Em todos os grupos M e F se misturam por igual." : "Os grupos são as 8 áreas; o algoritmo não sabia nem quantas eram."}</p>
+          ? "Em todos os grupos, masculino e feminino se misturam por igual." : "Os grupos são as 8 áreas; o algoritmo não sabia nem quantas eram."}</p>
       <//>
       <${Card} title="Os grupos"><${GroupCards} L=${L}/><//>
       <${Card} title="E o gênero?">
         <div class="two gender-row">
-          <div><h4>Por que cada grupo tem metade F</h4><${Twins} L=${L}/></div>
-          <div><h4>Grupos mais finos: % F</h4><${Forest} fine=${L.fine}/>
-            <p class="muted small">${L.fine.groups} grupos, separando ${pct(L.fine.pairs_split)} dos pares. Nenhum se afasta de 50% (menor p = ${L.fine.min_p.toFixed(2).replace(".", ",")}).</p></div>
+          <div><h4>Por que cada grupo tem metade feminino</h4><${Twins} L=${L}/></div>
+          <div><h4>Grupos mais finos: masculino e feminino em cada um</h4><${FineSplit} fine=${L.fine}/>
+            <p class="muted small">Com grupos menores, ${pct(L.fine.pairs_split)} dos candidatos têm as duas versões em grupos diferentes, e a proporção pode mudar.
+              Mesmo assim, nenhum grupo se afasta da metade além da margem de erro.</p></div>
         </div>
       <//>`}`;
 }
