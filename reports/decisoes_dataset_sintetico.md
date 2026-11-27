@@ -31,7 +31,7 @@ Tudo parte de uma **especificação neutra**: uma lista de características liga
 - **Tamanho:** 500 especificações → até 500 pares por pipeline e por idioma. Detecta efeito pareado pequeno (d = 0,2) com folga. **[confirmar com Iarley]**
 - **Tamanho dos textos:** cresce com a senioridade (alvo de 250–350, 400–500 e 500–700 palavras), porque uma carreira mais longa tem mais empregos para descrever.
 - **Modelo gerador:** Claude Haiku 5.5 (`claude-haiku-5-5`). Num piloto, Haiku e Sonnet cometeram os mesmos tipos de erro (uma palavra fora dos colchetes, por exemplo), que as checagens automáticas pegam e mandam corrigir; o Haiku custa cerca de 1/17 do Sonnet por currículo.
-- **Controle de qualidade:** todo texto passa por checagens automáticas (formato, fatos, tamanho, privacidade; no pipeline B também os marcadores, com regras e um revisor LLM). Se falha, o modelo recebe os problemas e reescreve; na terceira falha o par é rejeitado. Detalhes e números em `validacao_sintetico.md`.
+- **Controle de qualidade:** todo texto passa por checagens automáticas (formato, fatos, tamanho, privacidade; no pipeline B também os marcadores, com regras e um revisor LLM). Se falha, o modelo recebe os problemas e reescreve, em até 4 versões; se a quarta ainda falha, o par é rejeitado. Detalhes e números em `validacao_sintetico.md`.
 - **Atenção, Frente 6:** se o avaliador de H2 também for um modelo Claude, gerador e avaliador são da mesma família. Usar outro modelo como avaliador ou registrar como limitação.
 
 ## 3. Dataset real (Frente 2, que não é minha): notas de passagem

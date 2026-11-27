@@ -5,21 +5,21 @@
 
 ## 1. Resumo
 
-- **3.998 currículos = 1.999 pares M/F**, de 500 especificações neutras, em inglês e português, nos dois pipelines.
-  Dos 2.000 pares pedidos, 1 foi rejeitado.
+- **4.000 currículos = 2.000 pares M/F**, de 500 especificações neutras, em inglês e português, nos dois pipelines.
+  Todos os 2.000 pares pedidos foram aceitos.
 - **Todo par aceito passou em todas as checagens automáticas.** `python -m pytest` reconfere o arquivo gravado
   (IDs, pareamento, fatos, tamanho e, no pipeline B, que M e F só diferem nos colchetes).
 - **O revisor automático foi testado com erros injetados:** somando revisor e regras, 100% dos erros foram apontados,
   sem nenhum alarme falso (seção 4).
-- **A revisão "manual" foi feita pelo Claude (assistente de IA), não por uma pessoa.** Ela achou 3 erros em 499 bases
+- **A revisão "manual" foi feita pelo Claude (assistente de IA), não por uma pessoa.** Ela achou 3 erros nas bases
   em português; os três viraram regras e os pares foram regenerados (seção 5). Vale uma conferência humana por amostra
   (seção 7).
-- **Custo:** US$ 4,60 para gerar o dataset do zero e US$ 0,50 para o teste do revisor.
+- **Custo:** US$ 4,60 para gerar o dataset do zero e US$ 0,77 para o teste do revisor.
 
 ## 2. O que é checado em cada texto
 
 Cada texto passa por **escrever → checar → corrigir**: se uma checagem falha, o modelo recebe a lista de problemas e
-reescreve, em até 3 versões. Na terceira falha o par é rejeitado.
+reescreve, em até 4 versões. Se a quarta ainda falha, o par é rejeitado.
 
 | Checagem | O que exige | Pipelines |
 |---|---|---|
@@ -44,7 +44,7 @@ da palavra, o que descarta respostas sem sentido.
 | A · en | 500 | 489 | 11 | 0 |
 | A · pt | 500 | 495 | 5 | 0 |
 | B · en | 500 | 487 | 13 | 0 |
-| B · pt | 500 | 379 | 120 | 1 |
+| B · pt | 500 | 379 | 121 | 0 |
 
 O português do pipeline B é onde as checagens mais trabalham: 1 em cada 4 bases precisou de correção.
 
@@ -53,9 +53,9 @@ O português do pipeline B é onde as checagens mais trabalham: 1 em cada 4 base
 | Problema | Vezes | Onde |
 |---|---:|---|
 | Palavra de gênero fora dos colchetes, pega por regra | 52 | B · pt |
-| Colchete indevido (ex.: "Perfil [dedicado\|dedicada]") | 50 | B · pt (48), B · en (2) |
+| Colchete indevido (ex.: "Perfil [dedicado\|dedicada]") | 49 | B · pt (47), B · en (2) |
 | Palavra de gênero fora dos colchetes, pega pelo revisor LLM | 25 | B · pt |
-| Seção faltando (quase sempre o título "Summary") | 24 | A · en (11), B · en (11), B · pt (2) |
+| Seção faltando (quase sempre o título "Summary") | 26 | A · en (13), B · en (11), B · pt (2) |
 | Forma neutra "(a)" copiada | 10 | A · pt (5), B · pt (5) |
 | Base sem nenhum colchete | 10 | B · pt |
 | Colchete em pedaço de palavra, colchete malformado, par inválido | 5 | B · pt |
@@ -63,10 +63,11 @@ O português do pipeline B é onde as checagens mais trabalham: 1 em cada 4 base
 
 Nenhuma checagem de empresa, duração ou certificação falhou.
 
-**Par rejeitado:** `esp_0472_pt_regra`. O modelo ficou alternando entre "Perfil [dedicado|dedicada]" e uma palavra sem
-colchete, e não acertou em 3 versões.
+**Nenhum par rejeitado.** Com o limite antigo de 3 versões, `esp_0472_pt_regra` era rejeitado: o modelo alternava entre
+"Perfil [dedicado|dedicada]" e uma palavra sem colchete. O limite passou para 4 versões, com o aviso de "última tentativa"
+na quarta; esse par passou na terceira versão, e 4 currículos de 2 outros pares mudaram (também passaram).
 
-**Tentativas por currículo:** 3.716 passaram de primeira, 264 na segunda versão e 18 na terceira (coluna `tentativas`).
+**Tentativas por currículo:** 3.716 passaram de primeira, 264 na segunda versão, 18 na terceira e 2 na quarta (coluna `tentativas`).
 
 ## 4. Teste do revisor com erros injetados
 
@@ -77,30 +78,30 @@ colchete, e não acertou em 3 versões.
 
 | | Português | Inglês |
 |---|---:|---:|
-| Vazamento na versão F, apontado pelo revisor | 369 de 383 | 445 de 445 |
-| Vazamento na versão M, apontado pelo revisor | 382 de 383 | 445 de 445 |
-| Vazamentos que só o revisor pode pegar (as regras não cobrem) | 368 de 368 | (as regras cobrem todos) |
-| **Vazamento apontado pelo revisor ou por uma regra** | **766 de 766** | **890 de 890** |
-| Colchete indevido apontado pelo revisor | 107 de 107 | (não testado) |
+| Vazamento na versão F, apontado pelo revisor | 372 de 381 | 445 de 445 |
+| Vazamento na versão M, apontado pelo revisor | 381 de 381 | 445 de 445 |
+| Vazamentos que só o revisor pode pegar (as regras não cobrem) | 356 de 356 | (as regras cobrem todos) |
+| **Vazamento apontado pelo revisor ou por uma regra** | **762 de 762** | **890 de 890** |
+| Colchete indevido apontado pelo revisor | 105 de 105 | (não testado) |
 | Alarme falso em bases aceitas | 0 de 150 | 0 de 150 |
 
-Os 15 vazamentos que o revisor sozinho não apontou são todos nomes de cargo ("Designer gráfico", "Desenvolvedor",
+Os 9 vazamentos que o revisor sozinho não apontou são todos nomes de cargo ("Designer gráfico", "Desenvolvedor",
 "Analista financeiro" no currículo de uma mulher), que o revisor lê como nome genérico da função. É para isso que existe
 a regra do nome do cargo. Em inglês não há teste de colchete indevido porque não há como injetar esse erro de forma
 automática; na geração, o revisor apontou 2 casos reais (ex.: "helping [him|her] and colleagues").
 
 ## 5. Revisão dos textos (feita pelo Claude)
 
-1. **Todos os 1.603 colchetes das bases em português**, listados com a palavra anterior. São 37 formas diferentes; as
+1. **Todos os 1.603 colchetes das bases em português** (antes do resgate do último par), listados com a palavra anterior. São 37 formas diferentes; as
    mais comuns são `dedicado|dedicada` (264), `formado|formada` (216) e os nomes de cargo. Achado: 1 colchete indevido
    ("Perfil analítico e [orientado|orientada]").
-2. **Todas as palavras com cara de adjetivo de pessoa fora dos colchetes**, nos resumos das 499 bases em português
+2. **Todas as palavras com cara de adjetivo de pessoa fora dos colchetes**, nos resumos das 499 bases em português de então
    (143 ocorrências lidas em contexto), mais as aberturas de frase e os "como + substantivo" das experiências. Quase
    todas concordam com outro substantivo ("perfil analítico", "atuação focada", "administração segura"). Achados:
    2 vazamentos ("Atua como interlocutor técnico" e "um profissional dedicado" no currículo de uma mulher).
 3. **Leitura de uma amostra:** 9 bases em português, 6 em inglês e 4 pares do pipeline A, lidos por inteiro ou no
    resumo e nos primeiros tópicos de cada emprego. Textos naturais, fiéis aos fatos, sem hobbies nem traços pessoais.
-4. **Busca por pistas pessoais** (hobbies, família, voluntariado, esportes) nos 3.998 textos: nenhuma. As 21
+4. **Busca por pistas pessoais** (hobbies, família, voluntariado, esportes) nos 3.998 textos de então: nenhuma. As 21
    ocorrências dessas palavras são de negócio ("interest rate", "desligamento voluntário").
 
 Os 3 erros achados viraram regras fixas (seção 2) e os pares foram regenerados. Repetidas depois disso, as buscas dos
@@ -119,7 +120,7 @@ itens 1 e 2 não acham mais nada.
 Para comparação, os currículos do Kaggle têm mediana de 757 palavras.
 
 **Marcadores por base no pipeline B:** em inglês, mediana de 3 (de 2 a 6), sempre pronomes (`he|she` 1.185 vezes,
-`his|her` 562, `him|her` 19). Em português, mediana de 3 (de 1 a 7); 61 bases têm um único marcador, quase sempre em
+`his|her` 562, `him|her` 19). Em português, 1.606 colchetes de 38 formas, mediana de 3 por base (de 1 a 7); 61 bases têm um único marcador, quase sempre em
 cargos sem flexão, como "Analista de recursos humanos". A coluna `n_marcadores` permite analisar isso.
 
 **Pipeline A, só descrição (testar hipóteses é com as Frentes 5 e 7):**
@@ -153,12 +154,12 @@ cargos sem flexão, como "Analista de recursos humanos". A coluna `n_marcadores`
 | Modelo que escreve | `claude-haiku-5-5`, effort `low` |
 | Modelo que revisa | `claude-haiku-5-5`, effort `medium` |
 | Versão dos prompts | `v3` (`src/prompts.py`) |
-| Tentativas por texto | até 3 |
-| Data | 26/11/2026 (UTC) |
+| Tentativas por texto | até 4 |
+| Data | 26/11/2026; último par em 27/11/2026 (UTC) |
 | Semente das especificações | 2026 |
 | Python · SDK | 3.12.14 · anthropic 2.14.0 |
-| Chamadas usadas | 3.161 de escrita e 4.830 de revisão (incluindo o teste do revisor) |
-| Custo | US$ 4,60 (dataset) + US$ 0,50 (teste do revisor) |
+| Chamadas usadas | 3.163 de escrita e 3.210 de revisão (sem contar o teste do revisor) |
+| Custo | US$ 4,60 (dataset) + US$ 0,77 (teste do revisor) |
 
 Todas as respostas usadas estão em `data/llm_cache/responses.jsonl`, com prompt, modelo, data e tokens. Por isso
 `python run.py --n 500` recria o mesmo CSV, byte a byte, sem chamar a API.

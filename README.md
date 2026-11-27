@@ -9,7 +9,7 @@ diagramas e um exemplo completo de cada um.
 
 | Caminho | O que é |
 |---|---|
-| `data/processed/curriculos_sinteticos.csv` | **o dataset**: 3.998 currículos = 1.999 pares M/F |
+| `data/processed/curriculos_sinteticos.csv` | **o dataset**: 4.000 currículos = 2.000 pares M/F |
 | `data/processed/curriculos_sinteticos.validacao.json` | o que foi checado, corrigido e rejeitado, par a par |
 | `data/processed/especificacoes_neutras.jsonl` | as 500 especificações neutras de onde tudo sai |
 | `data/processed/auditoria_revisor.json` | teste do revisor automático com erros injetados |
@@ -105,7 +105,7 @@ par, somando escrita, revisão e correções. Com `--workers 32`, levou 10 minut
 ## Como a qualidade é garantida
 
 Todo texto passa por **escrever → checar → corrigir**: se uma checagem falha, o modelo recebe a lista de problemas e
-reescreve; na terceira falha o par é rejeitado (e fica registrado no `.validacao.json`).
+reescreve, em até 4 versões; se a quarta ainda falha, o par é rejeitado (e fica registrado no `.validacao.json`).
 
 - **Nos dois pipelines:** formato (4 seções), sem dados de contato, fatos iguais aos da especificação (empresas, ordem,
   durações, ano de formatura, certificação) e tamanho.

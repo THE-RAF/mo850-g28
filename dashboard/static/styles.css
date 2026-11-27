@@ -195,3 +195,12 @@ table.kv td { padding: 5px 0; }
   .steps li { grid-template-columns: 1fr; gap: 6px; } .flow, .flow .branch { flex-direction: column; align-items: stretch; }
 }
 .form label > .seg, .form label > select { align-self: flex-start; min-width: 260px; }
+
+/* ---------- diagrams */
+.fig svg, .raw-fig svg { width: 100%; height: auto; display: block; }
+.raw-fig { margin-bottom: 12px; } .raw-fig .fig { margin: 0; }
+.tabs + .raw-fig { margin-top: 12px; }
+.svg-link { cursor: pointer; } .svg-link:hover rect { filter: brightness(.96); stroke-width: 2.4; }
+.hyps { margin-bottom: 18px; } .hyps .hyp { background: var(--panel); }
+.spec-explain { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+.spec-explain p { margin: 0 0 8px; }

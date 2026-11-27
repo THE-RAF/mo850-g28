@@ -26,7 +26,7 @@ from cvlib import (SLOT, Problem, check_base, check_cv, collapse_identical_slots
                    render, words_outside_slots)
 from llm import LLM, LLMError
 
-MAX_ATTEMPTS = 3  # drafts per text: the first one plus two corrections
+MAX_ATTEMPTS = 4  # drafts per text: the first one plus three corrections
 REVIEW_EFFORT = "medium"  # measured with src/audit_reviewer.py: "low" misses more leaks, "high" adds nothing
 ARMS = ("llm_genero", "regra_flexao")  # pipeline A, pipeline B
 COLUMNS = ["id_texto", "id_base", "versao_genero", "texto", "area", "senioridade", "idioma", "braco",

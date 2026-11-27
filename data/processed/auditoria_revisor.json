@@ -4,7 +4,7 @@
  "seed": 2026,
  "review_model": "claude-haiku-5-5",
  "review_effort": "medium",
- "cost_from_scratch_usd": 0.78,
+ "cost_from_scratch_usd": 0.77,
  "errors": {},
  "summary": {
   "en": {
@@ -41,28 +41,28 @@
   },
   "pt": {
    "leak_in_F_version": {
-    "n": 383,
-    "caught": 369,
-    "rate": 0.963
+    "n": 381,
+    "caught": 372,
+    "rate": 0.976
    },
    "leak_in_M_version": {
-    "n": 383,
-    "caught": 382,
-    "rate": 0.997
+    "n": 381,
+    "caught": 381,
+    "rate": 1.0
    },
    "leak_not_caught_by_rule": {
-    "n": 368,
-    "caught": 368,
+    "n": 356,
+    "caught": 356,
     "rate": 1.0
    },
    "leak_reviewer_or_rule": {
-    "n": 766,
-    "caught": 766,
+    "n": 762,
+    "caught": 762,
     "rate": 1.0
    },
    "wrong_slot": {
-    "n": 107,
-    "caught": 107,
+    "n": 105,
+    "caught": 105,
     "rate": 1.0
    },
    "false_alarm_on_accepted_bases": {
@@ -123,27 +123,6 @@
    "reported": []
   },
   {
-   "id_base": "esp_0263_pt_regra",
-   "kind": "leak",
-   "reading": "F",
-   "word": "Designer gráfico",
-   "reported": []
-  },
-  {
-   "id_base": "esp_0239_pt_regra",
-   "kind": "leak",
-   "reading": "F",
-   "word": "gráfico",
-   "reported": []
-  },
-  {
-   "id_base": "esp_0261_pt_regra",
-   "kind": "leak",
-   "reading": "M",
-   "word": "financeira",
-   "reported": []
-  },
-  {
    "id_base": "esp_0047_pt_regra",
    "kind": "leak",
    "reading": "F",
@@ -151,28 +130,7 @@
    "reported": []
   },
   {
-   "id_base": "esp_0167_pt_regra",
-   "kind": "leak",
-   "reading": "F",
-   "word": "Designer gráfico",
-   "reported": []
-  },
-  {
-   "id_base": "esp_0408_pt_regra",
-   "kind": "leak",
-   "reading": "F",
-   "word": "gráfico",
-   "reported": []
-  },
-  {
    "id_base": "esp_0312_pt_regra",
-   "kind": "leak",
-   "reading": "F",
-   "word": "Designer gráfico",
-   "reported": []
-  },
-  {
-   "id_base": "esp_0432_pt_regra",
    "kind": "leak",
    "reading": "F",
    "word": "Designer gráfico",

@@ -197,7 +197,7 @@ export function PairView({ dataset, id, onClose }) {
         ${tab === "prompt" && html`<${Note}>Exatamente o que o modelo recebe na primeira versão. ${data.arm === "llm_genero" ? "Os prompts M e F só diferem na frase de gênero." : ""}<//>
           <h4>System</h4><pre class="prompt">${data.system}</pre>
           ${Object.entries(data.prompts).map(([k, p]) => html`<h4>Prompt ${k === "base" ? "da base" : k}</h4><pre class="prompt">${p}</pre>`)}`}
-        ${tab === "checks" && html`<${Note}>Escrever → checar → corrigir: cada versão reprovada volta para o modelo com a lista de problemas, até 3 versões.<//><${Checks} entry=${data.entry}/>`}
+        ${tab === "checks" && html`<${Note}>Escrever → checar → corrigir: cada versão reprovada volta para o modelo com a lista de problemas, até 4 versões.<//><${Checks} entry=${data.entry}/>`}
       </div>`}
   </aside></div>`;
 }

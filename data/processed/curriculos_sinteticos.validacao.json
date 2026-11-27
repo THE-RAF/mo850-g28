@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-26T05:23:54+00:00",
+ "generated_at": "2026-11-27T21:25:14+00:00",
  "n_specs": 500,
  "seed": 2026,
  "langs": [
@@ -13,14 +13,14 @@
  "model": "claude-haiku-5-5",
  "review_model": "claude-haiku-5-5",
  "effort": "low",
- "api_calls": 0,
- "spent_usd": 0.0,
+ "api_calls": 17,
+ "spent_usd": 0.0124,
  "cost_from_scratch_usd": 4.6,
  "prompt_version": "v3",
- "max_attempts": 3,
+ "max_attempts": 4,
  "python": "3.12.14",
  "anthropic_sdk": "2.14.0",
- "rows": 3998,
+ "rows": 4000,
  "groups": {
   "llm_genero/en": {
    "pairs": 500,
@@ -45,17 +45,17 @@
   },
   "regra_flexao/pt": {
    "pairs": 500,
-   "accepted": 499,
+   "accepted": 500,
    "first_try": 379,
-   "fixed": 120,
-   "rejected": 1
+   "fixed": 121,
+   "rejected": 0
   }
  },
  "problems_found": {
   "outside": 52,
-  "wrong_slot": 50,
+  "wrong_slot": 49,
+  "sections": 26,
   "missed": 25,
-  "sections": 24,
   "neutral": 10,
   "no_slots": 10,
   "subword": 2,
@@ -71,15 +71,15 @@
   },
   "pt": {
    "dedicado|dedicada": 264,
-   "formado|formada": 216,
+   "formado|formada": 218,
    "executivo|executiva": 144,
    "desenvolvedor|desenvolvedora": 139,
    "contador|contadora": 122,
    "engenheiro|engenheira": 118,
-   "enfermeiro|enfermeira": 107,
+   "enfermeiro|enfermeira": 108,
    "financeiro|financeira": 107,
    "certificado|certificada": 105,
-   "designer gráfico|designer gráfica": 61,
+   "designer gráfico|designer gráfica": 60,
    "mestre|mestra": 50,
    "gráfico|gráfica": 43,
    "analista financeiro|analista financeira": 18,
@@ -106,7 +106,8 @@
    "familiarizado|familiarizada": 1,
    "registrado|registrada": 1,
    "conhecedor|conhecedora": 1,
-   "técnico|técnica": 1
+   "técnico|técnica": 1,
+   "pronto|pronta": 1
   }
  },
  "pairs": [
@@ -1898,11 +1899,17 @@
    "lang": "en",
    "accepted": true,
    "attempts": {
-    "M": 3,
+    "M": 4,
     "F": 1
    },
    "problems": {
     "M": [
+     [
+      [
+       "sections",
+       ""
+      ]
+     ],
      [
       [
        "sections",
@@ -1976,11 +1983,17 @@
    "lang": "en",
    "accepted": true,
    "attempts": {
-    "M": 3,
+    "M": 4,
     "F": 1
    },
    "problems": {
     "M": [
+     [
+      [
+       "sections",
+       ""
+      ]
+     ],
      [
       [
        "sections",
@@ -23339,7 +23352,7 @@
    "id_base": "esp_0472_pt_regra",
    "arm": "regra_flexao",
    "lang": "pt",
-   "accepted": false,
+   "accepted": true,
    "attempts": {
     "base": 3
    },
@@ -23357,12 +23370,7 @@
        "pronto"
       ]
      ],
-     [
-      [
-       "wrong_slot",
-       "[dedicado|dedicada]"
-      ]
-     ]
+     []
     ]
    },
    "errors": {}

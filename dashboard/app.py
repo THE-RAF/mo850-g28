@@ -142,6 +142,19 @@ def spec_id(id_base: str) -> str:
     return id_base.rsplit("_", 2)[0]  # esp_0001_pt_regra -> esp_0001
 
 
+# ------------------------------------------------------------------ diagrams
+
+@app.get("/api/diagrams")
+def diagrams():
+    """The PDF report's pipeline diagrams (reports/make_report.py), generation part only: one source for both."""
+    sys.path.insert(0, str(ROOT / "reports"))
+    import make_report
+    model = (read_json(PROJECT / MANIFEST) or {}).get("model", "claude-haiku-5-5")
+    short = make_report.short_model(model)
+    return {"overview": make_report.overview(), "A": make_report.pipeline_a(short, analysis=False),
+            "B": make_report.pipeline_b(short, analysis=False)}
+
+
 # ------------------------------------------------------------------ status, key, estimate
 
 def key_source() -> str | None:

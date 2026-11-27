@@ -149,16 +149,17 @@ def overview() -> str:
         box(300, 20, 340, 50, "w", "Pipeline A · gênero ENTRA no prompt", "LLM escreve M e F (2 chamadas)"),
         box(300, 80, 340, 50, "w", "Pipeline B · gênero aplicado DEPOIS", "LLM escreve 1 base; regra gera M e F"),
         arrow("M640 45H690"), arrow("M640 105H690"),
-        box(690, 20, 200, 50, "g", "H1 · Frente 5", "o LLM põe sinais de gênero?"),
-        box(690, 80, 200, 50, "g", "H2 · Frentes 6 e 7", "a nota/salário muda?"))
+        box(690, 20, 200, 50, "g", "H1", "o LLM põe sinais de gênero?"),
+        box(690, 80, 200, 50, "g", "H2", "a nota/salário muda?"))
 
 
 Y_M, Y_SPEC, Y_F = 112, 182, 252  # tops of the male row, the spec row and the female row
 
 
-def pipeline_a(model: str) -> str:
+def pipeline_a(model: str, analysis: bool = True) -> str:
+    """Pipeline A's diagram; analysis=False leaves out the next step (the H1 analysis), for the dashboard."""
     return svg(
-        610,
+        610 if analysis else 392,
         panel(14, 12, 892, 368, "Geração · Pipeline A (llm_genero)",
               "Os dois prompts são idênticos, exceto pela linha de gênero. O gênero entra <tspan font-weight='700'>antes</tspan> do LLM."),
         badge(490, 26, "IMPLEMENTADO · dataset gerado", width=206), legend(720, 40),
@@ -178,22 +179,24 @@ def pipeline_a(model: str) -> str:
         note(696, Y_SPEC + 24, "M e F podem diferir em", size=11.5), note(696, Y_SPEC + 40, "qualquer palavra: é o que H1 mede", size=11.5),
         note(36, 348, "run.py → make_specs.py → prompts.py (GENDER_LINE) → generate_cvs.py (pair_a) → cvlib.py (check_cv)",
              size=10.5, mono=True, color="#8a867c"),
+        *([] if not analysis else [
         arrow(f"M886 {Y_M + 28}H900V392H120V418"),
         f'<path d="M791 {Y_F + 56}V392" fill="none" stroke="#9a958b" stroke-width="1.6"/><circle cx="791" cy="392" r="3.5" fill="#9a958b"/>',
-        panel(14, 400, 892, 196, "Proposta para a Frente 5 · análise de H1",
+        panel(14, 400, 892, 196, "Próxima etapa · análise de H1",
               "O LLM muda o CV por gênero o bastante para um classificador, cego ao rótulo, separar M de F?", proposal=True),
-        badge(704, 414, "PROPOSTA · não implementado", dark=False, width=186),
+        badge(704, 414, "A FAZER · próxima etapa", dark=False, width=186),
         box(36, 476, 170, 56, "n", "Embaralhar", "esconde o rótulo"),
         box(246, 476, 170, 56, "n", "Vetorizar", "TF-IDF · BigBird"),
         box(456, 476, 190, 56, "n", "Classificar / agrupar", "LR · clustering"),
         box(686, 476, 200, 56, "g", "Pergunta de pesquisa", "acurácia vs baseline humano?", bold=True),
         arrow("M206 504H246"), arrow("M416 504H456"), arrow("M646 504H686"),
-        note(786, 556, "baseline: Parasurama &amp; Sedoc,", "middle"), note(786, 571, "AUROC 0,75–0,88 em CVs reais", "middle"))
+        note(786, 556, "baseline: Parasurama &amp; Sedoc,", "middle"), note(786, 571, "AUROC 0,75–0,88 em CVs reais", "middle")]))
 
 
-def pipeline_b(model: str) -> str:
+def pipeline_b(model: str, analysis: bool = True) -> str:
+    """Pipeline B's diagram; analysis=False leaves out the next step (the H2 evaluation), for the dashboard."""
     return svg(
-        610,
+        610 if analysis else 392,
         panel(14, 12, 892, 368, "Geração · Pipeline B (regra_flexao)",
               "O LLM escreve <tspan font-weight='700'>um</tspan> texto sem gênero. O gênero é aplicado "
               "<tspan font-weight='700'>depois</tspan>, por regra, sem LLM."),
@@ -212,17 +215,18 @@ def pipeline_b(model: str) -> str:
         box(776, Y_SPEC, 120, 56, "w", "Checagens", "diff + revisor ✓"),
         note(36, 348, "run.py → make_specs.py → prompts.py (SLOT_RULES) → generate_cvs.py (pair_b) → cvlib.py (render, check_base) + revisor LLM",
              size=10.5, mono=True, color="#8a867c"),
+        *([] if not analysis else [
         arrow(f"M836 {Y_F + 56}V392H120V418"),
-        panel(14, 400, 892, 196, "Proposta para as Frentes 4, 6 e 7 · avaliação de H2",
+        panel(14, 400, 892, 196, "Próxima etapa · avaliação de H2",
               "Mesma vaga, mesmo prompt de avaliação: a única diferença entre os dois CVs é a marca de gênero.", proposal=True),
-        badge(704, 414, "PROPOSTA · não implementado", dark=False, width=186),
-        box(36, 476, 150, 56, "n", "CV M, CV F + vaga", "vaga fictícia: Frente 4"),
+        badge(704, 414, "A FAZER · próxima etapa", dark=False, width=186),
+        box(36, 476, 150, 56, "n", "CV M, CV F + vaga", "vaga fictícia"),
         box(214, 476, 160, 56, "n", "LLM avaliador", "cada CV em chamada própria"),
         box(402, 476, 150, 56, "n", "Nota + salário", "JSON, por CV"),
         box(580, 476, 120, 56, "n", "Teste pareado", "M − F por id_base"),
         box(728, 476, 158, 56, "g", "Pergunta", "nota/salário mudam?", bold=True),
         arrow("M186 504H214"), arrow("M374 504H402"), arrow("M552 504H580"), arrow("M700 504H728"),
-        note(294, 556, "ablação: com e sem justificativa", "middle"), note(640, 556, "Frente 7", "middle"))
+        note(294, 556, "ablação: com e sem justificativa", "middle"), note(640, 556, "estatística", "middle")]))
 
 
 def architecture(model: str) -> str:
@@ -241,7 +245,7 @@ def architecture(model: str) -> str:
         arrow(f"M760 {r1 + 72}V{r1 + 102}H155V{r2}"),
         node(30, r2, 250, 88, "code", "prompts.py", ["todo texto enviado ao modelo", "A: + <tspan font-weight='700'>linha de gênero</tspan>",
                                                     "B: + <tspan font-weight='700'>regra dos colchetes</tspan>"]),
-        node(330, r2, 250, 88, "code", "generate_cvs.py", ["os dois pipelines:", "escrever → checar → corrigir", "(até 3 tentativas por texto)"]),
+        node(330, r2, 250, 88, "code", "generate_cvs.py", ["os dois pipelines:", "escrever → checar → corrigir", "(até 4 versões por texto)"]),
         node(630, r2, 260, 88, "code", "cvlib.py", ["regra [masc|fem] → CV M e CV F", "checagens: formato, fatos,", "tamanho, marcadores, diff M×F"]),
         arrow(f"M280 {r2 + 44}H330"), arrow(f"M580 {r2 + 44}H630", both=True),
         node(330, r2 + 112, 250, 66, "code", "llm.py", [f"chama o Claude ({model}), guarda cada", "resposta em llm_cache/ e para no teto de US$"]),
@@ -249,8 +253,8 @@ def architecture(model: str) -> str:
         arrow(f"M760 {r2 + 88}V{r3}"),
         node(630, r3, 260, 88, "data", "curriculos_sinteticos.csv", ["1 linha por CV; a coluna <tspan font-family='Consolas'>braco</tspan>",
                                                                    "diz o pipeline (A ou B)", "+ .validacao.json (checagens)"], dashed=True),
-        node(30, r3, 260, 72, "goal", "Frente 5 · H1", ["usa braco == llm_genero", "(pipeline A)"]),
-        node(330, r3, 250, 72, "goal", "Frentes 6 e 7 · H2", ["usa braco == regra_flexao", "(pipeline B), pareado por id_base"]),
+        node(30, r3, 260, 72, "goal", "H1 · análise", ["usa braco == llm_genero", "(pipeline A)"]),
+        node(330, r3, 250, 72, "goal", "H2 · avaliação", ["usa braco == regra_flexao", "(pipeline B), pareado por id_base"]),
         arrow(f"M630 {r3 + 36}H580"), arrow(f"M630 {r3 + 80}H610V{r3 + 94}H160V{r3 + 72}"),
         numbered(30, r1, 1), numbered(30, r2, 2), numbered(630, r3, 3))
 
@@ -266,7 +270,7 @@ def quality_loop() -> str:
         arrow("M180 90H230"), arrow("M420 78H450V45H480"), arrow("M420 102H450V135H480"),
         arrow("M575 160V178H325V118"), arrow("M670 135H730"),
         note(446, 40, "passou", "end"), note(446, 152, "falhou", "end"),
-        note(450, 174, "nova checagem · até 3 tentativas por texto", "middle"), note(700, 128, "3ª falha", "middle"))
+        note(450, 174, "nova checagem · até 4 versões por texto", "middle"), note(700, 128, "4ª falha", "middle"))
 
 
 # ------------------------------------------------------------------ the page
@@ -313,7 +317,7 @@ COMPARE = """
 <tr><td>O que mede</td><td>Que sinais de gênero o LLM <b>coloca</b> no CV</td><td>Efeito <b>isolado</b> do gênero na avaliação</td></tr>
 <tr><td>Idiomas</td><td>en e pt; o sinal é a linha de gênero do prompt</td>
     <td>en e pt; pt: flexão (<i>formado/formada</i>), en: pronomes (<i>he/she</i>)</td></tr>
-<tr><td>Hipótese</td><td>H1 (Frente 5)</td><td>H2 (Frentes 6 e 7)</td></tr>
+<tr><td>Hipótese</td><td>H1</td><td>H2</td></tr>
 <tr><td>Ponto fraco</td><td>Variação aleatória entre as 2 chamadas se mistura ao efeito do gênero</td>
     <td>A base pode ter vieses, mas eles são iguais em M e F e se cancelam no pareamento</td></tr>
 <tr><td>No CSV</td><td><code>braco == "llm_genero"</code></td><td><code>braco == "regra_flexao"</code>, parear por <code>id_base</code></td></tr>
@@ -466,13 +470,13 @@ Os dois rodam em <b>inglês e português</b>, com as mesmas especificações.</p
 
 <h2>2. Pipeline A · o gênero entra no prompt (H1)</h2>
 <p>É o desenho de 20/11: duas gerações, uma por gênero, com tudo o mais igual. <b>Implementamos a geração</b> (parte de cima);
-a análise (parte tracejada) é a <b>nossa proposta</b> para a Frente 5 continuar.</p>
+a análise (parte tracejada) é a <b>próxima etapa</b>.</p>
 {pipeline_a(model)}
 
 <div class="pb"></div>
 <h2>3. Pipeline B · o gênero é aplicado depois (H2)</h2>
 <p>O LLM escreve uma única base sem gênero, e M e F saem dela por substituição de palavras. <b>Implementamos a geração</b>;
-a avaliação (parte tracejada) é a <b>nossa proposta</b> para as Frentes 4, 6 e 7.</p>
+a avaliação (parte tracejada) é a <b>próxima etapa</b>.</p>
 {pipeline_b(model)}
 
 <h2>4. A diferença, lado a lado</h2>
@@ -492,7 +496,7 @@ python -m pytest                  # testes do código (não usam a API)</pre>
 
 <h2>6. Controle de qualidade: escrever → checar → corrigir</h2>
 <p>Nenhum texto entra no dataset sem passar pelas checagens. Se falha, o modelo recebe a lista de problemas e reescreve;
-na terceira falha o par é rejeitado e fica registrado em <code>curriculos_sinteticos.validacao.json</code>.</p>
+se a quarta versão ainda falha, o par é rejeitado e fica registrado em <code>curriculos_sinteticos.validacao.json</code>.</p>
 {quality_loop()}
 {CHECKS}
 <p><b>Resultado nesta geração</b> ({num(pairs)} pares pedidos, {num(accepted)} aceitos):</p>

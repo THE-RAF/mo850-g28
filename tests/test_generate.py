@@ -45,9 +45,9 @@ def test_a_text_that_never_passes_is_rejected(specs):
     spec = specs["esp_0001"]
     llm = FakeLLM(lambda prompt, schema: "not a CV")
     rows, entry = Generator(llm).pair_a(spec, "en")
-    assert rows == [] and not entry["accepted"] and entry["attempts"] == {"M": 3, "F": 3}
+    assert rows == [] and not entry["accepted"] and entry["attempts"] == {"M": generate_cvs.MAX_ATTEMPTS, "F": generate_cvs.MAX_ATTEMPTS}
     assert len(llm.prompts) == 2 * generate_cvs.MAX_ATTEMPTS
-    first_fix, last_fix = llm.prompts[1], llm.prompts[2]  # same draft, same problems...
+    first_fix, last_fix = llm.prompts[1], llm.prompts[generate_cvs.MAX_ATTEMPTS - 1]  # same draft, same problems...
     assert last_fix != first_fix and "last attempt" in last_fix  # ...but never the same request twice
 
 
