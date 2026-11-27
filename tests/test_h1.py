@@ -64,3 +64,14 @@ def test_judge_prompt_says_how_the_neutral_text_was_made():
     assert "radical" in prompt("x", "pt", "neutralizado") and "radical" not in prompt("x", "pt", "original")
     assert prompt("TEXTO", "en", "original").endswith("<curriculo>\nTEXTO\n</curriculo>")
     assert SCHEMA["properties"]["genero"]["enum"] == ["M", "F"]
+
+
+def test_clusters_follow_the_area_and_keep_twins_together():
+    import json
+    from pathlib import Path
+    d = json.loads((Path(__file__).resolve().parents[1] / "data/processed/h1/agrupamento.json").read_text(encoding="utf-8"))
+    for lang in ("en", "pt"):
+        L = d["languages"][lang]
+        assert sum(g["size"] for g in L["groups"]) == L["cvs"] == len(L["points"])
+        assert L["ari"]["area"] > 0.9 and abs(L["ari"]["gender"]) < 0.05
+        assert L["similarity"]["twin"] > L["similarity"]["same_area_level"]

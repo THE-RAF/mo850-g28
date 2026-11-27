@@ -51,6 +51,7 @@ python src/h1_neutralize.py   # versão sem gênero dos textos + checagens de co
 python src/h1_vectorize.py    # matrizes TF-IDF (original e sem gênero)
 python src/h1_classify.py     # o modelo acerta M ou F? acurácia no teste
 python src/h1_judge.py        # o mesmo teste com o Claude Haiku como juiz (~US$ 0,11; em cache, grátis)
+python src/h1_cluster.py      # exploratório: mean shift sem rótulos; os grupos são as áreas, não o gênero
 ```
 
 Os resultados ficam em `data/processed/h1/` e aparecem nas páginas Separar, Neutralizar e Vetorizar do painel.
