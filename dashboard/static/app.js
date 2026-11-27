@@ -9,6 +9,7 @@ import { Planned } from "/static/chapters/planned.js";
 import { Example } from "/static/chapters/example.js";
 import { Vectorize } from "/static/chapters/vectorize.js";
 import { Split } from "/static/chapters/split.js";
+import { Neutralize } from "/static/chapters/neutralize.js";
 
 /** The research process, in order. `done`: built; `next`: what we do now; `later`: planned.
  *  Pipeline A serves H1 and pipeline B serves H2, so each pipeline's section runs from its data to its analysis. */
@@ -21,6 +22,7 @@ export const STEPS = [
     { id: "a-gerar", title: "Gerar", state: "done", page: Generate, pipe: "A" },
     { id: "a-pares", title: "Pares", state: "done", page: Pairs, pipe: "A" },
     { id: "separar", title: "Separar treino e teste", state: "next", page: Split, pipe: "A" },
+    { id: "neutralizar", title: "Neutralizar", state: "later", page: Neutralize, pipe: "A" },
     { id: "vetorizar", title: "Vetorizar", state: "later", page: Vectorize, pipe: "A" },
     { id: "classificar", title: "Classificar e ler as palavras", state: "later", page: Planned, pipe: "A" }] },
   { group: "Pipeline B · H2", tone: "B", sub: "base + regra", items: [

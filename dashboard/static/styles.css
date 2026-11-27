@@ -257,3 +257,5 @@ table.grid.compact td, table.grid.compact th { padding: 4px 10px; }
 pre.cv.small-cv { font-size: 13.5px; padding: 10px 14px; }
 mark.info-mark { background: var(--info-soft); color: var(--info); font-weight: 600; border-radius: 3px; }
 .versions { margin-bottom: 8px; }
+.walk-n.small-n { width: 24px; height: 24px; font-size: 12px; }
+table.rules td { vertical-align: top; } .nowrap { white-space: nowrap; }
