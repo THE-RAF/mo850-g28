@@ -159,6 +159,22 @@ def diagrams():
             "B": make_report.pipeline_b(short, analysis=False)}
 
 
+# ------------------------------------------------------------------ H1 results
+
+H1 = {"divisao": "h1_split.py", "neutralizacao": "h1_neutralize.py", "vetorizacao": "h1_vectorize.py"}
+
+
+@app.get("/api/h1/{name}")
+def h1_result(name: str):
+    """A result file of the H1 analysis (data/processed/h1/<name>.json), written by its script in src/."""
+    if name not in H1:
+        raise HTTPException(400, f"resultado desconhecido: {name}")
+    data = read_json(PROJECT / "h1" / f"{name}.json")
+    if data is None:
+        raise HTTPException(404, f"ainda não calculado: rode python src/{H1[name]}")
+    return data
+
+
 # ------------------------------------------------------------------ status, key, estimate
 
 def key_source() -> str | None:

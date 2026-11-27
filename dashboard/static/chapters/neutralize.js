@@ -1,5 +1,6 @@
 // Chapter "Neutralizar" (pipeline A, H1): how each rule turns a CV into its version without gender, one rule at a time.
-import { html, Card } from "/static/ui.js";
+import { useState } from "/static/vendor/hooks.mjs";
+import { html, Card, useApi, num, Seg, Result } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 import { Box, Arrow, Svg } from "/static/diagrams.js";
 
@@ -60,9 +61,43 @@ function Rule({ n, rule }) {
   <//>`;
 }
 
-const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span class="muted small">aguardando a análise</span></div>`;
+const LANGS = [["en", "Inglês"], ["pt", "Português"]];
+const RULE_NAMES = { 1: "pronomes", 2: "pessoa", 3: "artigos", 4: "radical" };
+
+/** Words leaning to F or M after neutralizing: [word, in how many F CVs, in how many M CVs]. */
+export function Leaning({ items, n, side }) {
+  const max = Math.max(...items.map(([, f, m]) => Math.abs(f - m)), 1);
+  return html`<ol>${items.map(([w, f, m]) => html`<li><span>${w}</span>
+    <div class=${side === "F" ? "barf" : "barm"}><div style=${{ width: `${100 * Math.abs(f - m) / max}%` }}></div></div>
+    <span class="muted small" title="em quantos CVs F · M">${f} · ${m}</span></li>`)}</ol>`;
+}
+
+function NeutralResults({ d }) {
+  const [lang, setLang] = useState("pt");
+  const L = d.languages[lang];
+  return html`<div class="results">
+    <${Result} title="Cobertura: pares do pipeline B que ficam idênticos">
+      <div class="row gap wrap">${LANGS.map(([l, t]) => { const c = d.languages[l].coverage_b;
+        return html`<div class="tile"><b class="bignum">${num(c.identical)} <small>de ${num(c.pairs)}</small></b><span>${t}</span></div>`; })}</div>
+      <p class="muted small">Cada par B só difere nas palavras de gênero; depois das regras, os dois textos ficam iguais.${" "}
+        ${["en", "pt"].some(l => d.languages[l].coverage_b.residue.length) ? "Palavras que sobraram: " + ["en", "pt"].flatMap(l => d.languages[l].coverage_b.residue.map(([w]) => w)).join(", ") : "Nenhuma palavra sobrou."}</p><//>
+    <${Result} title="Quantas vezes cada regra mudou uma palavra">
+      <table class="grid compact"><thead><tr><th></th>${[1, 2, 3, 4].map(r => html`<th>${r} · ${RULE_NAMES[r]}</th>`)}</tr></thead>
+        <tbody>${LANGS.map(([l, t]) => html`<tr><td><b>${t}</b></td>${[1, 2, 3, 4].map(r => html`<td>${num(d.languages[l].rule_counts[r] || 0)}</td>`)}</tr>`)}</tbody></table>
+      <p class="muted small">Em português quase não há pronomes: o gênero está nas terminações (regra 4).</p><//>
+    <div class="row between"><span></span><${Seg} options=${LANGS} value=${lang} onChange=${setLang}/></div>
+    <${Result} title="Palavras com gênero que sobraram (pipeline A, depois das regras)">
+      <div class="lean"><div><h4 class="f-title">Mais em CVs F</h4><${Leaning} items=${L.leaning.F} side="F"/></div>
+        <div><h4 class="m-title">Mais em CVs M</h4><${Leaning} items=${L.leaning.M} side="M"/></div></div>
+      <p class="muted small">Em quantos dos ${num(L.leaning.n.F)} CVs F e ${num(L.leaning.n.M)} M cada radical aparece. Nenhum tem marca de gênero: as diferenças são de conteúdo, e é isso que o classificador vai medir.</p><//>
+    <${Result} title=${`Um CV inteiro antes e depois (especificação 14, F)`}>
+      <div class="two"><div><h4>Original</h4><pre class="cv small-cv">${L.example.original}</pre></div>
+        <div><h4>Sem gênero</h4><pre class="cv small-cv">${L.example.neutral}</pre></div></div><//>
+  </div>`;
+}
 
 export function Neutralize() {
+  const res = useApi("h1/neutralizacao");
   return html`
     <${Head} eyebrow="Pipeline A · H1" title="Neutralizar"/>
     <${Card} title="O que muda" aside=${html`<span class="muted small">a palavra fica, só o gênero sai · igual em M e em F</span>`}>
@@ -74,12 +109,7 @@ export function Neutralize() {
         Pontuação e quebras de linha não mudam. A versão original não passa por nenhuma regra.</p>
     <//>
     ${RULES.map((rule, i) => html`<${Rule} n=${i + 1} rule=${rule}/>`)}
-    <${Card} title="Resultados" aside=${html`<span class="muted small"><code>src/h1_neutralize.py</code> · testes em <code>tests/test_h1_neutralize.py</code></span>`}>
-      <div class="slots">
-        <${Slot} title="Cobertura: pares do pipeline B que ficam idênticos"/>
-        <${Slot} title="Palavras com gênero que sobraram (pipeline A)"/>
-        <${Slot} title="Quantas vezes cada regra foi aplicada"/>
-        <${Slot} title="Um CV inteiro antes e depois"/>
-      </div>
+    <${Card} title="Resultados" aside=${html`<span class="muted small"><code>python src/h1_neutralize.py</code></span>`}>
+      ${res.data ? html`<${NeutralResults} d=${res.data}/>` : html`<${Result} title="" error=${res.error}/>`}
     <//>`;
 }

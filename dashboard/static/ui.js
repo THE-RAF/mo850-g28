@@ -133,6 +133,15 @@ export function Stat({ label, value, hint, kind = "" }) {
     ${hint && html`<div class="stat-hint">${hint}</div>`}</div>`;
 }
 
+/** A small segmented switch: options are [value, label] pairs. */
+export const Seg = ({ options, value, onChange }) => html`<div class="seg">${options.map(([v, label]) => html`
+  <button type="button" class=${v === value ? "on" : ""} onClick=${() => onChange(v)}>${label}</button>`)}</div>`;
+
+/** A result slot that waits for its file: shows the content once the API answers, a hint otherwise. */
+export function Result({ title, error, children }) {
+  return html`<div class="result"><h4>${title}</h4>${error ? html`<span class="muted small">${String(error.message || error)}</span>` : children}</div>`;
+}
+
 export function Tabs({ tabs, value, onChange }) {
   return html`<div class="tabs" role="tablist">${tabs.map(([id, label]) => html`
     <button role="tab" class=${id === value ? "on" : ""} onClick=${() => onChange(id)}>${label}</button>`)}</div>`;

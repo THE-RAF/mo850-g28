@@ -1,5 +1,6 @@
 // Chapter "Vetorizar" (pipeline A, H1): how TF-IDF turns each CV into numbers, its settings, and the result slots.
-import { html, useApi, num, Card } from "/static/ui.js";
+import { useState } from "/static/vendor/hooks.mjs";
+import { html, useApi, num, Card, Seg, Result, AREA, specNo } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 import { Box, Arrow, Text, Svg } from "/static/diagrams.js";
 
@@ -48,11 +49,56 @@ const SETTINGS = [
   ["Onde aprende", "em todos os CVs, treino e teste, sem o rótulo; um vocabulário por idioma e por versão", "o TF-IDF nunca vê se o CV é M ou F; a separação treino/teste vale na classificação"],
 ];
 
-const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span class="muted small">aguardando a análise</span></div>`;
+const LANGS = [["en", "Inglês"], ["pt", "Português"]], VERSIONS = [["original", "Original"], ["neutralizado", "Sem gênero"]];
+
+/** The real matrix, cut to a few CVs and the terms that weigh most on them: one cell per (CV, term). */
+function Heatmap({ ex }) {
+  const max = Math.max(...ex.values.flat(), 1e-9);
+  const color = v => v ? `rgba(29, 79, 134, ${0.08 + 0.92 * v / max})` : "#f6f6f4";
+  return html`<div class="heatmap"><table>
+    <thead><tr><th></th>${ex.terms.map(t => html`<th class="term"><div>${t}</div></th>`)}</tr></thead>
+    <tbody>${ex.rows.map((r, i) => html`<tr>
+      <td class=${"rowlabel " + r.gender.toLowerCase()}>esp. ${specNo(r.spec)} · ${r.gender} · ${AREA[r.area] || r.area}</td>
+      ${ex.values[i].map((v, j) => html`<td class="hm" style=${{ background: color(v) }} title=${`${ex.terms[j]}: ${v}`}></td>`)}</tr>`)}</tbody></table>
+    <div class="heat-legend"><span>0</span><span class="ramp"></span><span>${max.toLocaleString("pt-BR")}</span>
+      <span>· passe o mouse para ver o valor</span></div></div>`;
+}
+
+function TermBars({ items, side }) {
+  const max = Math.max(...items.map(([, f, m]) => Math.abs(f - m)), 1e-9);
+  return html`<ol>${items.map(([t, f, m]) => html`<li><span>${t}</span>
+    <div class=${side === "F" ? "barf" : "barm"}><div style=${{ width: `${100 * Math.abs(f - m) / max}%` }}></div></div>
+    <span class="muted small" title=${`peso médio: F ${f.toFixed(4)} · M ${m.toFixed(4)}`}>${(side === "F" ? f : m).toFixed(3)}</span></li>`)}</ol>`;
+}
+
+function VectorResults({ d }) {
+  const [lang, setLang] = useState("pt"), [version, setVersion] = useState("neutralizado");
+  const V = d.languages[lang][version];
+  return html`<div class="results">
+    <${Result} title="Tamanho de cada matriz">
+      <table class="grid compact"><thead><tr><th></th>${VERSIONS.map(([, t]) => html`<th>${t}</th>`)}</tr></thead>
+        <tbody>${LANGS.map(([l, t]) => html`<tr><td><b>${t}</b></td>${VERSIONS.map(([v]) => { const x = d.languages[l][v];
+          return html`<td>${num(x.shape[0])} CVs × <b>${num(x.shape[1])}</b> termos <span class="muted small">· ${num(Math.round(x.per_cv))} por CV</span></td>`; })}</tr>`)}</tbody></table>
+      <p class="muted small">Quase tudo é zero: cada CV usa cerca de ${num(Math.round(V.per_cv))} dos ${num(V.shape[1])} termos.</p><//>
+    <div class="row between"><span></span><div class="row gap"><${Seg} options=${LANGS} value=${lang} onChange=${setLang}/>
+      <${Seg} options=${VERSIONS} value=${version} onChange=${setVersion}/></div></div>
+    <${Result} title="Um pedaço da matriz real">
+      <${Heatmap} ex=${V.example}/>
+      <p class="muted small">Os CVs M e F de 8 especificações (uma por área) contra os 40 termos que mais pesam neles.
+        No original, os termos de gênero aparecem; sem gênero, sobra o conteúdo.</p><//>
+    <${Result} title="Termos mais ligados a F e a M (só no treino)">
+      <div class="lean"><div><h4 class="f-title">Pesam mais em CVs F</h4><${TermBars} items=${V.leaning.F} side="F"/></div>
+        <div><h4 class="m-title">Pesam mais em CVs M</h4><${TermBars} items=${V.leaning.M} side="M"/></div></div><//>
+    <${Result} title=${`Um CV de teste como linha de números (especificação ${specNo(V.test_row.id)}, F)`}>
+      <p class="small"><b>${num(V.test_row.nonzero)}</b> dos ${num(V.test_row.of)} termos não são zero. Os mais pesados:</p>
+      <div class="chips">${V.test_row.top.map(([t, v]) => html`<span class="chip">${t} <b>${v.toLocaleString("pt-BR")}</b></span>`)}</div><//>
+  </div>`;
+}
 
 export function Vectorize() {
   const { data } = useApi("datasets/projeto");
   const perLang = data?.groups["llm_genero/en"]?.accepted * 2 || 1000;
+  const res = useApi("h1/vetorizacao");
   return html`
     <${Head} eyebrow="Pipeline A · H1" title="Vetorizar"/>
     <${Card} title="O que esta etapa faz"><${Flow} total=${perLang}/><//>
@@ -64,7 +110,7 @@ export function Vectorize() {
       <table class="grid settings"><thead><tr><th></th><th>valor</th><th>por quê</th></tr></thead>
         <tbody>${SETTINGS.map(([k, v, why]) => html`<tr><td><b>${k}</b></td><td>${v}</td><td class="muted small">${why}</td></tr>`)}</tbody></table>
     <//>
-    <${Card} title="Resultados" aside=${html`<span class="muted small"><code>src/h1_vectorize.py</code></span>`}>
-      <div class="slots"><${Slot} title="Tamanho de cada matriz (CVs × termos)"/><${Slot} title="Termos mais ligados a F e a M, no treino"/><${Slot} title="Um CV de teste como linha de números"/></div>
+    <${Card} title="Resultados" aside=${html`<span class="muted small"><code>python src/h1_vectorize.py</code></span>`}>
+      ${res.data ? html`<${VectorResults} d=${res.data}/>` : html`<${Result} title="" error=${res.error}/>`}
     <//>`;
 }

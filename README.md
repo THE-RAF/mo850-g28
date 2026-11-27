@@ -43,6 +43,16 @@ O painel segue a pesquisa. Cada pipeline tem a sua seção, dos dados à anális
 Para usar o dataset de um colega, copie a pasta dele para `data/runs/`. O painel nunca chama a API por conta própria: cada
 geração roda `python run.py ... --events` num processo separado, e a página segue o arquivo de eventos.
 
+## H1: preparar os dados do pipeline A
+
+```
+python src/h1_split.py        # treino e teste: 80/20 por especificação
+python src/h1_neutralize.py   # versão sem gênero dos textos + checagens de cobertura
+python src/h1_vectorize.py    # matrizes TF-IDF (original e sem gênero)
+```
+
+Os resultados ficam em `data/processed/h1/` e aparecem nas páginas Separar, Neutralizar e Vetorizar do painel.
+
 ## Usar o dataset
 
 ```python

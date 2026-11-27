@@ -67,3 +67,9 @@ def test_dataset_files_download():
     assert res.status_code == 200 and "curriculos_sinteticos.csv" in res.headers["content-disposition"]
     assert res.text.startswith('"id_texto"')
     assert client.get("/api/datasets/projeto/file/other").status_code == 400
+
+
+def test_h1_results_are_served():
+    assert client.get("/api/h1/divisao").json()["seed"] == 2026
+    assert client.get("/api/h1/neutralizacao").json()["languages"]["pt"]["coverage_b"]["identical"] == 500
+    assert client.get("/api/h1/other").status_code == 400
