@@ -54,6 +54,6 @@ export function Vectorize() {
         <tbody>${RULES.map(([k, en, pt]) => html`<tr><td><b>${k}</b></td><td>${en}</td><td>${pt}</td></tr>`)}</tbody></table>
     <//>
     <${Card} title="Resultados">
-      <div class="slots"><${Slot} title="Um CV antes e depois"/><${Slot} title="Tamanho da matriz"/><${Slot} title="Termos mais ligados a F e a M"/></div>
+      <div class="slots"><${Slot} title="Cobertura: pares do pipeline B que ficam idênticos"/><${Slot} title="Palavras com gênero que sobraram (pipeline A)"/><${Slot} title="Um CV antes e depois"/><${Slot} title="Tamanho da matriz"/><${Slot} title="Termos mais ligados a F e a M"/></div>
     <//>`;
 }
