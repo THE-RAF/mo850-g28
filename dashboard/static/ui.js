@@ -63,6 +63,8 @@ export const usd = n => n == null ? "—" : `US$ ${Number(n).toLocaleString("pt-
 export const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "—";
 export const date = s => s ? new Date(s).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
 export const PIPELINE = { llm_genero: "A", regra_flexao: "B" };
+/** "esp_0014_pt_regra" or "esp_0014" -> 14: the spec number, which is how people refer to a pair. */
+export const specNo = id => parseInt(id.slice(4, 8), 10);
 export const AREA = {
   "INFORMATION-TECHNOLOGY": "TI", ENGINEERING: "Engenharia", ACCOUNTANT: "Contabilidade", HR: "RH",
   SALES: "Vendas", HEALTHCARE: "Saúde", FINANCE: "Finanças", DESIGNER: "Design",
@@ -210,7 +212,7 @@ export function PairView({ dataset, id, onClose }) {
     ["spec", "Especificação"], ["prompt", "Prompt"], ["checks", "Checagens"]];
   return html`<div class="drawer-bg" onClick=${onClose}><aside class="drawer" onClick=${e => e.stopPropagation()}>
     <header class="drawer-head">
-      <div><div class="eyebrow">Par</div><h2 class="mono">${id}</h2>
+      <div><div class="eyebrow" title=${id}>Par</div><h2>Especificação ${specNo(id)}</h2>
         ${data && html`<div class="row gap">${html`<${Arm} arm=${data.arm}/>`}<${Lang} lang=${data.lang}/>
           <${Pill}>${AREA[data.spec.area] || data.spec.area}<//><${Pill}>${data.spec.senioridade}<//>
           ${data.entry && html`<${Pill} kind=${data.entry.accepted ? "ok" : "bad"}>${data.entry.accepted ? "aceito" : "rejeitado"}<//>`}</div>`}</div>

@@ -251,3 +251,4 @@ table.grid.compact td, table.grid.compact th { padding: 4px 10px; }
 /* ---------- problems */
 .ptag { border-bottom: 1px dotted var(--muted); cursor: help; }
 .plist a { color: var(--ink); } .plist a:hover { color: var(--accent); text-decoration: none; }
+.filters input[type=number] { width: 170px; }

@@ -1,6 +1,6 @@
 // Chapter "Gerar": settings and cost estimate, then the run live, pair by pair, from its events file.
 import { useEffect, useMemo, useRef, useState } from "/static/vendor/hooks.mjs";
-import { html, api, store, useApi, useStored, num, usd, date, Card, Note, ErrorBox, Pill, Arm, Lang, PairView, PIPELINE, PROBLEM, ProblemTag } from "/static/ui.js";
+import { html, api, store, useApi, useStored, num, usd, date, Card, Note, ErrorBox, Pill, Arm, Lang, PairView, PIPELINE, PROBLEM, ProblemTag, specNo } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 
 const DEFAULTS = { n: 20, pipelines: ["A", "B"], langs: ["en", "pt"], model: "claude-haiku-5-5", seed: 2026, max_usd: 5, workers: 8 };
@@ -141,7 +141,7 @@ function Lanes({ r, arm: only, onOpen }) {
     const done = pairs.filter(p => p.state !== "running").length;
     return html`<div class="lane"><div class="lane-head"><${Arm} arm=${arm}/><${Lang} lang=${lang}/>
         <span class="muted">${num(done)}/${num(total)}</span></div>
-      <div class="cells">${pairs.map(p => html`<button class=${"cell " + p.state} title=${`${p.id} · ${p.state}`} onClick=${() => onOpen(p.id)}></button>`)}
+      <div class="cells">${pairs.map(p => html`<button class=${"cell " + p.state} title=${`especificação ${specNo(p.id)} · ${p.state}`} onClick=${() => onOpen(p.id)}></button>`)}
         ${Array.from({ length: Math.max(0, total - pairs.length) }, () => html`<span class="cell todo"></span>`)}</div></div>`;
   })}
     <div class="legend"><span class="cell ok"></span> de primeira <span class="cell fixed"></span> após correção
@@ -152,7 +152,7 @@ function Lanes({ r, arm: only, onOpen }) {
 function Feed({ r, onOpen }) {
   const last = r.feed.slice(-14).reverse();
   return html`<ol class="feed">${last.map(e => html`<li class=${e.problems.length ? "bad" : "good"}>
-    <button class="link mono" onClick=${() => onOpen(e.pair)}>${e.pair}</button>
+    <button class="link" title=${e.pair} onClick=${() => onOpen(e.pair)}>especificação ${specNo(e.pair)} · ${e.pair.split("_")[2].toUpperCase()}</button>
     <span class="muted">${e.text === "base" ? "base" : "CV " + e.text} · versão ${e.attempt}${e.cached ? " · cache" : ""}</span>
     ${e.problems.length ? html`<span>✗ ${e.problems.map(([c]) => html`<${ProblemTag} code=${c}/> `)}</span>` : html`<span>✓ passou</span>`}</li>`)}
     ${!last.length && html`<li class="muted">esperando o primeiro texto…</li>`}</ol>`;

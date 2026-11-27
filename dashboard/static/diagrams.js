@@ -54,7 +54,7 @@ export function DatasetGrid({ d, spec, area }) {
     ${[10, 5, 0].map(o => html`<rect x=${24 + o} y=${Y0 + 22 - o} width="196" height="170" rx="10" fill="#f2f0ea" stroke="#d3cec3"
       stroke-dasharray=${o ? null : "5 4"} opacity=${o ? 0.6 : 1}/>`)}
     <${Text} x="122" y=${Y0 + 8} anchor="middle" size="15" color="#2c2c2a" weight="700">${`${num(d.n_specs)} especificações`}<//>
-    <${Text} x="38" y=${Y0 + 46} size="12.5" color="#2c2c2a" weight="600">${spec?.id_especificacao ?? "esp_0001"}<//>
+    <${Text} x="38" y=${Y0 + 46} size="12.5" color="#2c2c2a" weight="600">${`especificação ${spec ? parseInt(spec.id_especificacao.slice(4), 10) : 1}`}<//>
     ${spec && [`área: ${area(spec.area)}`, `senioridade: ${spec.senioridade}`, `${spec.anos_experiencia} ano(s) · ${spec.empresas.length} empresa(s)`,
       `${spec.habilidades.length} habilidades`, `formatura: ${spec.ano_formatura}`].map((t, i) =>
       html`<${Text} x="38" y=${Y0 + 70 + 18 * i} size="11.5">${t}<//>`)}

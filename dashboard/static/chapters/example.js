@@ -97,7 +97,7 @@ export function Example({ step }) {
     <${ErrorBox} error=${pair.error}/>
     ${!p && !pair.error && html`<${Loading}/>`}
     ${p && html`<${Card}>
-      <ol class="walk"><${Step} n="1" title=${`A especificação ${p.spec.id_especificacao}`}
+      <ol class="walk"><${Step} n="1" title=${`Especificação ${parseInt(p.spec.id_especificacao.slice(4), 10)}`}
         note="Uma ficha de fatos ligados à vaga, sorteada do catálogo. Tudo o que vem depois parte dela."><${SpecStep} p=${p}/><//></ol>
       ${p.arm === "llm_genero" ? html`<${PipelineA} p=${p}/>` : html`<${PipelineB} p=${p}/>`}
     <//>`}`;
