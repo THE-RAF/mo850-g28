@@ -23,7 +23,8 @@ def test_the_same_question_is_paid_once_even_across_runs(tmp_path):
     cache, client = tmp_path / "responses.jsonl", FakeAnthropic()
     llm = LLM("claude-haiku-5-5", cache_path=cache, client=client)
     first = llm.ask("system", "question")
-    assert first["text"] == "answer" and llm.ask("system", "question") is first
+    second = llm.ask("system", "question")
+    assert first["text"] == second["text"] == "answer" and not first["cached"] and second["cached"]
     assert llm.calls == 1 and llm.spent_usd == pytest.approx(0.60)  # 1M tokens in + 1M out on Haiku
     assert llm.used_usd == pytest.approx(1.20)  # the answer was used twice, paid once
     again = LLM("claude-haiku-5-5", cache_path=cache, client=client)  # a new run reads the cache file

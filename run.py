@@ -11,12 +11,15 @@ creates 20 neutral specs and sends each through pipeline A (gender in the prompt
 
 It asks for an Anthropic API key if it finds none, shows the estimated cost before spending and
 stops at --max-usd. Answers are cached in data/llm_cache/, so running again (or with a larger --n)
-only pays for what is new. More in README.md.
+only pays for what is new. With --events, each step is also appended to a JSONL file as it happens:
+that is how the dashboard (python -m dashboard) follows a run live. More in README.md.
 """
 import argparse
 import getpass
+import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -60,6 +63,21 @@ def ensure_api_key() -> None:
         print("Salvo em .env.")
 
 
+class EventLog:
+    """Appends one JSON object per line to a file, from any thread; a no-op without a path."""
+
+    def __init__(self, path: Path | None):
+        self.path, self._lock = path, threading.Lock()
+        if path:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("", encoding="utf-8")
+
+    def __call__(self, event: dict) -> None:
+        if self.path:
+            with self._lock, self.path.open("a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+
 def main() -> None:
     for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
         stream.reconfigure(encoding="utf-8")
@@ -77,6 +95,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=8, help="pares gerados em paralelo")
     parser.add_argument("--seed", type=int, default=2026, help="semente das especificações")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "data" / "processed")
+    parser.add_argument("--events", type=Path, default=None, help="arquivo JSONL com cada passo, para acompanhar ao vivo")
     parser.add_argument("--yes", action="store_true", help="não pedir confirmação do custo")
     parser.add_argument("--dry-run", action="store_true", help="mostra os prompts da 1ª especificação e sai")
     args = parser.parse_args()
@@ -105,7 +124,11 @@ def main() -> None:
         if not args.yes and input("Continuar? [s/N] ").strip().lower() != "s":
             sys.exit("Cancelado; nada foi gasto.")
         ensure_api_key()
-    rows, entries = Generator(llm, review_model).run(specs, args.langs, arms, args.workers)
+    events = EventLog(args.events)
+    events({"type": "start", "pairs": n_pairs, "todo": todo, "estimate_usd": round(usd, 4), "n_specs": len(specs),
+            "pipelines": args.pipelines, "langs": args.langs, "model": args.model, "review_model": review_model,
+            "seed": args.seed, "max_usd": args.max_usd})
+    rows, entries = Generator(llm, review_model, on_event=events).run(specs, args.langs, arms, args.workers)
 
     out = args.out_dir / "curriculos_sinteticos.csv"
     manifest = write_dataset(out, rows, entries, {
@@ -118,6 +141,9 @@ def main() -> None:
     print(f"      gasto desta execução: US$ {llm.spent_usd:.2f} em {llm.calls} chamadas "
           f"(o dataset inteiro, sem cache, custaria US$ {llm.used_usd:.2f})")
     errors = sorted({error for entry in entries for error in entry["errors"].values()})
+    events({"type": "end", "rows": len(rows), "pairs": n_pairs, "accepted": accepted, "calls": llm.calls,
+            "spent_usd": round(llm.spent_usd, 4), "cost_from_scratch_usd": round(llm.used_usd, 2),
+            "api_errors": sum(bool(entry["errors"]) for entry in entries)})
     if errors:
         print(f"      {sum(bool(entry['errors']) for entry in entries)} pares sem resposta da API "
               f"(ex.: {errors[0]}). Rode o mesmo comando de novo: só o que faltou é refeito.")

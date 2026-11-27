@@ -123,3 +123,15 @@ def test_run_keeps_job_order_and_summarizes(specs):
     summary = summarize(rows, entries)
     assert summary["groups"]["regra_flexao/pt"] == {"pairs": 2, "accepted": 2, "first_try": 2, "fixed": 0, "rejected": 0}
     assert summary["slot_pairs"] == {"en": {"he|she": 2}, "pt": {"formado|formada": 2}}
+
+
+def test_the_run_reports_each_step_as_it_happens(specs):
+    spec = specs["esp_0001"]
+    llm = FakeLLM(lambda prompt, schema: cv_text(spec, "en", "He works." if "is a man" in prompt else "She works."))
+    events = []
+    rows, entries = Generator(llm, on_event=events.append).run([spec], ["en"], ["llm_genero"], workers=1)
+    assert [e["type"] for e in events] == ["pair_start", "attempt", "attempt", "pair_done"]
+    assert {e["text"] for e in events if e["type"] == "attempt"} == {"M", "F"}
+    done = events[-1]
+    assert done["id_base"] == "esp_0001_en_llm" and done["accepted"]
+    assert done["texts"] == {"M": rows[0]["texto"], "F": rows[1]["texto"]}

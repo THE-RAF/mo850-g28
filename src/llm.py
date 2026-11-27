@@ -106,7 +106,7 @@ class LLM:
 
     def ask(self, system: str, prompt: str, schema: dict | None = None,
             model: str | None = None, effort: str | None = None) -> dict:
-        """Answer record for one request: {"text", "model", "timestamp", ...}; from the cache when possible.
+        """Answer record for one request: {"text", "model", "timestamp", "cached", ...}; from the cache when possible.
 
         With `schema` (a JSON schema) the text is guaranteed to be JSON of that shape.
         Raises LLMError when there is no usable answer (spend cap, API failure, refusal, truncation).
@@ -114,7 +114,8 @@ class LLM:
         model, effort = model or self.model, effort or self.effort
         key = self._key(model, effort, system, prompt, schema)
         record = self._cache.get(key)
-        if record is None:
+        cached = record is not None
+        if not cached:
             with self._lock:
                 if self.max_usd is not None and self.spent_usd >= self.max_usd:
                     raise BudgetExceeded(f"spend cap of US$ {self.max_usd:.2f} reached")
@@ -123,7 +124,7 @@ class LLM:
                 raise LLMError(f"no complete answer (stop_reason={record['stop_reason']})")
         with self._lock:
             self.used_usd += cost_usd(record["model_requested"], record["input_tokens"], record["output_tokens"])
-        return record
+        return {**record, "cached": cached}
 
     def _call(self, key, model, effort, system, prompt, schema) -> dict:
         import anthropic  # imported here so the pure-text modules and the tests work without the SDK

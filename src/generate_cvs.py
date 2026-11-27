@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import importlib.metadata
 import json
 import platform
 from collections import Counter
@@ -53,15 +54,24 @@ def clean(text: str) -> str:
 
 
 class Generator:
-    """Runs the pipelines with one LLM client. `review_model`/`review_effort` configure pipeline B's reviewer."""
+    """Runs the pipelines with one LLM client. `review_model`/`review_effort` configure pipeline B's reviewer.
 
-    def __init__(self, llm: LLM, review_model: str | None = None, review_effort: str = REVIEW_EFFORT):
+    `on_event`, if given, is called with a dict at each step, from the worker threads, so a caller can
+    follow the run live: "pair_start", one "attempt" per draft (with its problems) and "pair_done".
+    """
+
+    def __init__(self, llm: LLM, review_model: str | None = None, review_effort: str = REVIEW_EFFORT,
+                 on_event=None):
         self.llm, self.review_model, self.review_effort = llm, review_model, review_effort
+        self.on_event = on_event or (lambda event: None)
 
     # -------------------------------------------------------------- write -> check -> fix
 
-    def write(self, lang: str, task: str, check, tidy=clean) -> Draft:
-        """Ask for a text, check it and ask for corrections until it passes or attempts run out."""
+    def write(self, lang: str, task: str, check, tidy=clean, tag: tuple[str, str] = ("", "")) -> Draft:
+        """Ask for a text, check it and ask for corrections until it passes or attempts run out.
+
+        `tag` = (pair id, text name) only labels the "attempt" events.
+        """
         draft, prompt = Draft(), task
         try:
             for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -69,6 +79,9 @@ class Generator:
                 text = tidy(draft.record["text"])
                 problems = check(text)
                 draft.trail.append(problems)
+                self.on_event({"type": "attempt", "pair": tag[0], "text": tag[1], "attempt": attempt,
+                               "problems": [list(problem) for problem in problems],
+                               "cached": draft.record.get("cached", False)})
                 if not problems:
                     draft.text = text
                     break
@@ -116,7 +129,8 @@ class Generator:
     def pair_a(self, spec: dict, lang: str) -> tuple[list[dict], dict]:
         """Pipeline A: two CVs written by the model, whose prompts differ only in the gender sentence."""
         drafts = {gender: self.write(lang, prompts.build_prompt(spec, lang, "llm_genero", gender),
-                                     lambda text: check_cv(text, spec, lang))
+                                     lambda text: check_cv(text, spec, lang),
+                                     tag=(_pair_id(spec, lang, "llm_genero"), gender))
                   for gender in "MF"}
         accepted = all(draft.text for draft in drafts.values())
         rows = [_row(spec, lang, "llm_genero", gender, draft.text, draft)
@@ -129,7 +143,8 @@ class Generator:
             return check_base(base, spec, lang) or self.review(base, lang)  # review only what is otherwise valid
 
         draft = self.write(lang, prompts.build_prompt(spec, lang, "regra_flexao"), check,
-                           tidy=lambda text: collapse_identical_slots(clean(text)))
+                           tidy=lambda text: collapse_identical_slots(clean(text)),
+                           tag=(_pair_id(spec, lang, "regra_flexao"), "base"))
         rows = [_row(spec, lang, "regra_flexao", gender, render(draft.text, gender), draft, base=draft.text)
                 for gender in "MF"] if draft.text else []
         return rows, _entry(spec, lang, "regra_flexao", bool(draft.text), {"base": draft})
@@ -138,7 +153,18 @@ class Generator:
             progress=print) -> tuple[list[dict], list[dict]]:
         """Generate every (spec, language, arm) pair in parallel; return the CSV rows and the manifest entries."""
         jobs = [(spec, lang, arm) for spec in specs for lang in langs for arm in arms]
-        run_pair = lambda job: (self.pair_a if job[2] == "llm_genero" else self.pair_b)(job[0], job[1])
+
+        def run_pair(job):
+            spec, lang, arm = job
+            self.on_event({"type": "pair_start", "pair": _pair_id(spec, lang, arm), "arm": arm, "lang": lang,
+                           "area": spec["area"], "senioridade": spec["senioridade"]})
+            pair_rows, entry = (self.pair_a if arm == "llm_genero" else self.pair_b)(spec, lang)
+            self.on_event({"type": "pair_done", **entry, "area": spec["area"], "senioridade": spec["senioridade"],
+                           "texts": {row["versao_genero"]: row["texto"] for row in pair_rows},
+                           "base": pair_rows[0]["texto_base_slots"] if pair_rows else "",
+                           "spent_usd": round(self.llm.spent_usd, 4), "calls": getattr(self.llm, "calls", 0)})
+            return pair_rows, entry
+
         rows, entries = [], []
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for done, (pair_rows, entry) in enumerate(pool.map(run_pair, jobs), 1):  # results keep the job order
@@ -211,9 +237,9 @@ def write_dataset(out: Path, rows: list[dict], entries: list[dict], settings: di
         writer = csv.DictWriter(f, fieldnames=COLUMNS, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    try:
-        from anthropic import __version__ as sdk_version
-    except ImportError:
+    try:  # read the installed version without importing the SDK, which can take a minute in some environments
+        sdk_version = importlib.metadata.version("anthropic")
+    except importlib.metadata.PackageNotFoundError:
         sdk_version = None
     manifest = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

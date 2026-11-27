@@ -19,6 +19,28 @@ diagramas e um exemplo completo de cada um.
 | `run.py`, `src/`, `tests/` | o gerador e seus testes |
 | `data/llm_cache/responses.jsonl` | todas as respostas da API usadas (permite regenerar sem pagar) |
 
+## O painel
+
+```
+pip install -r requirements.txt
+python -m dashboard
+```
+
+Abre `http://127.0.0.1:8766` no navegador. O painel mostra as etapas da pesquisa, uma por página:
+
+1. **O estudo:** a pergunta, H1 e H2, os dois pipelines e onde cada etapa está.
+2. **Gerar:** escolha quantas especificações, pipelines, idiomas e modelo; o painel mostra o custo antes de começar e
+   depois cada par sendo escrito, checado e corrigido, ao vivo. A chave da API pode ser colada ali mesmo (fica só no
+   servidor local; opcionalmente em `.env`). Com a semente 2026 e até 500 especificações, tudo vem do cache: grátis e
+   instantâneo.
+3. **Datasets:** o dataset do projeto e cada geração feita pelo painel (`data/runs/<data>_n<N>/`). Escolha o que as
+   próximas etapas vão usar e abra qualquer par: M × F com as diferenças marcadas, a base com colchetes, a
+   especificação, o prompt exato e o histórico de checagens.
+4. **H1, H2 e resultados:** por enquanto, o plano de cada etapa.
+
+Para usar o dataset de um colega, copie a pasta dele para `data/runs/`. O painel nunca chama a API por conta própria: cada
+geração roda `python run.py ... --events` num processo separado, e a página segue o arquivo de eventos.
+
 ## Usar o dataset
 
 ```python
@@ -70,6 +92,7 @@ padrões gera até 80 pares = 160 currículos.
 | `--max-usd` | `5` | teto de gasto da execução |
 | `--workers` | `8` | pares gerados em paralelo |
 | `--seed` | `2026` | semente das especificações |
+| `--events` | | grava cada passo num JSONL (é como o painel acompanha ao vivo) |
 | `--yes` | | não pede confirmação do custo |
 | `--dry-run` | | mostra os prompts da 1ª especificação e sai |
 
@@ -106,6 +129,7 @@ Resultados, limites e o teste do revisor estão em [`reports/validacao_sintetico
 | `src/cvlib.py` | regra `[masc\|fem]` → M/F e as checagens automáticas |
 | `src/generate_cvs.py` | os dois pipelines, o ciclo escrever → checar → corrigir e a gravação do CSV |
 | `src/audit_reviewer.py` | mede o revisor LLM com erros injetados |
+| `dashboard/` | o painel: `app.py` (API local) e `static/` (a página, sem etapa de build) |
 | `reports/make_report.py` | gera o PDF de resumo a partir dos dados |
 | `tests/` | testes do código e do dataset gravado |
 
