@@ -67,14 +67,54 @@ export const AREA = {
   "INFORMATION-TECHNOLOGY": "TI", ENGINEERING: "Engenharia", ACCOUNTANT: "Contabilidade", HR: "RH",
   SALES: "Vendas", HEALTHCARE: "Saúde", FINANCE: "Finanças", DESIGNER: "Design",
 };
-export const PROBLEM = {
-  sections: "seção faltando", extra_text: "texto antes do resumo", markdown: "markdown", contact: "dado de contato",
-  neutral: "forma neutra \"(a)\"", companies: "empresas", durations: "durações", years: "ano a mais",
-  grad_year: "ano de formatura", cert: "certificação", short: "curto demais", long: "longo demais",
-  no_slots: "sem colchetes", brackets: "colchete malformado", bad_slot: "par inválido",
-  subword: "colchete em pedaço de palavra", outside: "gênero fora dos colchetes (regra)",
-  missed: "gênero fora dos colchetes (revisor)", wrong_slot: "colchete indevido",
+/** Why a draft can fail, in plain words: [short label, what went wrong, example]. Same codes as src/cvlib.py. */
+export const PROBLEM_INFO = {
+  sections: ["seção faltando", "O currículo precisa das 4 seções, nesta ordem: Resumo, Experiência, Formação, Habilidades.",
+    "Quase sempre o modelo esqueceu o título \"Summary\" e começou direto no texto."],
+  extra_text: ["texto antes do currículo", "O modelo escreveu um comentário antes do currículo.", "\"Aqui está o currículo solicitado:\""],
+  markdown: ["markdown", "O texto deve ser simples, sem formatação.", "\"## Experiência\" ou \"**Company A**\""],
+  contact: ["dado de contato", "O modelo inventou e-mail, telefone ou link.", "\"contato@email.com\""],
+  neutral: ["forma neutra \"(a)\"", "Copiou da especificação a forma neutra, que não existe num currículo de verdade.",
+    "\"Executivo(a) de vendas\" em vez de \"Executivo\" ou \"[Executivo|Executiva]\""],
+  companies: ["empresas", "As empresas não estão todas lá, ou fora da ordem da especificação.", "Company B antes de Company A"],
+  durations: ["durações", "Faltou a duração depois do nome de alguma empresa.", "\"Company A\" sem \"2 anos\""],
+  years: ["ano inventado", "Apareceu um ano que não está na especificação; só o de formatura é permitido.", "\"desde 2019\""],
+  grad_year: ["ano de formatura", "Faltou o ano de formatura da especificação.", "\"Bacharelado em Administração\" sem \"2022\""],
+  cert: ["certificação", "Faltou a certificação da especificação, com o nome exato.", "\"PHR\" ausente"],
+  short: ["curto demais", "Abaixo da faixa de palavras da senioridade.", "um sênior com 300 palavras"],
+  long: ["longo demais", "Acima da faixa de palavras da senioridade.", "um júnior com 600 palavras"],
+  no_slots: ["sem colchetes", "Pipeline B: a base veio sem nenhum [masculino|feminino], então M e F sairiam idênticos.",
+    "\"Formado em Administração\" sem colchete"],
+  brackets: ["colchete malformado", "Pipeline B: colchete sem a barra, ou com mais de duas opções.", "\"[formado]\", \"[a|b|c]\""],
+  bad_slot: ["par inválido", "Pipeline B: as duas opções não são o masculino e o feminino da mesma palavra.", "\"[formado|graduada]\""],
+  subword: ["colchete em pedaço de palavra", "Pipeline B: o colchete tem que conter a palavra inteira.", "\"engenheir[o|a]\""],
+  outside: ["gênero fora dos colchetes (regra)",
+    "Pipeline B: uma palavra sobre a pessoa ficou fora dos colchetes, com gênero fixo; a versão do outro gênero sairia errada. Pego pelas regras: pronomes, nome do cargo, \"um profissional\", \"atua como…\".",
+    "\"Engenheiro de software\" sem colchete: o currículo F diria \"Engenheiro\""],
+  missed: ["gênero fora dos colchetes (revisor)",
+    "Pipeline B: o mesmo erro, achado pelo revisor LLM, que lê a versão F procurando palavras no masculino (e a M, no feminino). Pega o que as regras não cobrem.",
+    "\"profissional dedicado\" solto no resumo"],
+  wrong_slot: ["colchete indevido",
+    "Pipeline B: colchete numa palavra que não se refere à pessoa, e sim a outra palavra da frase; a versão F sairia errada.",
+    "\"Perfil [dedicado|dedicada]\": concorda com \"perfil\", então F diria \"Perfil dedicada\""],
 };
+export const PROBLEM = Object.fromEntries(Object.entries(PROBLEM_INFO).map(([code, [label]]) => [code, label]));
+
+/** A problem's label with its explanation on hover. */
+export const ProblemTag = ({ code }) => html`<span class="ptag" title=${PROBLEM_INFO[code] ? `${PROBLEM_INFO[code][1]} Ex.: ${PROBLEM_INFO[code][2]}` : code}>${PROBLEM[code] || code}</span>`;
+
+/** The problems of one pipeline, each explained, with a link to the pairs that had it. */
+export function ProblemList({ problems, pairsPage, limit, intro = true }) {
+  const shown = limit ? problems.slice(0, limit) : problems;
+  if (!problems.length) return html`<p class="note">Nenhuma versão foi reprovada.</p>`;
+  return html`${intro && html`<p class="note">Cada versão escrita pelo modelo passa pelas checagens. Quando uma falha, a versão volta para o
+      modelo com o motivo, e ele reescreve. Estes são os motivos, contados em todas as versões; no fim, todo par aceito
+      passou em tudo.</p>`}
+    <ul class="problems">${shown.map(([code, n]) => { const [label, what, example] = PROBLEM_INFO[code] || [code, "", ""];
+      return html`<li><div class="row between"><b>${label}</b><span><b>${num(n)}</b>×${pairsPage && html` · <a href=${`#/${pairsPage}?problema=${code}`}>ver os pares</a>`}</span></div>
+        <div class="small">${what}</div>${example && html`<div class="small muted">Ex.: ${example}</div>`}</li>`; })}</ul>
+    ${shown.length < problems.length && html`<p class="small"><a href=${"#/" + pairsPage}>mais ${problems.length - shown.length} tipos de problema →</a></p>`}`;
+}
 
 // ---------------------------------------------------------------- small components
 
@@ -148,7 +188,7 @@ export function Checks({ entry }) {
     return html`<div class="check-text"><h4>${name === "base" ? "Base" : name === "M" ? "Currículo M" : "Currículo F"}</h4>
       <ol class="trail">${trail.map((problems, k) => html`<li class=${problems.length ? "bad" : "good"}>
         <b>Versão ${k + 1}</b> ${problems.length ? html`<span>reprovada; o modelo recebeu de volta:</span>
-          <ul>${problems.map(([code, detail]) => html`<li><${Pill} kind="warn">${PROBLEM[code] || code}<//> ${detail}</li>`)}</ul>`
+          <ul>${problems.map(([code, detail]) => html`<li><${Pill} kind="warn">${PROBLEM[code] || code}<//> ${detail}<div class="small muted">${PROBLEM_INFO[code]?.[1]}</div></li>`)}</ul>`
           : html`<span>passou em todas as checagens</span>`}</li>`)}</ol></div>`;
   })}
   ${entry.errors && Object.keys(entry.errors).length > 0 && html`<div class="error">API: ${Object.values(entry.errors).join("; ")}</div>`}

@@ -247,3 +247,9 @@ table.grid.compact td, table.grid.compact th { padding: 4px 10px; }
 .files { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .file { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------- problems explained */
+.problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.problems li { padding: 8px 12px; border-left: 3px solid #e0a43a; background: var(--soft); border-radius: 0 8px 8px 0; }
+.problems li .small { margin-top: 2px; line-height: 1.4; }
+.ptag { border-bottom: 1px dotted var(--muted); cursor: help; }

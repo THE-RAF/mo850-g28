@@ -1,6 +1,6 @@
 // Chapter "Gerar": settings and cost estimate, then the run live, pair by pair, from its events file.
 import { useEffect, useMemo, useRef, useState } from "/static/vendor/hooks.mjs";
-import { html, api, store, useApi, useStored, num, usd, date, Card, Note, ErrorBox, Pill, Arm, Lang, PairView, PIPELINE, PROBLEM } from "/static/ui.js";
+import { html, api, store, useApi, useStored, num, usd, date, Card, Note, ErrorBox, Pill, Arm, Lang, PairView, PIPELINE, PROBLEM, ProblemTag } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 
 const DEFAULTS = { n: 20, pipelines: ["A", "B"], langs: ["en", "pt"], model: "claude-haiku-5-5", seed: 2026, max_usd: 5, workers: 8 };
@@ -154,7 +154,7 @@ function Feed({ r, onOpen }) {
   return html`<ol class="feed">${last.map(e => html`<li class=${e.problems.length ? "bad" : "good"}>
     <button class="link mono" onClick=${() => onOpen(e.pair)}>${e.pair}</button>
     <span class="muted">${e.text === "base" ? "base" : "CV " + e.text} · versão ${e.attempt}${e.cached ? " · cache" : ""}</span>
-    ${e.problems.length ? html`<span>✗ ${e.problems.map(([c]) => PROBLEM[c] || c).join(", ")}</span>` : html`<span>✓ passou</span>`}</li>`)}
+    ${e.problems.length ? html`<span>✗ ${e.problems.map(([c]) => html`<${ProblemTag} code=${c}/> `)}</span>` : html`<span>✓ passou</span>`}</li>`)}
     ${!last.length && html`<li class="muted">esperando o primeiro texto…</li>`}</ol>`;
 }
 

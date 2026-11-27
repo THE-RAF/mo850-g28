@@ -33,7 +33,7 @@ const STATE = { done: "pronto", next: "agora", later: "depois" };
 const OLD = { exemplo: "a-exemplo", gerar: "a-gerar" };  // links from before the split
 
 function useRoute() {
-  const read = () => { const r = location.hash.replace(/^#\/?/, "") || "estudo"; return OLD[r] || r; };
+  const read = () => { const r = location.hash.replace(/^#\/?/, "").split("?")[0] || "estudo"; return OLD[r] || r; };
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const on = () => { setRoute(read()); window.scrollTo(0, 0); };

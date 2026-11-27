@@ -1,10 +1,11 @@
 // Chapter "Datasets": every dataset on disk, the one in use, its quality numbers and a browser of its pairs.
 import { useMemo, useState } from "/static/vendor/hooks.mjs";
-import { html, useApi, useStored, num, usd, pct, date, Card, Note, ErrorBox, Loading, Pill, Arm, Lang, PairView, AREA, PIPELINE, PROBLEM } from "/static/ui.js";
+import { html, useApi, useStored, num, usd, pct, date, Card, Note, ErrorBox, Loading, Pill, Arm, Lang, PairView, ProblemList, ProblemTag, AREA, PIPELINE, PROBLEM } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 
 const STATUS = { gerando: "info", pronto: "ok", parado: "warn", falhou: "bad", interrompido: "warn" };
 const PAGE = 100;
+const PAIRS = { llm_genero: "a-pares", regra_flexao: "b-pares" };
 
 function List({ datasets, active, onUse }) {
   return html`<div class="ds-list">${datasets.map(d => html`<button class=${"ds " + (d.name === active ? "on" : "")}
@@ -27,20 +28,21 @@ function Quality({ d, arm }) {
         <td><${Arm} arm=${arm}/> <${Lang} lang=${lang}/></td><td>${num(g.pairs)}</td><td>${num(g.first_try)}</td>
         <td>${num(g.fixed)}</td><td class=${g.rejected ? "bad-text" : ""}>${num(g.rejected)}</td></tr>`; })}</tbody></table>
       <p class="muted small">Custo de gerar do zero: ${usd(d.cost_from_scratch_usd)}${d.spent_usd > 0 ? ` · pago nesta geração: ${usd(d.spent_usd)}` : " · gerado do cache, sem custo"}</p></div>
-    <div><h4>Problemas encontrados, somando todas as versões</h4>
-      ${problems.length ? html`<div class="bars">${problems.map(([code, n]) => html`<div class="bar-row">
+    <div><h4>Por que versões voltaram para o modelo</h4>
+      ${arm ? html`<${ProblemList} problems=${problems} pairsPage=${PAIRS[arm]}/>` : problems.length ? html`<div class="bars">${problems.map(([code, n]) => html`<div class="bar-row">
         <span>${PROBLEM[code] || code}</span><div class="bar"><div style=${{ width: `${100 * n / max}%` }}></div></div><b>${num(n)}</b></div>`)}</div>`
         : html`<${Note}>Nenhuma versão foi reprovada.<//>`}</div>
   </div>`;
 }
 
 function Browser({ d, arm, onOpen }) {
-  const [f, setF] = useState({ arm, lang: "", area: "", sen: "", only: "", q: "" });
+  const asked = new URLSearchParams(location.hash.split("?")[1] || "").get("problema") || "";
+  const [f, setF] = useState({ arm, problem: asked, lang: "", area: "", sen: "", only: "", q: "" });
   const [limit, setLimit] = useState(PAGE);
   const set = patch => { setF({ ...f, ...patch }); setLimit(PAGE); };
   const rows = useMemo(() => d.list.filter(p => (!f.arm || p.arm === f.arm) && (!f.lang || p.lang === f.lang)
     && (!f.area || p.area === f.area) && (!f.sen || p.senioridade === f.sen) && (!f.q || p.id.includes(f.q.trim()))
-    && (!f.only || (f.only === "fixed" ? p.accepted && p.attempts > 1 : !p.accepted))), [d, f]);
+    && (!f.problem || p.problems.includes(f.problem)) && (!f.only || (f.only === "fixed" ? p.accepted && p.attempts > 1 : !p.accepted))), [d, f]);
   const Select = ({ k, label, options }) => html`<select value=${f[k]} onChange=${e => set({ [k]: e.target.value })}>
     <option value="">${label}</option>${options.map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`;
   return html`<div class="filters row gap wrap">
@@ -48,14 +50,15 @@ function Browser({ d, arm, onOpen }) {
       <${Select} k="lang" label="os dois idiomas" options=${[["en", "inglês"], ["pt", "português"]]}/>
       <${Select} k="area" label="todas as áreas" options=${Object.entries(AREA)}/>
       <${Select} k="sen" label="toda senioridade" options=${[["junior", "júnior"], ["pleno", "pleno"], ["senior", "sênior"]]}/>
+      <${Select} k="problem" label="qualquer problema" options=${Object.keys(d.problems_by_arm?.[arm] || {}).map(c => [c, PROBLEM[c] || c])}/>
       <${Select} k="only" label="todos os pares" options=${[["fixed", "só corrigidos"], ["rejected", "só rejeitados"]]}/>
       <span class="muted">${num(rows.length)} pares</span></div>
     <table class="grid pairs"><thead><tr><th>par</th><th></th><th>área</th><th>senioridade</th><th>palavras</th><th>versões</th><th>problemas</th></tr></thead>
     <tbody>${rows.slice(0, limit).map(p => html`<tr onClick=${() => onOpen(p.id)}>
-      <td class="mono">${p.id}</td><td><${Arm} arm=${p.arm}/> <${Lang} lang=${p.lang}/></td><td>${AREA[p.area] || p.area}</td>
+      <td class="mono">${p.id}</td><td><${Lang} lang=${p.lang}/></td><td>${AREA[p.area] || p.area}</td>
       <td>${p.senioridade}</td><td>${num(p.words)}</td>
       <td>${p.accepted ? (p.attempts > 1 ? html`<${Pill} kind="warn">${p.attempts}<//>` : p.attempts) : html`<${Pill} kind="bad">rejeitado<//>`}</td>
-      <td class="small">${p.problems.map(c => PROBLEM[c] || c).join(", ")}</td></tr>`)}</tbody></table>
+      <td class="small">${p.problems.map(c => html`<${ProblemTag} code=${c}/> `)}</td></tr>`)}</tbody></table>
     ${rows.length > limit && html`<button class="more" onClick=${() => setLimit(limit + PAGE * 5)}>mostrar mais (${num(rows.length - limit)} restantes)</button>`}`;
 }
 
@@ -89,7 +92,7 @@ function Files({ d }) {
 /** One pipeline: a bar per language (first try / after a fix / rejected) and its most common problems. */
 function PipelineCard({ d, arm, letter, sub, link }) {
   const groups = ["en", "pt"].map(l => [l, d.groups[`${arm}/${l}`]]).filter(([, g]) => g);
-  const problems = Object.entries(d.problems_by_arm?.[arm] || {}).slice(0, 5);
+  const problems = Object.entries(d.problems_by_arm?.[arm] || {});
   if (!groups.length) return html`<${Card} className=${"tone-card tone-" + letter} title=${`Pipeline ${letter}`}><${Note}>Este dataset não tem o pipeline ${letter}.<//><//>`;
   return html`<${Card} className=${"tone-card tone-" + letter} title=${html`Pipeline ${letter} <span class="muted small">· ${sub}</span>`}
       aside=${html`<a href=${"#/" + link}>ver os pares →</a>`}>
@@ -98,9 +101,8 @@ function PipelineCard({ d, arm, letter, sub, link }) {
         <div class="ok" style=${{ flex: g.first_try }}></div><div class="fixed" style=${{ flex: g.fixed }}></div><div class="rejected" style=${{ flex: g.rejected }}></div></div>
       <span class="small"><b>${num(g.accepted)}</b> de ${num(g.pairs)}</span></div>
       <div class="qbar-note muted small">${num(g.first_try)} de primeira · ${num(g.fixed)} após correção · ${num(g.rejected)} rejeitados</div>`)}
-    <h4 class="mt">Problemas mais comuns <span class="muted">(somando todas as versões)</span></h4>
-    ${problems.length ? html`<ul class="plist">${problems.map(([c, n]) => html`<li><span>${PROBLEM[c] || c}</span><b>${num(n)}</b></li>`)}</ul>`
-      : html`<${Note}>Nenhuma versão reprovada.<//>`}
+    <h4 class="mt">Por que versões voltaram para o modelo</h4>
+    <${ProblemList} problems=${problems} pairsPage=${link} limit=${4} intro=${false}/>
   <//>`;
 }
 
@@ -137,6 +139,8 @@ export function Datasets() {
     <${ErrorBox} error=${d.error}/>
     ${d.data && html`
       <${Headline} d=${d.data}/>
+      <${Note}>Cada versão escrita pelo modelo passa pelas checagens; se falha, volta para o modelo com o motivo e ele reescreve (até 4 versões).
+        Os motivos abaixo são contados em todas as versões. No fim, todo par aceito passou em tudo.<//>
       <div class="two">${ARMS.map(([arm, letter, sub, link]) => html`<${PipelineCard} d=${d.data} arm=${arm} letter=${letter} sub=${sub} link=${link}/>`)}</div>
       <${Card} title="Composição"><${Balance} d=${d.data}/><//>
       <${Card} title="Arquivos"><${Files} d=${d.data}/><//>`}`;
