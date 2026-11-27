@@ -1,21 +1,28 @@
-// Chapter "Embaralhar e vetorizar" (pipeline A, H1): the method, and the slots its results will fill.
+// Chapter "Vetorizar" (pipeline A, H1): the method, and the slots its results will fill.
 import { html, useApi, num, Card } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 import { Box, Arrow, Text, Svg } from "/static/diagrams.js";
 
-function Flow({ perLang }) {
-  const y = 40, h = 62, steps = [
-    [24, 150, "n", "Treino e teste", "da etapa anterior"],
-    [198, 160, "w", "Embaralhar", "rótulo escondido"],
-    [382, 160, "w", "Duas versões", "cru · sem marcas de gênero"],
-    [566, 150, "w", "TF-IDF", "aprende só no treino"],
-    [740, 156, "g", "Matriz", "CVs × termos"],
-  ];
-  return html`<${Svg} height="150">
-    ${steps.map(([x, w, kind, title, sub], i) => html`<${Box} x=${x} y=${y} w=${w} h=${h} kind=${kind} title=${title} sub=${sub} dashed=${i === 0}/>
-      ${i < steps.length - 1 && html`<${Arrow} d=${`M${x + w} ${y + h / 2}H${steps[i + 1][0]}`}/>`}`)}
-    <${Text} x="818" y="128" anchor="middle" size="11.5">→ próxima etapa: classificar<//>
-    <${Text} x="24" y="128" size="11.5">um modelo por idioma (EN, PT)<//>
+/** Two rows, training and test: the same text step, but only training teaches TF-IDF its vocabulary. */
+function Flow({ train, test }) {
+  const T = 34, S = 128, h = 58, row = (y, kind, title, sub, last) => html`
+    <${Box} x="24" y=${y} w="150" h=${h} kind=${kind} dashed title=${title} sub=${sub}/>
+    <${Arrow} d=${`M174 ${y + h / 2}H206`}/>
+    <${Box} x="206" y=${y} w="170" h=${h} title="Tirar marcas de gênero" sub="2 versões: cru e sem marcas"/>
+    <${Arrow} d=${`M376 ${y + h / 2}H408`}/>
+    ${last}`;
+  return html`<${Svg} height="216">
+    ${row(T, "w", "Treino", `${num(train)} CVs por idioma`, html`
+      <${Box} x="408" y=${T} w="210" h=${h} kind="w" bold title="TF-IDF aprende o vocabulário" sub="e transforma os CVs de treino"/>
+      <${Arrow} d=${`M618 ${T + h / 2}H650`}/>
+      <${Box} x="650" y=${T} w="246" h=${h} kind="g" title="Matriz de treino" sub=${`${num(train)} CVs × termos`}/>`)}
+    ${row(S, "i", "Teste", `${num(test)} CVs por idioma`, html`
+      <${Box} x="408" y=${S} w="210" h=${h} kind="w" title="TF-IDF usa o mesmo vocabulário" sub="não aprende nada do teste"/>
+      <${Arrow} d=${`M618 ${S + h / 2}H650`}/>
+      <${Box} x="650" y=${S} w="246" h=${h} kind="g" title="Matriz de teste" sub=${`${num(test)} CVs × os mesmos termos`}/>`)}
+    <path d=${`M513 ${T + h}V${S}`} fill="none" stroke="#9a958b" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+    <${Text} x="522" y=${(T + h + S) / 2 + 4} size="11">vocabulário<//>
+    <${Text} x="24" y="208" size="11.5">Um vocabulário por idioma e por versão do texto. As matrizes vão para a próxima etapa: classificar.<//>
   <//>`;
 }
 
@@ -32,10 +39,10 @@ function Slot({ title }) {
 
 export function Vectorize() {
   const { data } = useApi("datasets/projeto");
-  const perLang = data?.groups["llm_genero/en"]?.accepted * 2 || 1000;
+  const perLang = data?.groups["llm_genero/en"]?.accepted * 2 || 1000, test = Math.round(perLang * 0.2);
   return html`
-    <${Head} eyebrow="Pipeline A · H1" title="Embaralhar e vetorizar"/>
-    <${Card} title="O que esta etapa faz"><${Flow} perLang=${perLang}/><//>
+    <${Head} eyebrow="Pipeline A · H1" title="Vetorizar"/>
+    <${Card} title="O que esta etapa faz"><${Flow} train=${perLang - test} test=${test}/><//>
     <${Card} title="Sem marcas de gênero" aside=${html`<span class="muted small">em PT, a troca só vale se a forma masculina existe nos textos</span>`}>
       <table class="grid compact"><thead><tr><th></th><th>EN</th><th>PT</th></tr></thead>
         <tbody>${RULES.map(([k, en, pt]) => html`<tr><td><b>${k}</b></td><td>${en}</td><td>${pt}</td></tr>`)}</tbody></table>

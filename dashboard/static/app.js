@@ -21,7 +21,7 @@ export const STEPS = [
     { id: "a-gerar", title: "Gerar", state: "done", page: Generate, pipe: "A" },
     { id: "a-pares", title: "Pares", state: "done", page: Pairs, pipe: "A" },
     { id: "separar", title: "Separar treino e teste", state: "next", page: Split, pipe: "A" },
-    { id: "vetorizar", title: "Embaralhar e vetorizar", state: "later", page: Vectorize, pipe: "A" },
+    { id: "vetorizar", title: "Vetorizar", state: "later", page: Vectorize, pipe: "A" },
     { id: "classificar", title: "Classificar e ler as palavras", state: "later", page: Planned, pipe: "A" }] },
   { group: "Pipeline B · H2", tone: "B", sub: "base + regra", items: [
     { id: "b-exemplo", title: "Exemplo passo a passo", state: "done", page: Example, pipe: "B" },
