@@ -3,24 +3,16 @@ import { html, useApi, num, Card } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 import { Box, Arrow, Text, Svg } from "/static/diagrams.js";
 
-/** Two rows, training and test: only training teaches TF-IDF its vocabulary. */
-function Flow({ train, test }) {
-  const T = 34, S = 128, h = 58, row = (y, kind, title, sub, last) => html`
-    <${Box} x="24" y=${y} w="190" h=${h} kind=${kind} dashed title=${title} sub=${sub}/>
-    <${Arrow} d=${`M214 ${y + h / 2}H246`}/>
-    ${last}`;
-  return html`<${Svg} height="216">
-    ${row(T, "w", "Treino", `${num(train)} CVs · original e neutralizado`, html`
-      <${Box} x="246" y=${T} w="300" h=${h} kind="w" bold title="TF-IDF aprende o vocabulário e os pesos" sub="e transforma os CVs de treino"/>
-      <${Arrow} d=${`M546 ${T + h / 2}H578`}/>
-      <${Box} x="578" y=${T} w="318" h=${h} kind="g" title="Matriz de treino" sub=${`${num(train)} CVs × termos`}/>`)}
-    ${row(S, "i", "Teste", `${num(test)} CVs · original e neutralizado`, html`
-      <${Box} x="246" y=${S} w="300" h=${h} kind="w" title="TF-IDF usa o mesmo vocabulário e pesos" sub="não aprende nada do teste"/>
-      <${Arrow} d=${`M546 ${S + h / 2}H578`}/>
-      <${Box} x="578" y=${S} w="318" h=${h} kind="g" title="Matriz de teste" sub=${`${num(test)} CVs × os mesmos termos`}/>`)}
-    <path d=${`M396 ${T + h}V${S}`} fill="none" stroke="#9a958b" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ar)"/>
-    <${Text} x="404" y=${(T + h + S) / 2 + 4} size="11">vocabulário e pesos<//>
-    <${Text} x="24" y="208" size="11.5">Feito 4 vezes: 2 idiomas × 2 versões do texto. As matrizes vão para a próxima etapa: classificar.<//>
+/** One process: each CV (training or test, original or neutralized) becomes a row of numbers. */
+function Flow({ total }) {
+  const y = 34, h = 58;
+  return html`<${Svg} height="126">
+    <${Box} x="24" y=${y} w="230" h=${h} kind="n" dashed title="CVs" sub=${`${num(total)} por idioma · original e neutralizado`}/>
+    <${Arrow} d=${`M254 ${y + h / 2}H300`}/>
+    <${Box} x="300" y=${y} w="260" h=${h} bold title="TF-IDF" sub="vocabulário e pesos aprendidos no treino"/>
+    <${Arrow} d=${`M560 ${y + h / 2}H606`}/>
+    <${Box} x="606" y=${y} w="290" h=${h} kind="g" title="Matriz" sub="uma linha por CV, uma coluna por termo"/>
+    <${Text} x="24" y="116" size="11.5">Feito 4 vezes: 2 idiomas × 2 versões do texto. As matrizes vão para a próxima etapa: classificar.<//>
   <//>`;
 }
 
@@ -60,10 +52,10 @@ const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span clas
 
 export function Vectorize() {
   const { data } = useApi("datasets/projeto");
-  const perLang = data?.groups["llm_genero/en"]?.accepted * 2 || 1000, test = Math.round(perLang * 0.2);
+  const perLang = data?.groups["llm_genero/en"]?.accepted * 2 || 1000;
   return html`
     <${Head} eyebrow="Pipeline A · H1" title="Vetorizar"/>
-    <${Card} title="O que esta etapa faz"><${Flow} train=${perLang - test} test=${test}/><//>
+    <${Card} title="O que esta etapa faz"><${Flow} total=${perLang}/><//>
     <${Card} title="Como o TF-IDF transforma um CV em números"><${Toy}/><//>
     <${Card} title="Configuração" aside=${html`<span class="muted small">scikit-learn, <code>TfidfVectorizer</code></span>`}>
       <table class="grid settings"><thead><tr><th></th><th>valor</th><th>por quê</th></tr></thead>
