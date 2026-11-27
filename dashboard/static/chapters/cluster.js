@@ -72,21 +72,6 @@ function Twins({ L }) {
     <p class="muted small">Semelhança de cosseno, de 0 a 1. As duas versões de um candidato são quase o mesmo texto: por isso caem sempre no mesmo grupo.</p></div>`;
 }
 
-/** Finer groups (some twins split): one masculino | feminino bar per group, the middle marked. */
-const listAreas = areas => { const names = areas.map(([a]) => AREA[a] || a);
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}` : names[0]; };
-
-function FineSplit({ fine }) {
-  return html`<div class="fine">${fine.list.map(g => html`<div class="fine-row"
-      title=${`${listAreas(g.areas)} · ${num(g.size)} CVs · feminino entre ${pct(g.ci[0])} e ${pct(g.ci[1])} (margem de erro de 95%)`}>
-    <span class="fine-label">${g.areas.length > 2 ? `${g.areas.slice(0, 2).map(([a]) => AREA[a] || a).join(", ")} e outras` : listAreas(g.areas)}</span>
-    <div class="split fine-bar"><div class="split-m" style=${{ flex: g.size - g.F }}></div><div class="split-f" style=${{ flex: g.F }}></div><i class="mid"></i></div>
-    <span class="fine-v">${pct(g.share_F)}</span></div>`)}
-    <div class="fine-legend"><span><i class="sw m"></i>masculino</span><span><i class="sw f"></i>feminino (%)</span><span><i class="sw mid"></i>metade</span>
-      <span>· passe o mouse para ver a margem de erro</span></div>
-  </div>`;
-}
-
 export function Cluster() {
   const res = useApi("h1/agrupamento");
   const [lang, setLang] = useState("pt"), [by, setBy] = useState("group");
@@ -106,11 +91,6 @@ export function Cluster() {
       <//>
       <${Card} title="Os grupos"><${GroupCards} L=${L}/><//>
       <${Card} title="E o gênero?">
-        <div class="two gender-row">
-          <div><h4>Por que cada grupo tem metade feminino</h4><${Twins} L=${L}/></div>
-          <div><h4>Grupos mais finos: masculino e feminino em cada um</h4><${FineSplit} fine=${L.fine}/>
-            <p class="muted small">Com grupos menores, ${pct(L.fine.pairs_split)} dos candidatos têm as duas versões em grupos diferentes, e a proporção pode mudar.
-              Mesmo assim, nenhum grupo se afasta da metade além da margem de erro.</p></div>
-        </div>
+        <div class="gender-one"><h4>Por que cada grupo tem metade feminino</h4><${Twins} L=${L}/></div>
       <//>`}`;
 }
