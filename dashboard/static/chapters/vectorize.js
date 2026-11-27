@@ -56,7 +56,10 @@ export function Vectorize() {
   return html`
     <${Head} eyebrow="Pipeline A · H1" title="Vetorizar"/>
     <${Card} title="O que esta etapa faz"><${Flow} total=${perLang}/><//>
-    <${Card} title="Como o TF-IDF transforma um CV em números"><${Toy}/><//>
+    <${Card} title="Como o TF-IDF transforma um CV em números">
+      <p class="acronym"><b>TF-IDF</b> = <b>T</b>erm <b>F</b>requency × <b>I</b>nverse <b>D</b>ocument <b>F</b>requency:
+        quantas vezes o termo aparece <i>neste</i> CV × o quão raro ele é <i>entre todos</i> os CVs.</p>
+      <${Toy}/><//>
     <${Card} title="Configuração" aside=${html`<span class="muted small">scikit-learn, <code>TfidfVectorizer</code></span>`}>
       <table class="grid settings"><thead><tr><th></th><th>valor</th><th>por quê</th></tr></thead>
         <tbody>${SETTINGS.map(([k, v, why]) => html`<tr><td><b>${k}</b></td><td>${v}</td><td class="muted small">${why}</td></tr>`)}</tbody></table>

@@ -269,3 +269,4 @@ table.heat td { text-align: center; min-width: 54px; font-variant-numeric: tabul
 table.heat td.hot { background: #cfe0f5; font-weight: 700; } table.heat td.warm { background: #e9f1fb; }
 table.heat td.empty { color: var(--line); } table.heat td:first-child { text-align: left; }
 table.settings td { vertical-align: top; }
+.acronym { margin: 0 0 16px; font-size: 15px; }
