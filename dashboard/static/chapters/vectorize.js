@@ -41,7 +41,7 @@ function Toy() {
 /** The settings of the real TF-IDF, each with its reason. */
 const SETTINGS = [
   ["Termos", "palavras e pares de palavras", "\"sales team\" diz mais que \"sales\" e \"team\" separados"],
-  ["Termos raros", "só entram termos que aparecem em pelo menos 2 CVs de treino", "termo de um CV só não ajuda a generalizar; corta ruído"],
+  ["Termos raros", "só entram termos que aparecem em pelo menos 2 CVs", "termo de um CV só não ajuda a generalizar; corta ruído"],
   ["Repetição", "contagem amortecida: 1 + log(vezes no CV)", "repetir uma palavra 10 vezes não pode pesar 10 vezes"],
   ["Tamanho do CV", "cada linha é normalizada (vetor de comprimento 1)", "CV longo e CV curto ficam comparáveis; sênior não vira \"outro gênero\""],
   ["Maiúsculas", "tudo em minúsculas", "\"Sales\" e \"sales\" são o mesmo termo"],
