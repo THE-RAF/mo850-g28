@@ -60,3 +60,10 @@ def test_a_run_from_the_cache_streams_its_events_and_becomes_a_dataset(tmp_path,
     assert later["events"] == []
     manifest = json.loads((tmp_path / name / "curriculos_sinteticos.validacao.json").read_text(encoding="utf-8"))
     assert manifest["rows"] == 4 and manifest["spent_usd"] == 0
+
+
+def test_dataset_files_download():
+    res = client.get("/api/datasets/projeto/file/csv")
+    assert res.status_code == 200 and "curriculos_sinteticos.csv" in res.headers["content-disposition"]
+    assert res.text.startswith('"id_texto"')
+    assert client.get("/api/datasets/projeto/file/other").status_code == 400

@@ -59,7 +59,71 @@ function Browser({ d, arm, onOpen }) {
     ${rows.length > limit && html`<button class="more" onClick=${() => setLimit(limit + PAGE * 5)}>mostrar mais (${num(rows.length - limit)} restantes)</button>`}`;
 }
 
-/** The datasets on disk: choose the one every page uses, and see its quality over both pipelines. */
+const ARMS = [["llm_genero", "A", "gênero no prompt", "a-pares"], ["regra_flexao", "B", "base + regra", "b-pares"]];
+const LEVELS = [["junior", "júnior"], ["pleno", "pleno"], ["senior", "sênior"]];
+const kb = n => n > 1e6 ? `${(n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.round(n / 1e3)} kB`;
+const median = xs => { const v = xs.filter(x => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+
+function Headline({ d }) {
+  return html`<div class="tiles">
+    <div class="tile"><b>${num(d.rows)}</b><span>currículos</span></div>
+    <div class="tile"><b>${num(d.accepted)}</b><span>pares M/F</span><small>${pct(d.accepted, d.pairs)} dos pedidos</small></div>
+    <div class="tile"><b>${num(d.n_specs)}</b><span>especificações</span></div>
+    <div class="tile"><b>${(d.langs || []).map(l => l.toUpperCase()).join(" · ")}</b><span>idiomas</span></div>
+    <div class="tile"><b class="mono small">${d.model}</b><span>modelo</span></div>
+    <div class="tile"><b>${usd(d.cost_from_scratch_usd)}</b><span>custo de gerar do zero</span></div>
+  </div>`;
+}
+
+function Files({ d }) {
+  const rows = [["csv", "Currículos", "uma linha por currículo, com as colunas do contrato"],
+                ["specs", "Especificações neutras", "uma linha por especificação (JSONL)"],
+                ["manifest", "Checagens", "o que foi checado, corrigido e rejeitado, par a par (JSON)"]];
+  return html`<div class="files">${rows.filter(([k]) => d.files?.[k]).map(([k, title, what]) => html`<div class="file">
+      <div><b>${title}</b> <span class="muted small">${kb(d.files[k])}</span><div class="muted small">${what}</div></div>
+      <a class="button small" href=${`/api/datasets/${d.name}/file/${k}`} download>Baixar</a></div>`)}</div>
+    <p class="muted small">Na pasta <code>${d.path}/</code>. Para abrir no Python:</p>
+    <pre class="prompt">import pandas as pd${"\n"}df = pd.read_csv("${d.path}/curriculos_sinteticos.csv")${"\n"}a = df[df.braco == "llm_genero"]    # pipeline A (H1)${"\n"}b = df[df.braco == "regra_flexao"]  # pipeline B (H2), pareie M e F por id_base</pre>`;
+}
+
+/** One pipeline: a bar per language (first try / after a fix / rejected) and its most common problems. */
+function PipelineCard({ d, arm, letter, sub, link }) {
+  const groups = ["en", "pt"].map(l => [l, d.groups[`${arm}/${l}`]]).filter(([, g]) => g);
+  const problems = Object.entries(d.problems_by_arm?.[arm] || {}).slice(0, 5);
+  if (!groups.length) return html`<${Card} className=${"tone-card tone-" + letter} title=${`Pipeline ${letter}`}><${Note}>Este dataset não tem o pipeline ${letter}.<//><//>`;
+  return html`<${Card} className=${"tone-card tone-" + letter} title=${html`Pipeline ${letter} <span class="muted small">· ${sub}</span>`}
+      aside=${html`<a href=${"#/" + link}>ver os pares →</a>`}>
+    ${groups.map(([l, g]) => html`<div class="qbar-row"><${Lang} lang=${l}/>
+      <div class="qbar" title=${`${g.first_try} de primeira, ${g.fixed} após correção, ${g.rejected} rejeitados`}>
+        <div class="ok" style=${{ flex: g.first_try }}></div><div class="fixed" style=${{ flex: g.fixed }}></div><div class="rejected" style=${{ flex: g.rejected }}></div></div>
+      <span class="small"><b>${num(g.accepted)}</b> de ${num(g.pairs)}</span></div>
+      <div class="qbar-note muted small">${num(g.first_try)} de primeira · ${num(g.fixed)} após correção · ${num(g.rejected)} rejeitados</div>`)}
+    <h4 class="mt">Problemas mais comuns <span class="muted">(somando todas as versões)</span></h4>
+    ${problems.length ? html`<ul class="plist">${problems.map(([c, n]) => html`<li><span>${PROBLEM[c] || c}</span><b>${num(n)}</b></li>`)}</ul>`
+      : html`<${Note}>Nenhuma versão reprovada.<//>`}
+  <//>`;
+}
+
+/** How the specs spread over areas and seniorities, and how long the texts are. */
+function Balance({ d }) {
+  const specs = new Map(d.list.map(p => [p.id.slice(0, 8), p]));  // one row per spec
+  const areas = [...new Set([...specs.values()].map(p => p.area))];
+  const count = (a, s) => [...specs.values()].filter(p => p.area === a && p.senioridade === s).length;
+  const cols = ARMS.flatMap(([arm, letter]) => ["en", "pt"].map(l => [arm, letter, l])).filter(([arm, , l]) => d.groups[`${arm}/${l}`]);
+  return html`<div class="two">
+    <div><h4>Especificações por área e senioridade</h4>
+      <table class="grid compact"><thead><tr><th></th>${LEVELS.map(([, t]) => html`<th>${t}</th>`)}</tr></thead>
+        <tbody>${areas.map(a => html`<tr><td>${AREA[a] || a}</td>${LEVELS.map(([s]) => html`<td>${count(a, s)}</td>`)}</tr>`)}</tbody></table>
+      <p class="muted small">Equilibrado de propósito: as especificações circulam pelas ${areas.length * 3} combinações.</p></div>
+    <div><h4>Tamanho dos textos (mediana de palavras)</h4>
+      <table class="grid compact"><thead><tr><th></th>${cols.map(([, letter, l]) => html`<th>${letter} · ${l.toUpperCase()}</th>`)}</tr></thead>
+        <tbody>${LEVELS.map(([s, t]) => html`<tr><td>${t}</td>${cols.map(([arm, , l]) =>
+          html`<td>${num(median(d.list.filter(p => p.arm === arm && p.lang === l && p.senioridade === s).map(p => p.words)))}</td>`)}</tr>`)}</tbody></table>
+      <p class="muted small">O alvo cresce com a senioridade (1, 2 ou 3 empregos para descrever).</p></div>
+  </div>`;
+}
+
+/** The datasets on disk: choose the one every page uses, and see what is in it. */
 export function Datasets() {
   const all = useApi("datasets");
   const [stored, setActive] = useStored("dataset", "projeto");
@@ -69,11 +133,13 @@ export function Datasets() {
     <${Head} eyebrow="Visão geral" title="Datasets"/>
     <${ErrorBox} error=${all.error}/>
     ${all.data ? html`<${List} datasets=${all.data} active=${active} onUse=${setActive}/>` : html`<${Loading}/>`}
-    <${Note}>O dataset escolhido vale para todas as páginas. Para usar o de um colega, copie a pasta dele para <code>data/runs/</code> e recarregue.<//>
+    <${Note}>O dataset em uso vale para todas as páginas. Gerações novas aparecem aqui; para usar a de um colega, copie a pasta dela para <code>data/runs/</code>.<//>
     <${ErrorBox} error=${d.error}/>
-    ${d.data && html`<${Card} title="Qualidade" aside=${html`<span class="muted small">${num(d.data.rows)} currículos · ${d.data.model} · ${date(d.data.created)}</span>`}>
-      <${Quality} d=${d.data}/>
-      <p class="muted small">Os pares de cada pipeline: <a href="#/a-pares">pipeline A</a> · <a href="#/b-pares">pipeline B</a>.</p><//>`}`;
+    ${d.data && html`
+      <${Headline} d=${d.data}/>
+      <div class="two">${ARMS.map(([arm, letter, sub, link]) => html`<${PipelineCard} d=${d.data} arm=${arm} letter=${letter} sub=${sub} link=${link}/>`)}</div>
+      <${Card} title="Composição"><${Balance} d=${d.data}/><//>
+      <${Card} title="Arquivos"><${Files} d=${d.data}/><//>`}`;
 }
 
 /** The pairs of one pipeline in the dataset in use: its quality numbers and a browser of its pairs. */

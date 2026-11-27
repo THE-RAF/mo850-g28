@@ -137,6 +137,8 @@ def summary(name: str, path: Path) -> dict:
         "accepted": sum(g["accepted"] for g in groups.values()) or None,
         "spent_usd": manifest.get("spent_usd"), "cost_from_scratch_usd": manifest.get("cost_from_scratch_usd"),
         "groups": groups, "problems": manifest.get("problems_found", {}),
+        "path": path.relative_to(ROOT).as_posix(),
+        "files": {kind: (path / file).stat().st_size for kind, file in FILES.items() if (path / file).exists()},
     }
 
 
@@ -329,6 +331,20 @@ def get_dataset(name: str):
                     counts[code] = counts.get(code, 0) + 1
     by_arm = {arm: dict(sorted(c.items(), key=lambda kv: -kv[1])) for arm, c in by_arm.items()}
     return {**info, "list": rows, "problems_by_arm": by_arm}
+
+
+FILES = {"csv": DATASET, "specs": SPECS, "manifest": MANIFEST}
+
+
+@app.get("/api/datasets/{name}/file/{kind}")
+def download(name: str, kind: str):
+    """One of the dataset's files, as a download named after the dataset."""
+    if kind not in FILES:
+        raise HTTPException(400, f"arquivo desconhecido: {kind}")
+    path = folder(name) / FILES[kind]
+    if not path.exists():
+        raise HTTPException(404, f"{FILES[kind]} não existe neste dataset")
+    return FileResponse(path, filename=f"{'' if name == 'projeto' else name + '_'}{FILES[kind]}")
 
 
 @app.get("/api/datasets/{name}/pairs/{id_base}")
