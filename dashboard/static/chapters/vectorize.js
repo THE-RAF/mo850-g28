@@ -8,7 +8,7 @@ function Flow({ train, test }) {
   const T = 34, S = 128, h = 58, row = (y, kind, title, sub, last) => html`
     <${Box} x="24" y=${y} w="150" h=${h} kind=${kind} dashed title=${title} sub=${sub}/>
     <${Arrow} d=${`M174 ${y + h / 2}H206`}/>
-    <${Box} x="206" y=${y} w="170" h=${h} title="Tirar marcas de gênero" sub="2 versões: cru e sem marcas"/>
+    <${Box} x="206" y=${y} w="170" h=${h} title="Duas versões do texto" sub="original e neutralizado"/>
     <${Arrow} d=${`M376 ${y + h / 2}H408`}/>
     ${last}`;
   return html`<${Svg} height="216">
@@ -43,7 +43,13 @@ export function Vectorize() {
   return html`
     <${Head} eyebrow="Pipeline A · H1" title="Vetorizar"/>
     <${Card} title="O que esta etapa faz"><${Flow} train=${perLang - test} test=${test}/><//>
-    <${Card} title="Sem marcas de gênero" aside=${html`<span class="muted small">em PT, a troca só vale se a forma masculina existe nos textos</span>`}>
+    <${Card} title="Original e neutralizado" aside=${html`<span class="muted small">em PT, a troca só vale se a forma masculina existe nos textos</span>`}>
+      <div class="two versions">
+        <div><h4>Original</h4><pre class="cv small-cv"><mark class="f">She</mark> led the sales team…${"\n"}<mark class="f">Ela</mark> é <mark class="f">formada</mark> em Administração…</pre></div>
+        <div><h4>Neutralizado</h4><pre class="cv small-cv"><mark class="info-mark">pron</mark> led the sales team…${"\n"}<mark class="info-mark">Ele</mark> é <mark class="info-mark">formado</mark> em Administração…</pre></div>
+      </div>
+      <p class="muted small">No original o gênero está escrito, e o classificador acerta quase 100%. No neutralizado essas palavras somem: o que sobrar de acerto vem do resto do texto, e é isso que H1 mede.</p>
+      <h4 class="mt">O que muda</h4>
       <table class="grid compact"><thead><tr><th></th><th>EN</th><th>PT</th></tr></thead>
         <tbody>${RULES.map(([k, en, pt]) => html`<tr><td><b>${k}</b></td><td>${en}</td><td>${pt}</td></tr>`)}</tbody></table>
     <//>
