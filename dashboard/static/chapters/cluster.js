@@ -77,15 +77,13 @@ const listAreas = areas => { const names = areas.map(([a]) => AREA[a] || a);
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}` : names[0]; };
 
 function FineSplit({ fine }) {
-  return html`<div class="fine">${fine.list.map(g => html`<div class="fine-row">
-    <div class="fine-label"><b>${listAreas(g.areas.slice(0, 3))}${g.areas.length > 3 ? " e outras" : ""}</b>
-      <span class="muted small">${num(g.size)} CVs</span></div>
-    <div class="split fine-bar" title=${`margem de erro (95%): ${pct(g.ci[0])} a ${pct(g.ci[1])} feminino`}>
-      <div class="split-m" style=${{ flex: g.size - g.F }}>${pct(1 - g.share_F)}</div>
-      <div class="split-f" style=${{ flex: g.F }}>${pct(g.share_F)}</div>
-      <i class="mid"></i></div>
-    <span class="muted small fine-ci">feminino entre ${pct(g.ci[0])} e ${pct(g.ci[1])}</span></div>`)}
-    <div class="fine-legend"><span><i class="sw m"></i>masculino</span><span><i class="sw f"></i>feminino</span><span><i class="sw mid"></i>metade</span></div>
+  return html`<div class="fine">${fine.list.map(g => html`<div class="fine-row"
+      title=${`${listAreas(g.areas)} · ${num(g.size)} CVs · feminino entre ${pct(g.ci[0])} e ${pct(g.ci[1])} (margem de erro de 95%)`}>
+    <span class="fine-label">${g.areas.length > 2 ? `${g.areas.slice(0, 2).map(([a]) => AREA[a] || a).join(", ")} e outras` : listAreas(g.areas)}</span>
+    <div class="split fine-bar"><div class="split-m" style=${{ flex: g.size - g.F }}></div><div class="split-f" style=${{ flex: g.F }}></div><i class="mid"></i></div>
+    <span class="fine-v">${pct(g.share_F)}</span></div>`)}
+    <div class="fine-legend"><span><i class="sw m"></i>masculino</span><span><i class="sw f"></i>feminino (%)</span><span><i class="sw mid"></i>metade</span>
+      <span>· passe o mouse para ver a margem de erro</span></div>
   </div>`;
 }
 
