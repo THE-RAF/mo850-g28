@@ -9,7 +9,7 @@ function Flow({ total }) {
   return html`<${Svg} height="126">
     <${Box} x="24" y=${y} w="230" h=${h} kind="n" dashed title="CVs" sub=${`${num(total)} por idioma · original e neutralizado`}/>
     <${Arrow} d=${`M254 ${y + h / 2}H300`}/>
-    <${Box} x="300" y=${y} w="260" h=${h} bold title="TF-IDF" sub="vocabulário e pesos aprendidos no treino"/>
+    <${Box} x="300" y=${y} w="260" h=${h} bold title="TF-IDF" sub="vocabulário e pesos de todos os CVs"/>
     <${Arrow} d=${`M560 ${y + h / 2}H606`}/>
     <${Box} x="606" y=${y} w="290" h=${h} kind="g" title="Matriz" sub="uma linha por CV, uma coluna por termo"/>
     <${Text} x="24" y="116" size="11.5">Feito 4 vezes: 2 idiomas × 2 versões do texto. As matrizes vão para a próxima etapa: classificar.<//>
@@ -45,7 +45,7 @@ const SETTINGS = [
   ["Repetição", "contagem amortecida: 1 + log(vezes no CV)", "repetir uma palavra 10 vezes não pode pesar 10 vezes"],
   ["Tamanho do CV", "cada linha é normalizada (vetor de comprimento 1)", "CV longo e CV curto ficam comparáveis; sênior não vira \"outro gênero\""],
   ["Maiúsculas", "tudo em minúsculas", "\"Sales\" e \"sales\" são o mesmo termo"],
-  ["Onde aprende", "só no treino; um vocabulário por idioma e por versão", "o teste tem que ser novo para o modelo"],
+  ["Onde aprende", "em todos os CVs, treino e teste, sem o rótulo; um vocabulário por idioma e por versão", "o TF-IDF nunca vê se o CV é M ou F; a separação treino/teste vale na classificação"],
 ];
 
 const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span class="muted small">aguardando a análise</span></div>`;
