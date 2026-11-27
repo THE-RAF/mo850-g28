@@ -7,7 +7,7 @@ const FILL = {
   g: ["#e2f5ed", "#3aa57c", "#0f5b40"], w: ["#ffffff", "#d3cec3", "#2c2c2a"], i: ["#e3eef9", "#2b6cb0", "#1d4f86"],
 };
 
-function Box({ x, y, w, h, kind = "w", title, sub, dashed, bold, mono }) {
+export function Box({ x, y, w, h, kind = "w", title, sub, dashed, bold, mono }) {
   [x, y, w, h] = [x, y, w, h].map(Number);
   const [fill, stroke, ink] = FILL[kind], cx = x + w / 2, ty = y + h / 2 + (sub ? -3 : 5);
   return html`<g>
@@ -18,11 +18,11 @@ function Box({ x, y, w, h, kind = "w", title, sub, dashed, bold, mono }) {
       font-family=${mono ? "Consolas, monospace" : null}>${sub}</text>`}</g>`;
 }
 
-const Arrow = ({ d, color = "#9a958b" }) => html`<path d=${d} fill="none" stroke=${color} stroke-width="1.6" marker-end="url(#ar)"/>`;
-const Text = ({ x, y, children, anchor = "start", size = 12, color = "#6b6860", weight }) =>
+export const Arrow = ({ d, color = "#9a958b" }) => html`<path d=${d} fill="none" stroke=${color} stroke-width="1.6" marker-end="url(#ar)"/>`;
+export const Text = ({ x, y, children, anchor = "start", size = 12, color = "#6b6860", weight }) =>
   html`<text x=${x} y=${y} text-anchor=${anchor} font-size=${size} fill=${color} font-weight=${weight}>${children}</text>`;
 
-function Svg({ height, children }) {
+export function Svg({ height, children }) {
   return html`<div class="fig"><svg viewBox=${`0 0 920 ${height}`} font-family="Segoe UI, system-ui, Arial">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#9a958b"/></marker></defs>
@@ -30,7 +30,7 @@ function Svg({ height, children }) {
 }
 
 /** Elbow from the right middle of one box to the left middle of another. */
-const elbow = (x1, y1, x2, y2) => `M${x1} ${y1}H${(x1 + x2) / 2}V${y2}H${x2}`;
+export const elbow = (x1, y1, x2, y2) => `M${x1} ${y1}H${(x1 + x2) / 2}V${y2}H${x2}`;
 
 /** A little CV sheet: a page with a folded corner and a few text lines, colored M or F. */
 function Sheet({ x, y, g }) {
