@@ -97,7 +97,7 @@ export function StepsFlow({ steps }) {
     <${Arrow} d=${`M186 ${mid(A)}H208`}/><${Arrow} d=${`M186 ${mid(B)}H208`}/>
     ${node("a-gerar", 208, A, 108, "pares M/F")}
     <${Arrow} d=${`M316 ${mid(A)}H334`}/>
-    ${node("vetorizar", 334, A, 162, "TF-IDF, treino/teste")}
+    ${node("vetorizar", 334, A, 162, "treino/teste, TF-IDF")}
     <${Arrow} d=${`M496 ${mid(A)}H514`}/>
     ${node("classificar", 514, A, 186, "acurácia e palavras")}
     ${node("b-gerar", 208, B, 108, "pares M/F")}

@@ -5,10 +5,10 @@ import { Box, Arrow, Text, Svg } from "/static/diagrams.js";
 
 function Flow({ perLang }) {
   const y = 40, h = 62, steps = [
-    [24, 150, "n", "CVs do pipeline A", `${num(perLang)} por idioma`],
-    [198, 160, "w", "Embaralhar", "M e F misturados, rótulo escondido"],
+    [24, 150, "n", "Treino e teste", "da etapa anterior"],
+    [198, 160, "w", "Embaralhar", "rótulo escondido"],
     [382, 160, "w", "Duas versões", "cru · sem marcas de gênero"],
-    [566, 150, "w", "TF-IDF", "palavras e pares de palavras"],
+    [566, 150, "w", "TF-IDF", "aprende só no treino"],
     [740, 156, "g", "Matriz", "CVs × termos"],
   ];
   return html`<${Svg} height="150">
