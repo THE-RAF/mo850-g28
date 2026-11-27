@@ -57,3 +57,10 @@ def test_accuracy_interval_resamples_whole_specs():
     low, high = interval(correct, groups, reps=500)
     assert 0 <= low <= correct.mean() <= high <= 1
     assert interval(np.ones(4, dtype=bool), np.array(["a", "a", "b", "b"]), reps=50) == [1.0, 1.0]
+
+
+def test_judge_prompt_says_how_the_neutral_text_was_made():
+    from h1_judge import SCHEMA, prompt
+    assert "radical" in prompt("x", "pt", "neutralizado") and "radical" not in prompt("x", "pt", "original")
+    assert prompt("TEXTO", "en", "original").endswith("<curriculo>\nTEXTO\n</curriculo>")
+    assert SCHEMA["properties"]["genero"]["enum"] == ["M", "F"]

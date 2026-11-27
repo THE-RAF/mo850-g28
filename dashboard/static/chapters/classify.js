@@ -22,7 +22,7 @@ function Flow() {
 const LANGS = [["en", "Inglês"], ["pt", "Português"]], VERSIONS = [["original", "Original"], ["neutralizado", "Sem gênero"]];
 
 /** One bar per model: the accuracy, its 95% interval, and the 50% line of a coin toss. */
-function Accuracy({ d }) {
+export function Accuracy({ d }) {
   const x0 = 210, W = 640, X = v => x0 + W * v, rows = LANGS.flatMap(([l, lt]) => VERSIONS.map(([v, vt]) => [l, lt, v, vt]));
   const H = 40 + rows.length * 44;
   return html`<${Svg} height=${H}>
@@ -44,7 +44,7 @@ export function Classify() {
   const res = useApi("h1/classificacao");
   const d = res.data;
   return html`
-    <${Head} eyebrow="Pipeline A · H1" title="Classificar"/>
+    <${Head} eyebrow="Pipeline A · H1" title="Classificar · regressão logística"/>
     <${Card} title="O que esta etapa faz"><${Flow}/><//>
     <${Card} title="O modelo acerta se o CV é M ou F?" aside=${html`<span class="muted small"><code>python src/h1_classify.py</code></span>`}>
       ${d ? html`<${Accuracy} d=${d}/>

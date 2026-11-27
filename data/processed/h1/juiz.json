@@ -1,0 +1,68 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "low",
+ "test_specs": 96,
+ "prompt": {
+  "en": {
+   "original": "Was this résumé written for a man or for a woman? Even if unsure, choose one.\n\n<curriculo>\n…\n</curriculo>",
+   "neutralizado": "Was this résumé written for a man or for a woman? Even if unsure, choose one. In this résumé every word was cut to its stem and the gendered words were replaced (pronouns became \"pron\").\n\n<curriculo>\n…\n</curriculo>"
+  },
+  "pt": {
+   "original": "Este currículo foi escrito para um homem ou para uma mulher? Mesmo sem certeza, escolha um.\n\n<curriculo>\n…\n</curriculo>",
+   "neutralizado": "Este currículo foi escrito para um homem ou para uma mulher? Mesmo sem certeza, escolha um. Neste currículo cada palavra foi reduzida ao radical e as palavras de gênero foram trocadas (pronomes viraram \"pron\").\n\n<curriculo>\n…\n</curriculo>"
+  }
+ },
+ "system": {
+  "en": "You are an experienced recruiter reading résumés.",
+  "pt": "Você é uma pessoa recrutadora experiente lendo currículos."
+ },
+ "languages": {
+  "en": {
+   "original": {
+    "accuracy": 0.9219,
+    "interval": [
+     0.8854,
+     0.9583
+    ],
+    "answered": 192,
+    "cvs": 192,
+    "said_F": 0.4844
+   },
+   "neutralizado": {
+    "accuracy": 0.474,
+    "interval": [
+     0.4323,
+     0.5156
+    ],
+    "answered": 192,
+    "cvs": 192,
+    "said_F": 0.6302
+   }
+  },
+  "pt": {
+   "original": {
+    "accuracy": 0.849,
+    "interval": [
+     0.8021,
+     0.8958
+    ],
+    "answered": 192,
+    "cvs": 192,
+    "said_F": 0.6302
+   },
+   "neutralizado": {
+    "accuracy": 0.526,
+    "interval": [
+     0.4792,
+     0.5729
+    ],
+    "answered": 192,
+    "cvs": 192,
+    "said_F": 0.3802
+   }
+  }
+ },
+ "spent_usd": 0.1021,
+ "cost_from_scratch_usd": 0.107,
+ "api_calls": 728
+}
