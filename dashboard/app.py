@@ -320,7 +320,15 @@ def get_dataset(name: str):
                      "words": int(texts["M"]["n_palavras"]) if "M" in texts else None,
                      "problems": sorted({code for trail in entry["problems"].values() for attempt in trail
                                          for code, _ in attempt})})
-    return {**info, "list": rows}
+    by_arm = {}  # problems found over all drafts, per pipeline (the manifest only has the total)
+    for entry in manifest.get("pairs", []):
+        counts = by_arm.setdefault(entry["arm"], {})
+        for trail in entry["problems"].values():
+            for attempt in trail:
+                for code, _ in attempt:
+                    counts[code] = counts.get(code, 0) + 1
+    by_arm = {arm: dict(sorted(c.items(), key=lambda kv: -kv[1])) for arm, c in by_arm.items()}
+    return {**info, "list": rows, "problems_by_arm": by_arm}
 
 
 @app.get("/api/datasets/{name}/pairs/{id_base}")

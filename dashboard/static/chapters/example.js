@@ -71,11 +71,11 @@ function PipelineB({ p }) {
   </ol>`;
 }
 
-export function Example() {
+export function Example({ step }) {
+  const pipe = step.pipe;
   const [dataset] = useStored("dataset", "projeto");
   const [n, setN] = useStored("example-spec", 14);
   const [lang, setLang] = useStored("example-lang", "pt");
-  const [pipe, setPipe] = useStored("example-pipe", "A");
   const list = useApi(`datasets/${dataset}`);
   const total = list.data?.n_specs || 500;
   const id = `esp_${String(Math.min(Math.max(1, n), total)).padStart(4, "0")}_${lang}_${pipe === "A" ? "llm" : "regra"}`;
@@ -83,7 +83,7 @@ export function Example() {
   const p = pair.data;
   const go = k => setN(Math.min(total, Math.max(1, k)));
   return html`
-    <${Head} eyebrow="1 · Dataset sintético" title="Exemplo passo a passo"/>
+    <${Head} eyebrow=${pipe === "A" ? "Pipeline A · gênero no prompt" : "Pipeline B · base + regra"} title="Exemplo passo a passo"/>
     <div class="row gap wrap controls">
       <span class="muted">Especificação</span>
       <button class="small" onClick=${() => go(n - 1)} disabled=${n <= 1}>←</button>
@@ -92,7 +92,6 @@ export function Example() {
       <button class="small" onClick=${() => go(1 + Math.floor(Math.random() * total))}>sortear</button>
       <span class="sep"></span>
       <div class="seg">${[["en", "Inglês"], ["pt", "Português"]].map(([k, l]) => html`<button class=${lang === k ? "on" : ""} onClick=${() => setLang(k)}>${l}</button>`)}</div>
-      <div class="seg">${[["A", "Pipeline A · gênero no prompt"], ["B", "Pipeline B · base + regra"]].map(([k, l]) => html`<button class=${pipe === k ? "on" : ""} onClick=${() => setPipe(k)}>${l}</button>`)}</div>
       ${dataset !== "projeto" && html`<${Pill} kind="info">${dataset}<//>`}
     </div>
     <${ErrorBox} error=${pair.error}/>
@@ -100,6 +99,6 @@ export function Example() {
     ${p && html`<${Card}>
       <ol class="walk"><${Step} n="1" title=${`A especificação ${p.spec.id_especificacao}`}
         note="Uma ficha de fatos ligados à vaga, sorteada do catálogo. Tudo o que vem depois parte dela."><${SpecStep} p=${p}/><//></ol>
-      ${pipe === "A" ? html`<${PipelineA} p=${p}/>` : html`<${PipelineB} p=${p}/>`}
+      ${p.arm === "llm_genero" ? html`<${PipelineA} p=${p}/>` : html`<${PipelineB} p=${p}/>`}
     <//>`}`;
 }

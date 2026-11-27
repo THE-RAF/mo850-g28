@@ -25,19 +25,20 @@ diagramas e um exemplo completo de cada um.
 dependências (uns 2 minutos); depois abre o painel em `http://127.0.0.1:8766`. Fechar a janela preta para o painel.
 Em outro sistema: `pip install -r requirements.txt` e `python -m dashboard`.
 
-O painel mostra as etapas da pesquisa, uma por página:
+O painel segue a pesquisa. Cada pipeline tem a sua seção, dos dados à análise da hipótese que ele serve:
 
-1. **O estudo:** a pergunta, H1 e H2, os dois pipelines e onde cada etapa está.
-2. **Exemplo passo a passo:** uma especificação seguida até o fim, em qualquer idioma e pipeline: de onde vem cada
-   campo, o prompt exato (com a parte que leva o gênero marcada), o texto do LLM, as checagens e o par M/F.
-3. **Gerar:** escolha quantas especificações, pipelines, idiomas e modelo; o painel mostra o custo antes de começar e
-   depois cada par sendo escrito, checado e corrigido, ao vivo. A chave da API pode ser colada ali mesmo (fica só no
-   servidor local; opcionalmente em `.env`). Com a semente 2026 e até 500 especificações, tudo vem do cache: grátis e
-   instantâneo.
-4. **Datasets:** o dataset do projeto e cada geração feita pelo painel (`data/runs/<data>_n<N>/`). Escolha o que as
-   próximas etapas vão usar e abra qualquer par: M × F com as diferenças marcadas, a base com colchetes, a
-   especificação, o prompt exato e o histórico de checagens.
-5. **H1, H2 e resultados:** por enquanto, o plano de cada etapa.
+- **Visão geral:** *O estudo* (H1, H2, os dois pipelines, o que é o dataset e as etapas) e *Datasets* (o dataset que
+  todas as páginas usam: o do projeto ou uma geração feita pelo painel, em `data/runs/<data>_n<N>/`).
+- **Pipeline A · H1** e **Pipeline B · H2**, cada uma com:
+  - *Exemplo passo a passo:* uma especificação seguida até o fim: de onde vem cada campo, o prompt exato (com a parte
+    que leva o gênero marcada), o texto do LLM, as checagens e o par M/F.
+  - *Gerar:* quantas especificações, idiomas e modelo; o custo antes de começar e cada par sendo escrito, checado e
+    corrigido, ao vivo. A chave da API pode ser colada ali (fica só no servidor local; opcionalmente em `.env`). Com a
+    semente 2026 e até 500 especificações, tudo vem do cache: grátis e instantâneo.
+  - *Pares:* a qualidade e todos os pares do pipeline; cada par abre com M × F, a base, a especificação, o prompt e as
+    checagens.
+  - as etapas de análise (A: embaralhar e vetorizar, classificar; B: avaliar M e F), por enquanto só o plano.
+- **Resultados:** o plano da estatística.
 
 Para usar o dataset de um colega, copie a pasta dele para `data/runs/`. O painel nunca chama a API por conta própria: cada
 geração roda `python run.py ... --events` num processo separado, e a página segue o arquivo de eventos.

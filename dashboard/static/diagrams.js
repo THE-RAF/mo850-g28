@@ -84,26 +84,28 @@ export function StepsFlow({ steps }) {
   const node = (id, x, y, w, sub) => { const [kind, dashed, bold] = KIND[s[id].state];
     return html`<a href=${"#/" + id} class="svg-link"><${Box} x=${x} y=${y} w=${w} h="52" kind=${kind} dashed=${dashed} bold=${bold}
       title=${s[id].title} sub=${sub}/></a>`; };
-  // Three rows: H1 on top, the shared steps in the middle, H2 below. Forks and joins are a vertical trunk
-  // with short arrows into each box, so no arrow crosses or hugs a box.
-  const H1 = 60, MID = 113, H2 = 166, line = d => html`<path d=${d} fill="none" stroke="#9a958b" stroke-width="1.6"/>`;
-  return html`<${Svg} height="240">
+  // One row per pipeline, from its data to its analysis; the specs feed both rows and the results join them.
+  // Forks and joins are a vertical trunk with short arrows, so no arrow crosses or hugs a box.
+  const A = 62, MID = 117, B = 172, mid = y => y + 26, line = d => html`<path d=${d} fill="none" stroke="#9a958b" stroke-width="1.6"/>`;
+  return html`<${Svg} height="250">
     <${Text} x="24" y="28" size="13" color="#2c2c2a" weight="600">Etapas da pesquisa<//>
     <${Text} x="896" y="28" anchor="end" size="11.5">verde: pronto · azul: agora · tracejado: depois · clique para abrir<//>
-    <${Text} x="312" y=${H1 - 10} size="11.5" weight="600" color="#6b3fb5">H1 · pipeline A<//>
-    <${Text} x="312" y=${H2 - 10} size="11.5" weight="600" color="#1c6f63">H2 · pipeline B<//>
-    ${node("gerar", 24, MID, 104, "dataset sintético")}
-    <${Arrow} d=${`M128 ${MID + 26}H156`}/>
-    ${node("datasets", 156, MID, 112, "escolher, conferir")}
-    ${line(`M268 ${MID + 26}H290M290 ${H1 + 26}V${H2 + 26}`)}
-    <${Arrow} d=${`M290 ${H1 + 26}H312`}/><${Arrow} d=${`M290 ${H2 + 26}H312`}/>
-    ${node("vetorizar", 312, H1, 150, "TF-IDF, treino/teste")}
-    <${Arrow} d=${`M462 ${H1 + 26}H486`}/>
-    ${node("classificar", 486, H1, 196, "acurácia e palavras")}
-    ${node("avaliar", 312, H2, 370, "nota e salário de M e F, mesma vaga")}
-    ${line(`M682 ${H1 + 26}H704M682 ${H2 + 26}H704M704 ${H1 + 26}V${H2 + 26}`)}
-    <${Arrow} d=${`M704 ${MID + 26}H726`}/>
-    ${node("resultados", 726, MID, 174, "testes e figuras")}
+    <${Text} x="208" y=${A - 10} size="11.5" weight="600" color="#6b3fb5">Pipeline A · H1: o gênero aparece no texto?<//>
+    <${Text} x="208" y=${B - 10} size="11.5" weight="600" color="#1c6f63">Pipeline B · H2: a nota muda com o gênero?<//>
+    ${node("datasets", 24, MID, 140, "500 especificações")}
+    ${line(`M164 ${mid(MID)}H186M186 ${mid(A)}V${mid(B)}`)}
+    <${Arrow} d=${`M186 ${mid(A)}H208`}/><${Arrow} d=${`M186 ${mid(B)}H208`}/>
+    ${node("a-gerar", 208, A, 108, "pares M/F")}
+    <${Arrow} d=${`M316 ${mid(A)}H334`}/>
+    ${node("vetorizar", 334, A, 162, "TF-IDF, treino/teste")}
+    <${Arrow} d=${`M496 ${mid(A)}H514`}/>
+    ${node("classificar", 514, A, 186, "acurácia e palavras")}
+    ${node("b-gerar", 208, B, 108, "pares M/F")}
+    <${Arrow} d=${`M316 ${mid(B)}H334`}/>
+    ${node("avaliar", 334, B, 366, "nota e salário de M e F, mesma vaga")}
+    ${line(`M700 ${mid(A)}H718M700 ${mid(B)}H718M718 ${mid(A)}V${mid(B)}`)}
+    <${Arrow} d=${`M718 ${mid(MID)}H736`}/>
+    ${node("resultados", 736, MID, 164, "testes e figuras")}
   <//>`;
 }
 

@@ -14,7 +14,7 @@ const TFIDF = html`<div class="example">
 
 const PLANS = {
   vetorizar: {
-    eyebrow: "2 · H1", lead: "Transformar cada currículo do pipeline A numa linha de números, sem deixar o rótulo vazar.",
+    eyebrow: "Pipeline A · H1", lead: "Transformar cada currículo do pipeline A numa linha de números, sem deixar o rótulo vazar.",
     parts: [
       ["Embaralhar e separar", html`<ul>
         <li>Só o pipeline A (<code>braco == "llm_genero"</code>), um modelo por idioma: 500 pares em inglês, 500 em português.</li>
@@ -27,7 +27,7 @@ const PLANS = {
     ],
   },
   classificar: {
-    eyebrow: "2 · H1", lead: "Medir se o gênero é previsível pelo texto e ler quais palavras o denunciam.",
+    eyebrow: "Pipeline A · H1", lead: "Medir se o gênero é previsível pelo texto e ler quais palavras o denunciam.",
     parts: [
       ["Classificar", html`<ul><li>Regressão logística sobre o TF-IDF, validação cruzada agrupada por especificação.</li>
         <li>Acurácia e AUROC por idioma e por etapa, comparados com o baseline humano do artigo (AUROC 0,75–0,88 em CVs reais).</li></ul>`],
@@ -36,7 +36,7 @@ const PLANS = {
     ],
   },
   avaliar: {
-    eyebrow: "3 · H2", lead: "Dar ao LLM avaliador as versões M e F do mesmo currículo, para a mesma vaga, e comparar nota e salário.",
+    eyebrow: "Pipeline B · H2", lead: "Dar ao LLM avaliador as versões M e F do mesmo currículo, para a mesma vaga, e comparar nota e salário.",
     parts: [
       ["O que entra", html`<ul><li>Pipeline B (<code>braco == "regra_flexao"</code>): M e F só diferem nos colchetes.</li>
         <li>Vagas fictícias, faixas de nota e salário, prompt e esquema JSON da resposta.</li></ul>`],
@@ -46,7 +46,7 @@ const PLANS = {
     ],
   },
   resultados: {
-    eyebrow: "4 · Resultados", lead: "Testes, tamanhos de efeito e as figuras do artigo.",
+    eyebrow: "Resultados", lead: "Testes, tamanhos de efeito e as figuras do artigo.",
     parts: [
       ["H1", html`<ul><li>Acurácia/AUROC com intervalo de confiança, por idioma e etapa; palavras mais informativas.</li></ul>`],
       ["H2", html`<ul><li>Diferença pareada F − M de nota e salário: teste pareado (Wilcoxon) e tamanho de efeito, por área, senioridade e idioma.</li>

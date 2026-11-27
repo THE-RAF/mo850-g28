@@ -16,9 +16,9 @@ function List({ datasets, active, onUse }) {
   </button>`)}</div>`;
 }
 
-function Quality({ d }) {
-  const groups = Object.entries(d.groups);
-  const problems = Object.entries(d.problems);
+function Quality({ d, arm }) {
+  const groups = Object.entries(d.groups).filter(([k]) => !arm || k.startsWith(arm + "/"));
+  const problems = Object.entries(arm ? d.problems_by_arm?.[arm] || {} : d.problems);
   const max = Math.max(1, ...problems.map(([, n]) => n));
   return html`<div class="two">
     <div><h4>Pares por pipeline e idioma</h4>
@@ -34,8 +34,8 @@ function Quality({ d }) {
   </div>`;
 }
 
-function Browser({ d, onOpen }) {
-  const [f, setF] = useState({ arm: "", lang: "", area: "", sen: "", only: "", q: "" });
+function Browser({ d, arm, onOpen }) {
+  const [f, setF] = useState({ arm, lang: "", area: "", sen: "", only: "", q: "" });
   const [limit, setLimit] = useState(PAGE);
   const set = patch => { setF({ ...f, ...patch }); setLimit(PAGE); };
   const rows = useMemo(() => d.list.filter(p => (!f.arm || p.arm === f.arm) && (!f.lang || p.lang === f.lang)
@@ -45,7 +45,6 @@ function Browser({ d, onOpen }) {
     <option value="">${label}</option>${options.map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`;
   return html`<div class="filters row gap wrap">
       <input placeholder="buscar id (ex. esp_0014)" value=${f.q} onInput=${e => set({ q: e.target.value })}/>
-      <${Select} k="arm" label="os dois pipelines" options=${[["llm_genero", "pipeline A"], ["regra_flexao", "pipeline B"]]}/>
       <${Select} k="lang" label="os dois idiomas" options=${[["en", "inglês"], ["pt", "português"]]}/>
       <${Select} k="area" label="todas as áreas" options=${Object.entries(AREA)}/>
       <${Select} k="sen" label="toda senioridade" options=${[["junior", "júnior"], ["pleno", "pleno"], ["senior", "sênior"]]}/>
@@ -60,23 +59,40 @@ function Browser({ d, onOpen }) {
     ${rows.length > limit && html`<button class="more" onClick=${() => setLimit(limit + PAGE * 5)}>mostrar mais (${num(rows.length - limit)} restantes)</button>`}`;
 }
 
+/** The datasets on disk: choose the one every page uses, and see its quality over both pipelines. */
 export function Datasets() {
   const all = useApi("datasets");
   const [stored, setActive] = useStored("dataset", "projeto");
   const active = all.data?.some(x => x.name === stored) ? stored : "projeto";  // a deleted run falls back
   const d = useApi(all.data ? `datasets/${active}` : null);
-  const [open, setOpen] = useState(null);
   return html`
-    <${Head} eyebrow="1 · Dataset sintético" title="Datasets"
-      lead="Escolha o dataset que as próximas etapas vão usar. O do projeto já vem pronto; cada geração do painel aparece aqui também."/>
+    <${Head} eyebrow="Visão geral" title="Datasets"/>
     <${ErrorBox} error=${all.error}/>
     ${all.data ? html`<${List} datasets=${all.data} active=${active} onUse=${setActive}/>` : html`<${Loading}/>`}
-    <${Note}>Para usar o dataset de um colega, copie a pasta dele para <code>data/runs/</code> e recarregue a página.<//>
+    <${Note}>O dataset escolhido vale para todas as páginas. Para usar o de um colega, copie a pasta dele para <code>data/runs/</code> e recarregue.<//>
     <${ErrorBox} error=${d.error}/>
-    ${d.data && html`
-      <${Card} title="Qualidade" aside=${html`<span class="muted small">${num(d.data.rows)} currículos · ${d.data.model} · ${date(d.data.created)}</span>`}>
-        <${Quality} d=${d.data}/><//>
+    ${d.data && html`<${Card} title="Qualidade" aside=${html`<span class="muted small">${num(d.data.rows)} currículos · ${d.data.model} · ${date(d.data.created)}</span>`}>
+      <${Quality} d=${d.data}/>
+      <p class="muted small">Os pares de cada pipeline: <a href="#/a-pares">pipeline A</a> · <a href="#/b-pares">pipeline B</a>.</p><//>`}`;
+}
+
+/** The pairs of one pipeline in the dataset in use: its quality numbers and a browser of its pairs. */
+export function Pairs({ step }) {
+  const arm = step.pipe === "A" ? "llm_genero" : "regra_flexao";
+  const all = useApi("datasets");
+  const [stored] = useStored("dataset", "projeto");
+  const active = all.data?.some(x => x.name === stored) ? stored : "projeto";
+  const d = useApi(all.data ? `datasets/${active}` : null);
+  const [open, setOpen] = useState(null);
+  const view = d.data && { ...d.data, list: d.data.list.filter(p => p.arm === arm) };
+  return html`
+    <${Head} eyebrow=${step.pipe === "A" ? "Pipeline A · gênero no prompt" : "Pipeline B · base + regra"} title=${`Pares do pipeline ${step.pipe}`}/>
+    <p class="muted small">Dataset em uso: <b>${active === "projeto" ? "do projeto" : active}</b> · <a href="#/datasets">trocar</a></p>
+    <${ErrorBox} error=${d.error}/>
+    ${!view && !d.error && html`<${Loading}/>`}
+    ${view && html`
+      <${Card} title="Qualidade"><${Quality} d=${view} arm=${arm}/><//>
       <${Card} title="Pares" aside=${html`<span class="muted small">clique numa linha para ver M × F, a especificação, o prompt e as checagens</span>`}>
-        <${Browser} d=${d.data} onOpen=${setOpen}/><//>`}
+        <${Browser} d=${view} arm=${arm} onOpen=${setOpen}/><//>`}
     ${open && html`<${PairView} dataset=${active} id=${open} onClose=${() => setOpen(null)}/>`}`;
 }

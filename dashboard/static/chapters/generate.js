@@ -13,8 +13,9 @@ function Toggle({ options, value, onChange }) {
     class=${value.includes(id) ? "on" : ""} onClick=${() => onChange(value.includes(id) ? value.filter(v => v !== id) : [...value, id])}>${label}</button>`)}</div>`;
 }
 
-function Form({ status, busy, onStarted, reloadStatus }) {
-  const [s, setS] = useStored("gen-settings", DEFAULTS);
+function Form({ pipe, status, busy, onStarted, reloadStatus }) {
+  const [stored, setS] = useStored(`gen-settings-${pipe}`, DEFAULTS);
+  const s = { ...stored, pipelines: [pipe] };
   const set = patch => setS({ ...s, ...patch });
   const [est, setEst] = useState(null);
   const [error, setError] = useState(null);
@@ -39,8 +40,7 @@ function Form({ status, busy, onStarted, reloadStatus }) {
       <label><span>Especificações neutras</span>
         <div class="row gap"><input type="number" min="1" max="2000" value=${s.n} onInput=${e => set({ n: Math.max(1, +e.target.value || 1) })}/>
           <div class="seg">${[5, 20, 100, 500].map(n => html`<button type="button" class=${s.n === n ? "on" : ""} onClick=${() => set({ n })}>${n}</button>`)}</div></div>
-        <small>cada uma vira 1 par M/F por pipeline e por idioma</small></label>
-      <label><span>Pipelines</span><${Toggle} options=${[["A", "A · gênero no prompt"], ["B", "B · gênero por regra"]]} value=${s.pipelines} onChange=${pipelines => set({ pipelines })}/></label>
+        <small>cada uma vira 1 par M/F por idioma</small></label>
       <label><span>Idiomas</span><${Toggle} options=${[["en", "Inglês"], ["pt", "Português"]]} value=${s.langs} onChange=${langs => set({ langs })}/></label>
       <label><span>Modelo</span><select value=${s.model} onChange=${e => set({ model: e.target.value })}>
         ${(status?.models || [s.model]).map(m => html`<option value=${m}>${m}</option>`)}</select>
@@ -70,11 +70,13 @@ function Form({ status, busy, onStarted, reloadStatus }) {
 
 // ---------------------------------------------------------------- the run, folded from its events
 
-function fold(events) {
+function fold(events, arm) {
+  const mine = id => !arm || id.endsWith(arm === "llm_genero" ? "_llm" : "_regra");
   const r = { start: null, end: null, pairs: new Map(), feed: [], texts: 0, failed: 0, cached: 0, spent: 0, calls: 0 };
   for (const e of events) {
     if (e.type === "start") r.start = e;
     else if (e.type === "end") r.end = e;
+    else if ((e.pair || e.id_base) && !mine(e.pair || e.id_base)) continue;
     else if (e.type === "pair_start") r.pairs.set(e.pair, { ...e, id: e.pair, state: "running", trail: [] });
     else if (e.type === "attempt") {
       const p = r.pairs.get(e.pair);
@@ -88,6 +90,7 @@ function fold(events) {
     }
   }
   const all = [...r.pairs.values()];
+  r.total = r.start ? r.start.n_specs * r.start.langs.length * (arm ? 1 : r.start.pipelines.length) : 0;
   r.count = k => all.filter(p => p.state === k).length;
   r.lane = (arm, lang) => all.filter(p => p.arm === arm && p.lang === lang);
   return r;
@@ -119,7 +122,7 @@ function usePoll(name) {
 const STATUS = { gerando: "info", pronto: "ok", parado: "warn", falhou: "bad", interrompido: "warn", erro: "bad" };
 
 function Flow({ r }) {
-  const total = r.start?.pairs || 0, done = total ? r.count("ok") + r.count("fixed") + r.count("rejected") : 0;
+  const total = r.total, done = total ? r.count("ok") + r.count("fixed") + r.count("rejected") : 0;
   return html`<div class="flow live">
     <div class="node neutral"><b>${num(r.start?.n_specs)}</b><small>especificações</small></div><span class="arrow">→</span>
     <div class="node"><b>${num(r.texts)}</b><small>versões escritas<br/>${num(r.cached)} do cache</small></div><span class="arrow">→</span>
@@ -131,8 +134,8 @@ function Flow({ r }) {
   </div>`;
 }
 
-function Lanes({ r, onOpen }) {
-  const lanes = LANES.filter(([arm, lang]) => r.start?.pipelines.includes(PIPELINE[arm]) && r.start?.langs.includes(lang));
+function Lanes({ r, arm: only, onOpen }) {
+  const lanes = LANES.filter(([arm, lang]) => (!only || arm === only) && r.start?.pipelines.includes(PIPELINE[arm]) && r.start?.langs.includes(lang));
   return html`<div class="lanes">${lanes.map(([arm, lang]) => {
     const pairs = r.lane(arm, lang), total = r.start.n_specs;
     const done = pairs.filter(p => p.state !== "running").length;
@@ -155,9 +158,9 @@ function Feed({ r, onOpen }) {
     ${!last.length && html`<li class="muted">esperando o primeiro texto…</li>`}</ol>`;
 }
 
-function Run({ name, onOpen, reload, onResume }) {
+function Run({ name, arm, onOpen, reload, onResume }) {
   const { events, status, log } = usePoll(name);
-  const r = useMemo(() => fold(events), [events]);
+  const r = useMemo(() => fold(events, arm), [events, arm]);
   const [error, setError] = useState(null);
   const act = verb => api(`runs/${name}/${verb}`, {}).then(() => { setError(null); reload(); if (verb === "resume") onResume(); }, setError);
   const done = r.start ? r.count("ok") + r.count("fixed") + r.count("rejected") : 0;
@@ -168,13 +171,13 @@ function Run({ name, onOpen, reload, onResume }) {
       ${status === "pronto" && html`<a class="button small" href="#/datasets" onClick=${() => store("dataset", name)}>Abrir em Datasets</a>`}</div>`}>
     <${ErrorBox} error=${error}/>
     ${r.start ? html`
-      <div class="progress"><div style=${{ width: `${100 * done / r.start.pairs}%` }}></div></div>
+      <div class="progress"><div style=${{ width: `${100 * done / r.total}%` }}></div></div>
       <div class="row gap wrap muted small">
         <span>${r.start.pipelines.map(p => "pipeline " + p).join(" + ")} · ${r.start.langs.join(" + ")} · ${r.start.model} · semente ${r.start.seed}</span>
         <span>gasto: <b>${usd(r.end?.spent_usd ?? r.spent)}</b> em ${num(r.end?.calls ?? r.calls)} chamadas (teto ${usd(r.start.max_usd)})</span>
         ${r.end && html`<span>sem cache custaria ${usd(r.end.cost_from_scratch_usd)}</span>`}</div>
       <${Flow} r=${r}/>
-      <div class="two wide-left"><${Lanes} r=${r} onOpen=${onOpen}/><div><h4>Últimos passos</h4><${Feed} r=${r} onOpen=${onOpen}/></div></div>`
+      <div class="two wide-left"><${Lanes} r=${r} arm=${arm} onOpen=${onOpen}/><div><h4>Últimos passos</h4><${Feed} r=${r} onOpen=${onOpen}/></div></div>`
       : html`<${Note}>${status === "gerando" ? "Preparando as especificações e o orçamento…" : "Esta geração não registrou eventos."}<//>`}
     ${["falhou", "erro"].includes(status) && log && html`<details open><summary>Saída do processo</summary><pre class="prompt">${log}</pre></details>`}
   <//>`;
@@ -182,24 +185,26 @@ function Run({ name, onOpen, reload, onResume }) {
 
 // ---------------------------------------------------------------- the chapter
 
-export function Generate({ status, reloadStatus }) {
+export function Generate({ step, status, reloadStatus }) {
+  const pipe = step.pipe, arm = pipe === "A" ? "llm_genero" : "regra_flexao";
   const runs = useApi("datasets");
-  const [current, setCurrent] = useStored("run", null);
+  const [current, setCurrent] = useStored(`run-${pipe}`, null);
   const [open, setOpen] = useState(null);
   const [epoch, setEpoch] = useState(0);  // a resumed run rewrites its events file: follow it from the start
-  const mine = (runs.data || []).filter(d => !d.project);
-  const name = status?.running || (mine.some(d => d.name === current) ? current : mine[0]?.name);
+  const mine = (runs.data || []).filter(d => !d.project && (d.pipelines || []).includes(pipe));
+  const running = mine.find(d => d.name === status?.running)?.name;
+  const name = running || (mine.some(d => d.name === current) ? current : mine[0]?.name);
   const reload = () => { reloadStatus(); runs.reload(); };
   return html`
-    <${Head} eyebrow="1 · Dataset sintético" title="Gerar o dataset"
-      lead="Escolha quantas especificações e quais pipelines, veja o custo e acompanhe cada par sendo escrito, checado e corrigido."/>
-    <${Form} status=${status} busy=${!!status?.running} reloadStatus=${reloadStatus}
+    <${Head} eyebrow=${pipe === "A" ? "Pipeline A · gênero no prompt" : "Pipeline B · base + regra"}
+      title=${`Gerar o pipeline ${pipe}`}/>
+    <${Form} pipe=${pipe} status=${status} busy=${!!status?.running} reloadStatus=${reloadStatus}
       onStarted=${n => { setCurrent(n); reload(); }}/>
     ${mine.length > 0 && html`<div class="row gap run-pick"><span class="muted">Gerações:</span>
       <select value=${name} onChange=${e => setCurrent(e.target.value)}>${mine.map(d => html`<option value=${d.name}>
         ${d.name} · ${d.status}${d.rows ? ` · ${num(d.rows)} CVs` : ""}</option>`)}</select>
       <span class="muted small">cada geração fica em <code>data/runs/</code></span></div>`}
-    ${name && html`<${Run} key=${name + epoch} name=${name} onOpen=${setOpen} reload=${reload} onResume=${() => setEpoch(epoch + 1)}/>`}
+    ${name && html`<${Run} key=${name + epoch} name=${name} arm=${arm} onOpen=${setOpen} reload=${reload} onResume=${() => setEpoch(epoch + 1)}/>`}
     ${!name && html`<${Note}>Nenhuma geração ainda. O dataset do projeto está em <a href="#/datasets">Datasets</a>.<//>`}
     ${open && html`<${PairView} dataset=${name} id=${open} onClose=${() => setOpen(null)}/>`}`;
 }
