@@ -36,9 +36,9 @@ function Decide() {
 }
 
 const METRICS = [
-  ["Acurácia", "em quantos CVs de teste o modelo acerta o gênero", "50% é chutar"],
-  ["AUROC", "a chance de um CV F receber nota mais alta que um M, sorteados ao acaso", "0,5 é chutar; o artigo achou 0,75–0,88 em CVs reais"],
-  ["Acerto por par", "nas 96 especificações de teste, a versão F recebe nota mais alta que a M?", "o mesmo candidato nas duas versões: só o que o LLM escreveu diferente conta"],
+  ["Acurácia", "em quantos CVs de teste o modelo acerta se é M ou F", "50% é chutar"],
+  ["AUROC", "sorteando um CV F e um M, a chance de o modelo dar ao F a maior probabilidade de ser F", "0,5 é chutar; o artigo achou 0,75–0,88 em CVs reais"],
+  ["Acerto por par", "nas 96 especificações de teste, o modelo dá à versão F a maior probabilidade de ser F?", "o mesmo candidato nas duas versões: só o que o LLM escreveu diferente conta"],
   ["Palavras", "os 20 termos de maior peso para F e para M", "no texto sem gênero, é a resposta de H1"],
 ];
 
