@@ -72,7 +72,7 @@ export function Conclusion() {
 
     <${Card} title="Limites">
       <ul class="limits">
-        <li><b>Estudo exploratório, feito em pouco tempo.</b> Para um resultado acadêmico válido, seria preciso revisão independente do código, validação humana dos textos e da neutralização, e replicação com outros modelos e dados.</li>
+        <li><b>Estudo exploratório, feito em pouco tempo.</b> Para um resultado acadêmico rigoroso, seria preciso revisão independente do código, validação humana dos textos e da neutralização, e replicação com outros modelos e dados.</li>
         <li>Um só modelo gerador (Claude Haiku) e um só prompt; outro LLM pode escrever diferente.</li>
         <li>CVs sintéticos e só com fatos da vaga: o resultado não vale para CVs reais.</li>
         <li>Palavras reduzidas ao radical perdem estilo e sintaxe; um sinal só de estilo escaparia.</li>
