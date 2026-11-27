@@ -21,12 +21,11 @@ diagramas e um exemplo completo de cada um.
 
 ## O painel
 
-```
-pip install -r requirements.txt
-python -m dashboard
-```
+**No Windows: dê dois cliques em `start.cmd`.** Na primeira vez ele cria o ambiente Python (`.venv`) e instala as
+dependências (uns 2 minutos); depois abre o painel em `http://127.0.0.1:8766`. Fechar a janela preta para o painel.
+Em outro sistema: `pip install -r requirements.txt` e `python -m dashboard`.
 
-Abre `http://127.0.0.1:8766` no navegador. O painel mostra as etapas da pesquisa, uma por página:
+O painel mostra as etapas da pesquisa, uma por página:
 
 1. **O estudo:** a pergunta, H1 e H2, os dois pipelines e onde cada etapa está.
 2. **Gerar:** escolha quantas especificações, pipelines, idiomas e modelo; o painel mostra o custo antes de começar e
