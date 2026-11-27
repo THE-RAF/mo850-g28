@@ -30,7 +30,7 @@ const RULES = [
            ["elaborou", "\"elaborou\" está na lista de pronomes?", false, "elaborou"]] },
   { title: "Palavras de pessoa viram person / pessoa",
     how: "Também por lista, com a palavra inteira. Os compostos com -man/-woman também estão na lista: não é qualquer palavra terminada em \"man\".",
-    en: "man, woman, men, women, male, female, actor, actress, waiter, waitress, host, hostess → person · salesman, saleswoman, businessman, businesswoman, chairman, chairwoman, spokesman, spokeswoman → sales-, business-, chair-, spokesperson",
+    en: "man, woman, men, women, male, female, actor, actress, waiter, waitress → person · salesman, saleswoman, businessman, businesswoman, chairman, chairwoman, spokesman, spokeswoman → sales-, business-, chair-, spokesperson",
     pt: "homem, mulher, homens, mulheres → pessoa",
     rows: [["saleswoman", "\"saleswoman\" está na lista de pessoa?", true, "salesperson"],
            ["human", "\"human\" está na lista de pessoa?", false, "human"]] },

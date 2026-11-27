@@ -24,7 +24,7 @@ PRONOUNS = {
 }
 PERSON = {
     "en": {**dict.fromkeys(["man", "woman", "men", "women", "male", "female", "actor", "actress",
-                            "waiter", "waitress", "host", "hostess"], "person"),
+                            "waiter", "waitress"], "person"),
            **{f"{stem}{kind}": f"{stem}person" for stem in ("sales", "business", "chair", "spokes")
               for kind in ("man", "woman", "men", "women")}},
     "pt": {"homem": "pessoa", "mulher": "pessoa", "homens": "pessoas", "mulheres": "pessoas"},

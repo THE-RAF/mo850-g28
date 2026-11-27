@@ -3307,7 +3307,7 @@ compani b, 2 year
 • design and maintain sql databas, write store procedur and queri that support accur and time oper report.
 • contribut to the migrat of legaci workload onto linux-base server, improv stabil and simplifi system administr task.
 • assist in container applic and deploy them to kubernet, gain experi with servic configur and rollout process.
-• use aw servic to person applic compon, monitor perform, and manag storag for dataset use by the team.
+• use aw servic to host applic compon, monitor perform, and manag storag for dataset use by the team.
 • wrote autom unit and integr test in python to increas test coverag and catch defect befor they reach product.
 • particip in agil sprint plan, daili stand-up, and retrospect while estim effort for new featur and technic task.
 • maintain technic document for api, databas structur, and deploy procedur to support onboard and knowledg share.
@@ -3337,7 +3337,7 @@ compani b, 2 year
 • creat and maintain sql databas schema, store procedur and queri support busi report and applic function across sever internal system.
 • work in linux environ for develop, test and deploy, troubleshoot issu relat to process, permiss and system resourc regular.
 • packag applic into contain and support their deploy to kubernet cluster, help standard environ across develop and product stage consist.
-• use aw servic to person, monitor and scale web applic, support reliabl perform dure period of increas user demand success.
+• use aw servic to host, monitor and scale web applic, support reliabl perform dure period of increas user demand success.
 • particip in code review and agil ceremoni, provid construct feedback with peer and contribut to plan, estim and sprint retrospect.
 • investig and resolv product defect, document root caus and implement fix that improv applic stabil and reduc recur incid.
 
@@ -3354,7 +3354,7 @@ experi
 compani a, 2 year (current job)
 • design, develop, and maintain scalabl backend servic that support high-volum product workload for internal and custom-face applic.
 • container applic with docker and orchestr deploy use kubernet to improv reliabl and streamlin releas process across environ.
-• build and person cloud-base compon on aw, configur servic to meet perform, secur, and cost target.
+• build and host cloud-base compon on aw, configur servic to meet perform, secur, and cost target.
 • write and optim sql queri and databas schema to improv data retriev speed and maintain consist across transact system.
 • manag sourc code in git, appli branch strategi and perform thorough peer code review to maintain code qualiti.
 • collabor with product manag, design, and qa engin to translat busi requir into well-test technic solut.
@@ -9763,7 +9763,7 @@ compani b, 2 year
 - develop and maintain softwar applic in java, implement featur accord to defin specif.
 - built python script and util to autom routin data process task and reduc manual effort for the team.
 - design and queri relat databas use sql, ensur data integr across applic modul.
-- work with aw servic to person, store and manag applic resourc in a cloud environ.
+- work with aw servic to host, store and manag applic resourc in a cloud environ.
 - use docker to container servic, simplifi local setup and support smoother releas process.
 - wrote unit and integr test to verifi function and catch regress befor code reach product.
 - work close with senior develop to learn best practic and take on progress complex technic task.
@@ -9786,7 +9786,7 @@ compani a, 2 year
 - deploy and manag container applic use docker, reliabl improv consist across all develop, test and product environ.
 - build and optim sql queri and databas schema to improv applic perform for grow data volum and support report requir.
 - collabor with product manag, design and qa engin in agil sprint to defin requir and deliv featur on schedul.
-- use aw servic to person, scale and monitor product applic with reliabl uptim and cost-conscious resourc usag.
+- use aw servic to host, scale and monitor product applic with reliabl uptim and cost-conscious resourc usag.
 - troubleshoot product issu in a time manner, analyz log and implement fix that reduc downtim and prevent recur defect.
 - document technic design, api and process to support knowledg share and smooth onboard of new team member within the team.
 
@@ -11331,7 +11331,7 @@ compani a, 2 year
 - write and maintain unit test to verifi code correct, improv reliabl, and reduc regress befor featur are releas to product environ.
 - container servic with docker so that applic run consist across develop, test, and product environ with fewer configur issu.
 - deploy and manag container workload on kubernet, configur deploy, servic, and resourc set to keep applic scalabl and avail.
-- work with aw servic to person, monitor, and scale applic compon, support reliabl deliveri of featur to end user.
+- work with aw servic to host, monitor, and scale applic compon, support reliabl deliveri of featur to end user.
 - collabor with senior develop and product colleagu to clarifi requir, review code chang, and translat user need into technic solut.
 - particip in code review, provid construct feedback and incorpor peer suggest to maintain consist code standard and readabl, maintain code.
 - investig and resolv softwar defect report by tester and user, document root caus and fix to support futur troubleshoot effort.
@@ -11371,7 +11371,7 @@ compani a, 1 year
 - design, develop and maintain java-base backend servic that reliabl support core busi applic and custom-face featur across the platform.
 - build and optim sql queri and data access layer to improv perform and reliabl of high-volum transact workload.
 - deploy container applic with docker and kubernet, manag configur, scale polici and roll updat across develop, stage and product environ.
-- person and oper workload on aw, configur comput, storag and network servic to meet avail, secur and cost object for the team.
+- host and oper workload on aw, configur comput, storag and network servic to meet avail, secur and cost object for the team.
 - collabor with product manag, design and qualiti assur engin to translat requir into well-test, maintain softwar compon and clear technic specif.
 - conduct thorough code review, enforc code standard and provid construct feedback that help teammat grow while improv overal codebas qualiti.
 - diagnos and resolv product incid, perform root caus analysi and implement prevent fix that reduc recurr and shorten servic recoveri time.
@@ -12935,7 +12935,7 @@ compani a, 2 year
 • write clean, well-document code and particip in peer code review to maintain softwar qualiti and consist across the team's codebas.
 • design and queri sql databas to store, retriev, and valid applic data, improv the accuraci and perform of data-driven featur.
 • deploy and manag container applic on kubernet, help ensur servic scale effect and recov smooth dure period of chang demand.
-• work with aw servic to person, monitor, and maintain cloud infrastructur support applic releas and day-to-day oper need.
+• work with aw servic to host, monitor, and maintain cloud infrastructur support applic releas and day-to-day oper need.
 • collabor with product manag, design, and senior engin to translat written requir into function, maintain softwar solut.
 • investig and resolv softwar defect report by user and internal team, document root caus and implement fix to prevent recurr.
 • write unit and integr test as part of the develop process, help the team catch issu earli and releas chang with greater confid.
@@ -14494,7 +14494,7 @@ compani a, 3 year
 • develop and maintain java-base applic compon that support core busi workflow and internal report need across the organiz.
 • write and optim sql queri to retriev, transform, and valid data for applic featur and routin analysi request.
 • deploy and run container servic use docker, improv consist between develop, test, and product environ.
-• person and manag workload on aw, configur servic to balanc perform, avail, and cost for team applic.
+• host and manag workload on aw, configur servic to balanc perform, avail, and cost for team applic.
 • administ linux-base server, handl configur, packag updat, log review, and basic troubleshoot to keep servic stabl.
 • collabor with senior develop in code review, appli feedback to improv code qualiti, readabl, and long-term maintain.
 • investig and resolv defect report by user and qa, document root caus and verifi fix befor releas to product.
@@ -16154,7 +16154,7 @@ experi
 compani a, 4 year (current job)
 • design, develop and maintain rest api that support internal servic and custom-face applic across multipl platform.
 • build and deploy python-base backend servic, focus on scalabl, reliabl and maintain for product workload.
-• person and manag applic infrastructur on aw, configur servic to meet perform, secur and cost-effici goal.
+• host and manag applic infrastructur on aw, configur servic to meet perform, secur and cost-effici goal.
 • container applic with docker and orchestr deploy use kubernet to streamlin releas across develop, stage and product.
 • collabor with product manag, design and fellow engin to refin requir and deliv featur in agil sprint.
 • conduct thorough code review and write autom test to improv code qualiti and reduc defect befor each releas.
@@ -16186,7 +16186,7 @@ compani a, 4 year
 softwar develop
 - design and develop rest api in python that reliabl support internal servic and custom-face applic across sever product team.
 - deploy and oper container servic use docker and kubernet, improv releas consist and reduc environ-relat defect in product.
-- person and manag applic workload on aw, configur comput, storag and network resourc to meet perform and secur requir.
+- host and manag applic workload on aw, configur comput, storag and network resourc to meet perform and secur requir.
 - collabor with product manag and design to translat function requir into well-document, maintain api endpoint and featur.
 - write autom unit and integr test for backend servic, maintain high code coverag and support continu integr pipelin.
 - review code chang from teammat, provid construct feedback that strengthen code qualiti, secur practic and share engin standard.
@@ -25819,7 +25819,7 @@ compani b, 1 year
 • develop java compon and featur for a web applic, implement busi logic and data access layer accord to team specif and code standard.
 • implement rest api endpoint consum by front-end applic, includ input valid, error handl and consist json respons format.
 • packag servic in docker contain to simplifi local develop setup and ensur consist behavior between develop machin and share test environ.
-• use aw servic to person applic compon and support resourc, monitor usag and follow basic secur practic for access control.
+• use aw servic to host applic compon and support resourc, monitor usag and follow basic secur practic for access control.
 • work with git branch and pull request to submit chang, respond to review feedback and integr complet work into the main develop branch.
 • particip in agil ceremoni such as daili stand-up, sprint review and retrospect, communic progress, risk and blocker to the wider team.
 • fix report bug and improv exist code, add test where possibl to reduc regress and make futur mainten easier for colleagu.
@@ -30647,7 +30647,7 @@ aw, rest api, sql, unit test, docker
 certif: aw certifi develop"
 "esp_0458_en_llm_M","esp_0458","en","M","summari
 
-pron is a mid-level softwar develop with five year of profession experi build and maintain back-end system. pron has work on java servic, rest api and container deploy, and pron has use aw to person and run applic workload. pron collabor close with product and oper team to deliv reliabl, well-test softwar on schedul.
+pron is a mid-level softwar develop with five year of profession experi build and maintain back-end system. pron has work on java servic, rest api and container deploy, and pron has use aw to host and run applic workload. pron collabor close with product and oper team to deliv reliabl, well-test softwar on schedul.
 
 experi
 
@@ -32329,7 +32329,7 @@ compani b, 6 year
 • develop backend featur in python for internal and extern applic, focus on maintain, perform, and clear interfac between compon.
 • built autom unit test suit that increas code coverag and help catch regress earli in the develop lifecycl.
 • packag servic as docker imag and support their deploy to kubernet cluster in stage and product environ.
-• work with aw servic to person, monitor, and scale applic while control oper cost and maintain system secur.
+• work with aw servic to host, monitor, and scale applic while control oper cost and maintain system secur.
 • particip in agil plan, estim work, and deliv featur in iter sprint with cross-function team.
 • refactor legaci modul into well-structur compon, reduc technic debt and simplifi futur enhanc.
 • document system architectur, api, and oper procedur to support onboard and smooth handov between team member.
