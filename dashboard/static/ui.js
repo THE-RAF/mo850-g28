@@ -103,17 +103,11 @@ export const PROBLEM = Object.fromEntries(Object.entries(PROBLEM_INFO).map(([cod
 /** A problem's label with its explanation on hover. */
 export const ProblemTag = ({ code }) => html`<span class="ptag" title=${PROBLEM_INFO[code] ? `${PROBLEM_INFO[code][1]} Ex.: ${PROBLEM_INFO[code][2]}` : code}>${PROBLEM[code] || code}</span>`;
 
-/** The problems of one pipeline, each explained, with a link to the pairs that had it. */
-export function ProblemList({ problems, pairsPage, limit, intro = true }) {
-  const shown = limit ? problems.slice(0, limit) : problems;
-  if (!problems.length) return html`<p class="note">Nenhuma versão foi reprovada.</p>`;
-  return html`${intro && html`<p class="note">Cada versão escrita pelo modelo passa pelas checagens. Quando uma falha, a versão volta para o
-      modelo com o motivo, e ele reescreve. Estes são os motivos, contados em todas as versões; no fim, todo par aceito
-      passou em tudo.</p>`}
-    <ul class="problems">${shown.map(([code, n]) => { const [label, what, example] = PROBLEM_INFO[code] || [code, "", ""];
-      return html`<li><div class="row between"><b>${label}</b><span><b>${num(n)}</b>×${pairsPage && html` · <a href=${`#/${pairsPage}?problema=${code}`}>ver os pares</a>`}</span></div>
-        <div class="small">${what}</div>${example && html`<div class="small muted">Ex.: ${example}</div>`}</li>`; })}</ul>
-    ${shown.length < problems.length && html`<p class="small"><a href=${"#/" + pairsPage}>mais ${problems.length - shown.length} tipos de problema →</a></p>`}`;
+/** A pipeline's problems: one line each (name, count); hover explains, click opens the pairs that had it. */
+export function ProblemList({ problems, pairsPage, limit }) {
+  if (!problems.length) return html`<p class="note">Nenhuma versão reprovada.</p>`;
+  return html`<ul class="plist">${(limit ? problems.slice(0, limit) : problems).map(([code, n]) => html`<li>
+    <a href=${`#/${pairsPage}?problema=${code}`}><${ProblemTag} code=${code}/></a><b>${num(n)}</b></li>`)}</ul>`;
 }
 
 // ---------------------------------------------------------------- small components
@@ -188,7 +182,7 @@ export function Checks({ entry }) {
     return html`<div class="check-text"><h4>${name === "base" ? "Base" : name === "M" ? "Currículo M" : "Currículo F"}</h4>
       <ol class="trail">${trail.map((problems, k) => html`<li class=${problems.length ? "bad" : "good"}>
         <b>Versão ${k + 1}</b> ${problems.length ? html`<span>reprovada; o modelo recebeu de volta:</span>
-          <ul>${problems.map(([code, detail]) => html`<li><${Pill} kind="warn">${PROBLEM[code] || code}<//> ${detail}<div class="small muted">${PROBLEM_INFO[code]?.[1]}</div></li>`)}</ul>`
+          <ul>${problems.map(([code, detail]) => html`<li><span title=${PROBLEM_INFO[code]?.[1]}><${Pill} kind="warn">${PROBLEM[code] || code}<//></span> ${detail}</li>`)}</ul>`
           : html`<span>passou em todas as checagens</span>`}</li>`)}</ol></div>`;
   })}
   ${entry.errors && Object.keys(entry.errors).length > 0 && html`<div class="error">API: ${Object.values(entry.errors).join("; ")}</div>`}

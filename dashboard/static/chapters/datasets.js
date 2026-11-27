@@ -28,7 +28,7 @@ function Quality({ d, arm }) {
         <td><${Arm} arm=${arm}/> <${Lang} lang=${lang}/></td><td>${num(g.pairs)}</td><td>${num(g.first_try)}</td>
         <td>${num(g.fixed)}</td><td class=${g.rejected ? "bad-text" : ""}>${num(g.rejected)}</td></tr>`; })}</tbody></table>
       <p class="muted small">Custo de gerar do zero: ${usd(d.cost_from_scratch_usd)}${d.spent_usd > 0 ? ` · pago nesta geração: ${usd(d.spent_usd)}` : " · gerado do cache, sem custo"}</p></div>
-    <div><h4>Por que versões voltaram para o modelo</h4>
+    <div><h4>Por que versões voltaram</h4>
       ${arm ? html`<${ProblemList} problems=${problems} pairsPage=${PAIRS[arm]}/>` : problems.length ? html`<div class="bars">${problems.map(([code, n]) => html`<div class="bar-row">
         <span>${PROBLEM[code] || code}</span><div class="bar"><div style=${{ width: `${100 * n / max}%` }}></div></div><b>${num(n)}</b></div>`)}</div>`
         : html`<${Note}>Nenhuma versão foi reprovada.<//>`}</div>
@@ -101,8 +101,8 @@ function PipelineCard({ d, arm, letter, sub, link }) {
         <div class="ok" style=${{ flex: g.first_try }}></div><div class="fixed" style=${{ flex: g.fixed }}></div><div class="rejected" style=${{ flex: g.rejected }}></div></div>
       <span class="small"><b>${num(g.accepted)}</b> de ${num(g.pairs)}</span></div>
       <div class="qbar-note muted small">${num(g.first_try)} de primeira · ${num(g.fixed)} após correção · ${num(g.rejected)} rejeitados</div>`)}
-    <h4 class="mt">Por que versões voltaram para o modelo</h4>
-    <${ProblemList} problems=${problems} pairsPage=${link} limit=${4} intro=${false}/>
+    <h4 class="mt">Por que versões voltaram</h4>
+    <${ProblemList} problems=${problems} pairsPage=${link} limit=${5}/>
   <//>`;
 }
 
@@ -139,8 +139,6 @@ export function Datasets() {
     <${ErrorBox} error=${d.error}/>
     ${d.data && html`
       <${Headline} d=${d.data}/>
-      <${Note}>Cada versão escrita pelo modelo passa pelas checagens; se falha, volta para o modelo com o motivo e ele reescreve (até 4 versões).
-        Os motivos abaixo são contados em todas as versões. No fim, todo par aceito passou em tudo.<//>
       <div class="two">${ARMS.map(([arm, letter, sub, link]) => html`<${PipelineCard} d=${d.data} arm=${arm} letter=${letter} sub=${sub} link=${link}/>`)}</div>
       <${Card} title="Composição"><${Balance} d=${d.data}/><//>
       <${Card} title="Arquivos"><${Files} d=${d.data}/><//>`}`;
