@@ -74,8 +74,9 @@ def cluster(lang: str) -> dict:
     peers = [sim[i][(cell == cell[i]) & (spec != spec[i])].mean() for i in range(len(rows))]
     # a finer resolution, where some M/F twins land in different groups, so the share of F can move away from 50%
     fine = MeanShift(bandwidth=estimate_bandwidth(z, quantile=FINE_QUANTILE, random_state=SEED), bin_seeding=True).fit_predict(z)
-    fine_groups = [(int((fine == g).sum()), int(((fine == g) & (gender == "F")).sum())) for g in np.unique(fine)]
-    fine_groups = [(n, f) for n, f in fine_groups if n >= 10]
+    fine_groups = [(int((fine == g).sum()), int(((fine == g) & (gender == "F")).sum()), Counter(area[fine == g]).most_common())
+                   for g in np.unique(fine)]
+    fine_groups = sorted([t for t in fine_groups if t[0] >= 10], key=lambda t: -t[0])
     xy = TSNE(2, perplexity=30, init="pca", random_state=SEED).fit_transform(z)
     xy = (xy - xy.min(0)) / (xy.max(0) - xy.min(0))
     return {
@@ -86,8 +87,10 @@ def cluster(lang: str) -> dict:
         "pairs_split": round(float(np.mean([len(set(groups[spec == s])) > 1 for s in np.unique(spec)])), 4),
         "fine": {"groups": len(fine_groups),
                  "pairs_split": round(float(np.mean([len(set(fine[spec == s])) > 1 for s in np.unique(spec)])), 4),
-                 "share_F": [round(min(f / n for n, f in fine_groups), 4), round(max(f / n for n, f in fine_groups), 4)],
-                 "min_p": round(min(stats.binomtest(f, n, 0.5).pvalue for n, f in fine_groups), 4)},
+                 "share_F": [round(min(f / n for n, f, _ in fine_groups), 4), round(max(f / n for n, f, _ in fine_groups), 4)],
+                 "min_p": round(min(stats.binomtest(f, n, 0.5).pvalue for n, f, _ in fine_groups), 4),
+                 "list": [{"size": n, "F": f, "share_F": round(f / n, 4), "areas": areas,
+                           "ci": [round(c, 4) for c in stats.binomtest(f, n).proportion_ci(0.95)]} for n, f, areas in fine_groups]},
         "points": [[round(float(a), 4), round(float(b), 4), int(g), gg, ar, lv]
                    for (a, b), g, gg, ar, lv in zip(xy, groups, gender, area, level)],
     }

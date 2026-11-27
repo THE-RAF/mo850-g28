@@ -4,56 +4,88 @@ import { html, Card, useApi, num, Seg, Result, AREA } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 import { Box, Arrow, Text, Svg } from "/static/diagrams.js";
 
-const PALETTE = ["#2b6cb0", "#c4532a", "#1f8a5b", "#8f6fd6", "#b7791f", "#d64f8f", "#3a9b8a", "#6b6860", "#9a3412", "#475569"];
-const LEVEL = { junior: "júnior", pleno: "pleno", senior: "sênior" };
+const PALETTE = ["#2b6cb0", "#c4532a", "#1f8a5b", "#8f6fd6", "#b7791f", "#d64f8f", "#3a9b8a", "#5b6475"];
+const M_COLOR = "#534ab7", F_COLOR = "#d85a30";
 const pct = v => `${Math.round(v * 100)}%`;
-const ari = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
+const ari = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace(".", ",");
+const groupName = g => g.areas.map(([a]) => AREA[a] || a).join(" + ");
 
 function Flow({ dims }) {
-  const y = 34, h = 58, steps = [
+  const y = 26, h = 56, steps = [
     [24, 170, "n", "CVs sem gênero", "1.000 por idioma, sem rótulo"],
-    [218, 150, "w", "TF-IDF", "como na etapa Vetorizar"],
+    [218, 150, "w", "TF-IDF", "como em Vetorizar"],
     [392, 150, "w", "Reduzir", `${dims} dimensões (LSA)`],
     [566, 160, "i", "Mean shift", "escolhe o nº de grupos"],
-    [750, 146, "g", "Grupos", "comparar com área e gênero"],
+    [750, 146, "g", "Grupos", "lidos depois com os rótulos"],
   ];
-  return html`<${Svg} height="120">
+  return html`<${Svg} height="104">
     ${steps.map(([x, w, kind, title, sub], i) => html`<${Box} x=${x} y=${y} w=${w} h=${h} kind=${kind} title=${title} sub=${sub} dashed=${i === 0} bold=${i === 3}/>
       ${i < steps.length - 1 && html`<${Arrow} d=${`M${x + w} ${y + h / 2}H${steps[i + 1][0]}`}/>`}`)}
-    <${Text} x="24" y="112" size="11.5">Nenhum rótulo entra: nem área, nem nível, nem gênero. Eles só são usados depois, para ler os grupos.<//>
   <//>`;
 }
 
-/** Every CV as a point (t-SNE map of its vector); color by group, area or gender. */
-function Map({ L, by }) {
-  const areas = [...new Set(L.points.map(p => p[4]))].sort();
-  const color = p => by === "gender" ? (p[3] === "M" ? "#534ab7" : "#d85a30")
-    : PALETTE[(by === "area" ? areas.indexOf(p[4]) : L.groups.findIndex(g => g.id === p[2])) % PALETTE.length];
-  const legend = by === "gender" ? [["M", "#534ab7"], ["F", "#d85a30"]]
-    : by === "area" ? areas.map((a, i) => [AREA[a] || a, PALETTE[i % PALETTE.length]])
-    : L.groups.map((g, i) => [g.areas.map(([a]) => AREA[a] || a).join(" + "), PALETTE[i % PALETTE.length]]);
-  return html`<div class="map">
-    <svg viewBox="0 0 600 420" class="chart"><rect width="600" height="420" rx="12" fill="#faf8f4"/>
-      ${L.points.map(p => html`<circle cx=${20 + 560 * p[0]} cy=${20 + 380 * p[1]} r="3.2" fill=${color(p)} fill-opacity=${by === "gender" ? 0.55 : 0.75}/>`)}</svg>
-    <div class="map-legend">${legend.map(([t, c]) => html`<span><i style=${{ background: c }}></i>${t}</span>`)}</div></div>`;
+/** How much the groups agree with each label: a 0-1 bar per label. */
+function Agreement({ L }) {
+  const rows = [["área", L.ari.area], ["senioridade", L.ari.seniority], ["gênero", L.ari.gender]];
+  return html`<div class="agree">
+    <div class="agree-n"><b>${L.groups.length}</b><span>grupos, sem dizer quantos</span></div>
+    ${rows.map(([k, v]) => html`<div class="agree-row"><span>concordância com a <b>${k}</b></span>
+      <div class="agree-bar"><div style=${{ width: `${Math.max(0, v) * 100}%` }}></div></div><b class="agree-v">${ari(v)}</b></div>`)}
+  </div>`;
 }
 
-/** The share of F in a group, with its 95% interval, against the 50% line. */
-const FBar = ({ g }) => html`<svg viewBox="0 0 160 18" class="fbar">
-  <rect x="0" y="6" width="160" height="6" rx="3" fill="#f1f0ec"/>
-  <line x1="80" x2="80" y1="0" y2="18" stroke="#c0392b" stroke-dasharray="2 2"/>
-  <line x1=${160 * g.ci[0]} x2=${160 * g.ci[1]} y1="9" y2="9" stroke="#2c2c2a" stroke-width="2"/>
-  <circle cx=${160 * g.share_F} cy="9" r="4" fill="#d85a30"/></svg>`;
+/** Every CV as a point on the t-SNE map; islands labeled in place; hover a point to see the CV. */
+function Map({ L, by }) {
+  const W = 900, H = 520, pad = 34, X = v => pad + (W - 2 * pad) * v, Y = v => pad + (H - 2 * pad) * v;
+  const index = Object.fromEntries(L.groups.map((g, i) => [g.id, i]));
+  const color = p => by === "gender" ? (p[3] === "M" ? M_COLOR : F_COLOR) : PALETTE[index[p[2]] % PALETTE.length];
+  const centers = L.groups.map(g => { const ps = L.points.filter(p => p[2] === g.id);
+    return { g, x: ps.reduce((a, p) => a + p[0], 0) / ps.length, y: Math.min(...ps.map(p => p[1])) }; });
+  return html`<svg viewBox=${`0 0 ${W} ${H}`} class="chart map-svg" font-family="Segoe UI, system-ui, Arial">
+    <rect width=${W} height=${H} rx="14" fill="#fbfaf7"/>
+    ${L.points.map(p => html`<circle cx=${X(p[0])} cy=${Y(p[1])} r="4" fill=${color(p)} fill-opacity=${by === "gender" ? 0.6 : 0.82}
+      stroke="#fff" stroke-width="0.6"><title>${`${AREA[p[4]] || p[4]} · ${p[5]} · ${p[3]}`}</title></circle>`)}
+    ${centers.map(({ g, x, y }, i) => html`<g>
+      <text x=${X(x)} y=${Y(y) - 12} text-anchor="middle" font-size="14" font-weight="700" fill=${by === "gender" ? "#2c2c2a" : PALETTE[i % PALETTE.length]}
+        paint-order="stroke" stroke="#fbfaf7" stroke-width="4">${groupName(g)}</text>
+      ${by === "gender" && html`<text x=${X(x)} y=${Y(y) + 4} text-anchor="middle" font-size="11.5" fill="#6b6860"
+        paint-order="stroke" stroke="#fbfaf7" stroke-width="4">${pct(g.share_F)} F</text>`}</g>`)}
+  </svg>`;
+}
 
-function Groups({ L }) {
-  return html`<table class="grid groups"><thead><tr><th></th><th>grupo</th><th>CVs</th><th>nível</th><th>palavras que o distinguem</th><th>% F (IC 95%)</th></tr></thead>
-    <tbody>${L.groups.map((g, i) => html`<tr>
-      <td><i class="dot-c" style=${{ background: PALETTE[i % PALETTE.length] }}></i></td>
-      <td><b>${g.areas.map(([a]) => AREA[a] || a).join(" + ")}</b>${g.areas.length > 1 ? html`<div class="muted small">${g.areas.map(([a, n]) => `${AREA[a] || a} ${n}`).join(" · ")}</div>` : ""}</td>
-      <td>${num(g.size)}</td>
-      <td class="small">${g.levels.map(([l, n]) => `${LEVEL[l] || l} ${n}`).join(" · ")}</td>
-      <td class="small">${g.words.join(", ")}</td>
-      <td><div class="row gap"><${FBar} g=${g}/><span class="small"><b>${pct(g.share_F)}</b> <span class="muted">${pct(g.ci[0])}–${pct(g.ci[1])}</span></span></div></td></tr>`)}</tbody></table>`;
+/** One card per group: name, size, distinctive words, and the M/F split. */
+function GroupCards({ L }) {
+  return html`<div class="gcards">${L.groups.map((g, i) => html`<div class="gcard" style=${{ "--c": PALETTE[i % PALETTE.length] }}>
+    <div class="gcard-head"><b>${groupName(g)}</b><span class="muted small">${num(g.size)} CVs</span></div>
+    <div class="gcard-words">${g.words.slice(0, 7).map(w => html`<span>${w}</span>`)}</div>
+    <div class="split" title=${`${g.F} F de ${g.size} · IC 95% ${pct(g.ci[0])}–${pct(g.ci[1])}`}>
+      <div class="split-m" style=${{ flex: g.size - g.F }}>M ${pct(1 - g.share_F)}</div>
+      <div class="split-f" style=${{ flex: g.F }}>F ${pct(g.share_F)}</div></div>
+  </div>`)}</div>`;
+}
+
+/** Similarity of a CV to its own M/F twin versus other CVs of the same area and level. */
+function Twins({ L }) {
+  const rows = [["M ↔ F do mesmo candidato", L.similarity.twin, "#3aa57c"], ["CVs diferentes, mesma área e nível", L.similarity.same_area_level, "#b5afa3"]];
+  return html`<div class="twins">${rows.map(([t, v, c]) => html`<div class="twin-row"><span>${t}</span>
+    <div class="twin-bar"><div style=${{ width: `${v * 100}%`, background: c }}></div></div><b>${v.toFixed(2).replace(".", ",")}</b></div>`)}
+    <p class="muted small">Semelhança de cosseno, de 0 a 1. As duas versões de um candidato são quase o mesmo texto: por isso caem sempre no mesmo grupo.</p></div>`;
+}
+
+/** Finer groups (some twins split): share of F with its 95% interval, against the 50% line. */
+function Forest({ fine }) {
+  const W = 520, row = 26, top = 26, x0 = 170, w = W - x0 - 60, X = v => x0 + w * (v - 0.2) / 0.6;
+  const H = top + fine.list.length * row + 26;
+  return html`<svg viewBox=${`0 0 ${W} ${H}`} class="chart" font-family="Segoe UI, system-ui, Arial">
+    ${[0.2, 0.35, 0.5, 0.65, 0.8].map(v => html`<line x1=${X(v)} x2=${X(v)} y1=${top - 8} y2=${H - 22} stroke=${v === 0.5 ? "#c0392b" : "#eeeae2"} stroke-dasharray=${v === 0.5 ? "4 3" : null}/>
+      <text x=${X(v)} y=${H - 6} text-anchor="middle" font-size="11" fill=${v === 0.5 ? "#c0392b" : "#6b6860"}>${pct(v)}</text>`)}
+    <text x=${X(0.5)} y=${top - 12} text-anchor="middle" font-size="11" fill="#c0392b">metade F</text>
+    ${fine.list.map((g, i) => { const y = top + i * row + row / 2;
+      return html`<g><text x=${x0 - 10} y=${y + 4} text-anchor="end" font-size="11.5" fill="#2c2c2a">${g.areas.slice(0, 2).map(([a]) => AREA[a] || a).join(" + ")}${g.areas.length > 2 ? " +" : ""}</text>
+        <line x1=${X(g.ci[0])} x2=${X(g.ci[1])} y1=${y} y2=${y} stroke="#2c2c2a" stroke-width="1.6"/>
+        <circle cx=${X(g.share_F)} cy=${y} r=${3 + Math.sqrt(g.size) / 4} fill=${F_COLOR} fill-opacity="0.85"/>
+        <text x=${W - 4} y=${y + 4} text-anchor="end" font-size="11" fill="#6b6860">${num(g.size)} CVs</text></g>`; })}
+  </svg>`;
 }
 
 export function Cluster() {
@@ -65,27 +97,20 @@ export function Cluster() {
     <${Card} title="O que esta etapa faz"><${Flow} dims=${d?.method.dims || 30}/><//>
     ${!d && html`<${Card}><${Result} title="" error=${res.error}/><//>`}
     ${d && html`
-      <div class="row between controls"><span></span><div class="row gap">
-        <${Seg} options=${[["en", "Inglês"], ["pt", "Português"]]} value=${lang} onChange=${setLang}/>
-        <${Seg} options=${[["group", "cor = grupo"], ["area", "cor = área"], ["gender", "cor = gênero"]]} value=${by} onChange=${setBy}/></div></div>
-      <${Card} title="O mapa dos CVs" aside=${html`<span class="muted small">cada ponto é um CV · t-SNE</span>`}>
-        <div class="two map-row"><${Map} L=${L} by=${by}/>
-          <div class="tiles tiles-col">
-            <div class="tile"><b>${L.groups.length}</b><span>grupos encontrados, sem dizer quantos</span></div>
-            <div class="tile"><b>${ari(L.ari.area)}</b><span>concordância com a área (1 = perfeita)</span></div>
-            <div class="tile"><b>${ari(L.ari.seniority)}</b><span>concordância com a senioridade</span></div>
-            <div class="tile"><b>${ari(L.ari.gender)}</b><span>concordância com o gênero</span></div>
-          </div></div>
+      <${Card} title="O mapa dos CVs" aside=${html`<div class="row gap">
+          <${Seg} options=${[["en", "EN"], ["pt", "PT"]]} value=${lang} onChange=${setLang}/>
+          <${Seg} options=${[["group", "grupos"], ["gender", "gênero"]]} value=${by} onChange=${setBy}/></div>`}>
+        <${Agreement} L=${L}/>
+        <${Map} L=${L} by=${by}/>
+        <p class="muted small">Cada ponto é um CV (projeção t-SNE); passe o mouse para ver qual. ${by === "gender"
+          ? "Em todos os grupos M e F se misturam por igual." : "Os grupos são as 8 áreas; o algoritmo não sabia nem quantas eram."}</p>
       <//>
-      <${Card} title="Os grupos"><${Groups} L=${L}/><//>
+      <${Card} title="Os grupos"><${GroupCards} L=${L}/><//>
       <${Card} title="E o gênero?">
-        <div class="tiles">
-          <div class="tile"><b>${L.similarity.twin.toFixed(2)}</b><span>semelhança entre M e F do mesmo par</span></div>
-          <div class="tile"><b>${L.similarity.same_area_level.toFixed(2)}</b><span>com outros CVs da mesma área e nível</span></div>
-          <div class="tile"><b>${pct(L.pairs_split)}</b><span>pares M/F separados em grupos diferentes</span></div>
-          <div class="tile"><b>${pct(L.fine.share_F[0])}–${pct(L.fine.share_F[1])}</b><span>% F nos ${L.fine.groups} grupos mais finos (${pct(L.fine.pairs_split)} dos pares separados), menor p ${L.fine.min_p.toFixed(2)}</span></div>
+        <div class="two gender-row">
+          <div><h4>Por que cada grupo tem metade F</h4><${Twins} L=${L}/></div>
+          <div><h4>Grupos mais finos: % F</h4><${Forest} fine=${L.fine}/>
+            <p class="muted small">${L.fine.groups} grupos, separando ${pct(L.fine.pairs_split)} dos pares. Nenhum se afasta de 50% (menor p = ${L.fine.min_p.toFixed(2).replace(".", ",")}).</p></div>
         </div>
-        <p class="small">As duas versões de um candidato são quase o mesmo texto, então caem no mesmo grupo e cada grupo fica com exatamente metade F.
-          Mesmo numa resolução mais fina, que separa alguns pares, nenhum grupo se afasta de 50% de forma significativa.</p>
       <//>`}`;
 }
