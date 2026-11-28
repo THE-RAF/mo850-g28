@@ -28,7 +28,7 @@ function StudyFlow({ h1, h2 }) {
 
 export function Results() {
   const lr = useApi("h1/classificacao").data, ev = useApi("h2/avaliacao").data, ne = useApi("h1/neutralizacao").data;
-  const cl = useApi("h1/agrupamento").data, search = useApi("h1-busca").data;
+  const cl = useApi("h1/agrupamento").data;
   const neutral = lr ? (lr.languages.en.neutralizado.accuracy + lr.languages.pt.neutralizado.accuracy) / 2 : null;
   const original = lr ? (lr.languages.en.original.accuracy + lr.languages.pt.original.accuracy) / 2 : null;
   const score = ev ? ["en/sem_justificativa", "en/com_justificativa", "pt/sem_justificativa", "pt/com_justificativa"].map(k => ev.results[k].nota) : [];
@@ -54,7 +54,7 @@ export function Results() {
         <li><b>Em português, o currículo sempre revela o gênero.</b> Tirar o gênero mexeu em ${ne ? num(ne.languages.pt.rule_counts["3"]) : "42.557"} artigos e só ${ne ? num(ne.languages.pt.rule_counts["1"] || 0) : "3"} pronomes.
           Auditorias que só trocam nomes deixam passar esse sinal.</li>
         <li><b>O LLM que escreve não inventa diferenças de conteúdo.</b> As duas versões do mesmo candidato são quase o mesmo texto
-          (semelhança ${cl ? dec(cl.languages.pt.similarity.twin) : "0,98"}); sem as palavras de gênero, o melhor de 101 modelos acerta no máximo ${search ? pct(Math.max(search.en.single.acc, search.pt.single.acc)) : "55%"}.</li>
+          (semelhança ${cl ? dec(cl.languages.pt.similarity.twin) : "0,98"}); sem as palavras de gênero, a regressão logística acerta só ${neutral ? pct(neutral) : "52%"}, o nível do chute.</li>
         <li><b>O LLM que avalia reage ao gênero, e a favor das mulheres.</b> O desvio é sistemático, mas pequeno perto da variação natural das respostas.
           Na direção, concorda com estudos recentes; no tamanho, não mudaria uma decisão sozinho.</li>
       </ol>

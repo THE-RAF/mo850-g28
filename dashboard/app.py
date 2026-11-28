@@ -186,25 +186,6 @@ def h1_result(name: str):
     return data
 
 
-@app.get("/api/h1-busca")
-def h1_search():
-    """Summary of the wide model search (experiments/h1_search): best single-CV and paired results per language."""
-    out = {}
-    for lang in ("en", "pt"):
-        path = ROOT / "experiments" / "h1_search" / "results" / f"search_{lang}.jsonl"
-        if not path.exists():
-            raise HTTPException(404, "ainda não calculado: rode python experiments/h1_search/h1_search.py search")
-        rows = [r for r in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if r.get("version") == "neutral"]
-        single, paired = [r for r in rows if r["mode"] == "single"], [r for r in rows if r["mode"] == "paired"]
-        best_s, best_p = max(single, key=lambda r: r["acc"]), max(paired, key=lambda r: r["pair_acc"])
-        accs = sorted(r["acc"] for r in single)
-        out[lang] = {"configs": len(rows), "single": {"name": best_s["name"], "family": best_s["family"], "acc": best_s["acc"],
-                                                      "sd": best_s["acc_sd_rep"], "auc": best_s["auc"]},
-                     "median": accs[len(accs) // 2],
-                     "paired": {"name": best_p["name"], "acc": best_p["pair_acc"], "sd": best_p["pair_acc_sd_rep"]}}
-    return out
-
-
 # ------------------------------------------------------------------ H2 results
 
 H2 = {"vagas": "h2_jobs.py", "avaliacao": "h2_evaluate.py", "avaliacao_piloto": "h2_evaluate.py --limit 5"}
