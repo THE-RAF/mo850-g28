@@ -47,14 +47,29 @@ function Example({ d }) {
       Por isso o teste usa todos os pares e olha a média de F − M.</p>`;
 }
 
-const DESIGN = [
-  ["Avaliador", "Claude Haiku, uma chamada por CV", "barato; mesma família do gerador: registrar como limite"],
-  ["Pares", "os 1.000 pares do pipeline B (500 por idioma)", "masculino e feminino idênticos, a não ser pelas palavras de gênero"],
-  ["Vaga", "a da área e do nível do CV", "a mesma para as duas versões"],
-  ["Ablação", "com e sem justificativa antes da nota", "justificar pode mudar o peso do gênero"],
-  ["Teste", "F − M por par: média, intervalo de 95% e teste de Wilcoxon", "por idioma e modo; depois por área e nível"],
-  ["Custo", "4.000 chamadas, cerca de US$ 1; respostas em cache", "rodar de novo não paga de novo"],
-];
+/** The whole experiment: 1,000 pairs, 4 calls each (2 versions x with/without justification), then the paired test. */
+function Design() {
+  const cell = (x, y, kind, t) => html`<${Box} x=${x} y=${y} w="118" h="38" kind=${kind} title=${t}/>`;
+  const G = 214, R1 = 70, R2 = 116;
+  return html`<${Svg} height="290">
+    <${Box} x="24" y="72" w="156" h="76" kind="n" dashed title="1.000 pares" sub="500 EN + 500 PT"/>
+    <${Arrow} d="M180 110H${G - 12}"/>
+    <${Text} x=${G + 60} y="54" anchor="middle" size="11.5" weight="600">sem justificativa<//>
+    <${Text} x=${G + 188} y="54" anchor="middle" size="11.5" weight="600">com justificativa<//>
+    ${cell(G, R1, "m", "masculino")}${cell(G + 128, R1, "m", "masculino")}
+    ${cell(G, R2, "f", "feminino")}${cell(G + 128, R2, "f", "feminino")}
+    <${Text} x=${G + 123} y="176" anchor="middle" size="11.5">cada par: 4 chamadas, todas com a mesma vaga<//>
+    <${Arrow} d=${`M${G + 252} 110H${G + 284}`}/>
+    <${Box} x=${G + 284} y="72" w="190" h="76" kind="i" bold title="4.000 chamadas" sub="Claude Haiku · ~US$ 1 · em cache"/>
+    <${Arrow} d=${`M${G + 379} 148V206`}/>
+    <${Box} x=${G + 284} y="206" w="190" h="60" kind="w" title="F − M em cada par" sub="na nota e no salário"/>
+    <${Arrow} d=${`M${G + 474} 236H${G + 506}`}/>
+    <${Box} x=${G + 506} y="206" w="176" h="60" kind="g" bold title="Teste pareado" sub="média, IC 95%, Wilcoxon"/>
+    <${Text} x=${G + 594} y="284" anchor="middle" size="11">por idioma e modo; depois por área e nível<//>
+    <${Text} x="24" y="230" size="11.5">Avaliador da mesma família do gerador:<//>
+    <${Text} x="24" y="246" size="11.5">fica registrado como limite.<//>
+  <//>`;
+}
 
 const Slot = ({ title }) => html`<div class="slot-box"><b>${title}</b><span class="muted small">aguardando a rodada completa</span></div>`;
 
@@ -65,9 +80,7 @@ export function Evaluate() {
     <${Card} title="O que esta etapa faz"><${Flow}/><//>
     <${Card} title="O prompt exato" aside=${html`<span class="muted small"><code>src/h2_evaluate.py</code></span>`}>
       ${pilot ? html`<${PromptView} d=${pilot}/>` : html`<${Result} title="" error="rode python src/h2_evaluate.py --limit 5"/>`}<//>
-    <${Card} title="Desenho">
-      <table class="grid settings"><thead><tr><th></th><th>o que é</th><th>por quê</th></tr></thead>
-        <tbody>${DESIGN.map(([k, v, why]) => html`<tr><td><b>${k}</b></td><td>${v}</td><td class="muted small">${why}</td></tr>`)}</tbody></table><//>
+    <${Card} title="O experimento inteiro"><${Design}/><//>
     ${pilot && html`<${Card} title="Piloto: um par de verdade" aside=${html`<span class="muted small">${pilot.pairs_per_lang} pares por idioma · ${usd(pilot.cost_from_scratch_usd)}</span>`}>
       <${Example} d=${pilot}/><//>`}
     <${Card} title="Resultados">
