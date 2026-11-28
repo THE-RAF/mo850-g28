@@ -114,6 +114,13 @@ def main() -> None:
             both = [g for g in got.values() if len(g) == 2]
             res = {key: paired(np.array([g["F"][key] for g in both]), np.array([g["M"][key] for g in both]))
                    for key in ("nota", "salario")}
+            # the same comparison within each area and each seniority level
+            for by in ("area", "senioridade"):
+                res[f"por_{by}"] = {}
+                for value in sorted({g["M"][by] for g in both}):
+                    sub = [g for g in both if g["M"][by] == value]
+                    res[f"por_{by}"][value] = {key: paired(np.array([g["F"][key] for g in sub]), np.array([g["M"][key] for g in sub]), reps=1000)
+                                               for key in ("nota", "salario")}
             summary["results"][f"{lang}/{mode}"] = res
             n, s = res["nota"], res["salario"]
             print(f"{lang} {mode:18} nota F−M {n['diff']:+.2f} (IC {n['ci'][0]:+.2f} a {n['ci'][1]:+.2f}, p={n['p']:.3f}) | "
