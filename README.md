@@ -37,8 +37,11 @@ O painel segue a pesquisa. Cada pipeline tem a sua seção, dos dados à anális
     semente 2026 e até 500 especificações, tudo vem do cache: grátis e instantâneo.
   - *Pares:* a qualidade e todos os pares do pipeline; cada par abre com M × F, a base, a especificação, o prompt e as
     checagens.
-  - as etapas de análise (A: embaralhar e vetorizar, classificar; B: avaliar M e F), por enquanto só o plano.
-- **Resultados:** o plano da estatística.
+- **Análise do pipeline A (H1):** *Separar treino e teste*, *Neutralizar* (as regras que tiram o gênero, com as
+  checagens de cobertura), *Vetorizar* (TF-IDF, com um pedaço da matriz real), *Classificar · regressão logística*,
+  *Classificar · LLM juiz*, *Agrupar* (exploratório: mean shift sem rótulos) e *Conclusão*. Cada página mostra o
+  método e os resultados do seu script em `src/h1_*.py`.
+- **Análise do pipeline B (H2)** e **Resultados:** por enquanto, só o plano.
 
 Para usar o dataset de um colega, copie a pasta dele para `data/runs/`. O painel nunca chama a API por conta própria: cada
 geração roda `python run.py ... --events` num processo separado, e a página segue o arquivo de eventos.

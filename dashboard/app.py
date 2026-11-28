@@ -48,6 +48,15 @@ app = FastAPI(title="MO850 G28 dashboard")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+@app.middleware("http")
+async def revalidate(request, call_next):
+    """Browsers must check page files again on each load, so an update shows without clearing the cache."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/")
 def page():
     return FileResponse(STATIC / "index.html")

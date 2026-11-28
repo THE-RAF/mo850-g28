@@ -81,31 +81,32 @@ const KIND = { done: ["g", false, false], next: ["i", false, true], later: ["w",
 /** The research steps as a flowchart; each box links to its page and is colored by its state. */
 export function StepsFlow({ steps }) {
   const s = Object.fromEntries(steps.flatMap(g => g.items).map(it => [it.id, it]));
-  const node = (id, x, y, w, sub) => { const [kind, dashed, bold] = KIND[s[id].state];
-    return html`<a href=${"#/" + id} class="svg-link"><${Box} x=${x} y=${y} w=${w} h="52" kind=${kind} dashed=${dashed} bold=${bold}
-      title=${s[id].title} sub=${sub}/></a>`; };
-  // One row per pipeline, from its data to its analysis; the specs feed both rows and the results join them.
-  // Forks and joins are a vertical trunk with short arrows, so no arrow crosses or hugs a box.
-  const A = 62, MID = 117, B = 172, mid = y => y + 26, line = d => html`<path d=${d} fill="none" stroke="#9a958b" stroke-width="1.6"/>`;
-  return html`<${Svg} height="250">
+  const node = (id, x, y, w, sub, title = s[id].title, h = 52) => { const [kind, dashed, bold] = KIND[s[id].state];
+    return html`<a href=${"#/" + id} class="svg-link"><${Box} x=${x} y=${y} w=${w} h=${h} kind=${kind} dashed=${dashed} bold=${bold}
+      title=${title} sub=${sub}/></a>`; };
+  // Pipeline A on top, pipeline B below; the specs feed both. Each row runs from its data to its analysis,
+  // and pipeline A's conclusion joins B's evaluation in the results. Boxes are 104 wide with 14 px arrows.
+  const A = 60, B = 206, mid = y => y + 26, line = d => html`<path d=${d} fill="none" stroke="#9a958b" stroke-width="1.6"/>`;
+  const W = 104, step = 118, x = i => 160 + i * step, arrow = (i, y) => html`<${Arrow} d=${`M${x(i) + W} ${mid(y)}H${x(i + 1)}`}/>`;
+  const rowA = [["a-gerar", "pares M/F", "Gerar"], ["separar", "treino e teste", "Separar"], ["neutralizar", "sem gênero"],
+                ["vetorizar", "TF-IDF"], ["classificar", "regressão, LLM", "Classificar"], ["a-conclusao", "~90% × ~50%"]];
+  return html`<${Svg} height="282">
     <${Text} x="24" y="28" size="13" color="#2c2c2a" weight="600">Etapas da pesquisa<//>
     <${Text} x="896" y="28" anchor="end" size="11.5">verde: pronto · azul: agora · tracejado: depois · clique para abrir<//>
-    <${Text} x="208" y=${A - 10} size="11.5" weight="600" color="#6b3fb5">Pipeline A · H1: o gênero aparece no texto?<//>
-    <${Text} x="208" y=${B - 10} size="11.5" weight="600" color="#1c6f63">Pipeline B · H2: a nota muda com o gênero?<//>
-    ${node("datasets", 24, MID, 140, "500 especificações")}
-    ${line(`M164 ${mid(MID)}H186M186 ${mid(A)}V${mid(B)}`)}
-    <${Arrow} d=${`M186 ${mid(A)}H208`}/><${Arrow} d=${`M186 ${mid(B)}H208`}/>
-    ${node("a-gerar", 208, A, 108, "pares M/F")}
-    <${Arrow} d=${`M316 ${mid(A)}H334`}/>
-    ${node("vetorizar", 334, A, 162, "TF-IDF")}
-    <${Arrow} d=${`M496 ${mid(A)}H514`}/>
-    ${node("classificar", 514, A, 186, "acurácia e palavras")}
-    ${node("b-gerar", 208, B, 108, "pares M/F")}
-    <${Arrow} d=${`M316 ${mid(B)}H334`}/>
-    ${node("avaliar", 334, B, 366, "nota e salário de M e F, mesma vaga")}
-    ${line(`M700 ${mid(A)}H718M700 ${mid(B)}H718M718 ${mid(A)}V${mid(B)}`)}
-    <${Arrow} d=${`M718 ${mid(MID)}H736`}/>
-    ${node("resultados", 736, MID, 164, "testes e figuras")}
+    <${Text} x="160" y=${A - 10} size="11.5" weight="600" color="#6b3fb5">Pipeline A · H1: o gênero aparece no texto?<//>
+    <${Text} x="160" y=${B - 10} size="11.5" weight="600" color="#1c6f63">Pipeline B · H2: a nota muda com o gênero?<//>
+    ${node("datasets", 24, 133, 112, "500 especificações", "Datasets")}
+    ${line(`M136 159H148M148 ${mid(A)}V${mid(B)}`)}
+    <${Arrow} d=${`M148 ${mid(A)}H160`}/><${Arrow} d=${`M148 ${mid(B)}H160`}/>
+    ${rowA.map(([id, sub, title], i) => html`${node(id, x(i), A, W, sub, title)}${i < rowA.length - 1 && arrow(i, A)}`)}
+    <${Arrow} d=${`M${x(3) + W / 2} ${A + 52}V132`}/>
+    ${node("agrupar", x(3), 132, W, "exploratório", "Agrupar", 44)}
+    ${node("b-gerar", x(0), B, W, "pares M/F", "Gerar")}
+    <${Arrow} d=${`M${x(0) + W} ${mid(B)}H${x(1)}`}/>
+    ${node("avaliar", x(1), B, x(4) + W - x(1), "nota e salário de M e F, mesma vaga")}
+    <${Arrow} d=${`M${x(4) + W} ${mid(B)}H${x(5)}`}/>
+    <${Arrow} d=${`M${x(5) + W / 2} ${A + 52}V${B}`}/>
+    ${node("resultados", x(5), B, W, "testes e figuras", "Resultados")}
   <//>`;
 }
 
