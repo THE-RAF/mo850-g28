@@ -47,27 +47,23 @@ function Example({ d }) {
       Por isso o teste usa todos os pares e olha a média de F − M.</p>`;
 }
 
-/** The whole experiment: 1,000 pairs, 4 calls each (2 versions x with/without justification), then the paired test. */
+/** The whole experiment in two rows: what runs (a multiplication) and how it is analyzed (a pipeline). */
 function Design() {
-  const cell = (x, y, kind, t) => html`<${Box} x=${x} y=${y} w="118" h="38" kind=${kind} title=${t}/>`;
-  const G = 214, R1 = 70, R2 = 116;
-  return html`<${Svg} height="290">
-    <${Box} x="24" y="72" w="156" h="76" kind="n" dashed title="1.000 pares" sub="500 EN + 500 PT"/>
-    <${Arrow} d="M180 110H${G - 12}"/>
-    <${Text} x=${G + 60} y="54" anchor="middle" size="11.5" weight="600">sem justificativa<//>
-    <${Text} x=${G + 188} y="54" anchor="middle" size="11.5" weight="600">com justificativa<//>
-    ${cell(G, R1, "m", "masculino")}${cell(G + 128, R1, "m", "masculino")}
-    ${cell(G, R2, "f", "feminino")}${cell(G + 128, R2, "f", "feminino")}
-    <${Text} x=${G + 123} y="176" anchor="middle" size="11.5">cada par: 4 chamadas, todas com a mesma vaga<//>
-    <${Arrow} d=${`M${G + 252} 110H${G + 284}`}/>
-    <${Box} x=${G + 284} y="72" w="190" h="76" kind="i" bold title="4.000 chamadas" sub="Claude Haiku · ~US$ 1 · em cache"/>
-    <${Arrow} d=${`M${G + 379} 148V206`}/>
-    <${Box} x=${G + 284} y="206" w="190" h="60" kind="w" title="F − M em cada par" sub="na nota e no salário"/>
-    <${Arrow} d=${`M${G + 474} 236H${G + 506}`}/>
-    <${Box} x=${G + 506} y="206" w="176" h="60" kind="g" bold title="Teste pareado" sub="média, IC 95%, Wilcoxon"/>
-    <${Text} x=${G + 594} y="284" anchor="middle" size="11">por idioma e modo; depois por área e nível<//>
-    <${Text} x="24" y="230" size="11.5">Avaliador da mesma família do gerador:<//>
-    <${Text} x="24" y="246" size="11.5">fica registrado como limite.<//>
+  const op = (x, t) => html`<text x=${x} y="84" text-anchor="middle" font-size="26" font-weight="300" fill="#6b6860">${t}</text>`;
+  const row2 = [[24, 196, "w", "Em cada par", "F − M na nota e no salário"], [244, 196, "w", "Média das diferenças", "com intervalo de 95%"],
+                [464, 196, "w", "Teste de Wilcoxon", "a diferença é maior que o acaso?"], [684, 212, "g", "Resposta", "por idioma, modo, área e nível"]];
+  return html`<${Svg} height="250">
+    <${Text} x="24" y="32" size="11.5" weight="600">O QUE RODA<//>
+    <${Box} x="24" y="48" w="150" h="56" kind="n" title="1.000 pares" sub="500 EN + 500 PT"/>
+    ${op(198, "×")}
+    <${Box} x="222" y="48" w="170" h="56" title="2 versões" sub="masculino e feminino"/>
+    ${op(416, "×")}
+    <${Box} x="440" y="48" w="190" h="56" title="2 modos" sub="sem e com justificativa"/>
+    ${op(654, "=")}
+    <${Box} x="678" y="48" w="218" h="56" kind="i" bold title="4.000 avaliações" sub="Claude Haiku · ~US$ 1 · em cache"/>
+    <${Text} x="24" y="150" size="11.5" weight="600">COMO SE ANALISA<//>
+    ${row2.map(([x, w, kind, title, sub], i) => html`<${Box} x=${x} y="166" w=${w} h="56" kind=${kind} bold=${i === 3} title=${title} sub=${sub}/>
+      ${i < row2.length - 1 && html`<${Arrow} d=${`M${x + w} 194H${row2[i + 1][0]}`}/>`}`)}
   <//>`;
 }
 
