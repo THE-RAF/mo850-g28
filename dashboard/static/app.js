@@ -16,6 +16,7 @@ import { Cluster } from "/static/chapters/cluster.js";
 import { Conclusion } from "/static/chapters/conclusion.js";
 import { Jobs } from "/static/chapters/jobs.js";
 import { Evaluate } from "/static/chapters/evaluate.js";
+import { ConclusionB } from "/static/chapters/conclusion_b.js";
 
 /** The research process, in order. `done`: built; `next`: what we do now; `later`: planned.
  *  Pipeline A serves H1 and pipeline B serves H2, so each pipeline's section runs from its data to its analysis. */
@@ -39,7 +40,8 @@ export const STEPS = [
     { id: "b-gerar", title: "Gerar", state: "done", page: Generate, pipe: "B" },
     { id: "b-pares", title: "Pares", state: "done", page: Pairs, pipe: "B" },
     { id: "b-vagas", title: "Vagas", state: "done", page: Jobs, pipe: "B" },
-    { id: "avaliar", title: "Avaliar M e F", state: "next", page: Evaluate, pipe: "B" }] },
+    { id: "avaliar", title: "Avaliar M e F", state: "done", page: Evaluate, pipe: "B" },
+    { id: "b-conclusao", title: "Conclusão", state: "done", page: ConclusionB, pipe: "B" }] },
   { group: "Resultados", items: [
     { id: "resultados", title: "Estatística e conclusões", state: "later", page: Planned }] },
 ];
