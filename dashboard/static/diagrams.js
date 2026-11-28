@@ -106,7 +106,7 @@ export function StepsFlow({ steps }) {
     ${node("avaliar", x(1), B, x(4) + W - x(1), "nota e salário de M e F, mesma vaga")}
     <${Arrow} d=${`M${x(4) + W} ${mid(B)}H${x(5)}`}/>
     <${Arrow} d=${`M${x(5) + W / 2} ${A + 52}V${B}`}/>
-    ${node("resultados", x(5), B, W, "testes e figuras", "Resultados")}
+    ${node("resultados", x(5), B, W, "H1 e H2", "Resultados")}
   <//>`;
 }
 

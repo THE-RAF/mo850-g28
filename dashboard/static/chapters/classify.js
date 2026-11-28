@@ -142,7 +142,7 @@ export function Classify() {
     <${Card} title="O modelo acerta se o CV é M ou F?" aside=${html`<span class="muted small"><code>python src/h1_classify.py</code></span>`}>
       ${d ? html`<${Accuracy} d=${d}/>
         <p class="small"><b>Com as palavras de gênero, sim: ${(d.languages.en.original.accuracy * 100).toFixed(0)}% em inglês e ${(d.languages.pt.original.accuracy * 100).toFixed(0)}% em português.
-          Sem elas, não: o acerto fica no nível do chute, e o intervalo de 95% inclui os 50%.</b></p>
+          Sem elas, a regressão logística não encontrou sinal relevante: o acerto fica no nível do chute, e o intervalo de 95% inclui os 50%.</b></p>
         <p class="muted small">Barra: acerto nos ${num(d.languages.en.original.test_cvs)} CVs de teste de cada idioma. Linha preta: intervalo de 95%, reamostrando as especificações de teste.
           O original não chega a 100% porque parte dos CVs não traz marca de gênero (em inglês, cerca de 15% não usam pronome).</p>`
         : html`<${Result} title="" error=${res.error}/>`}

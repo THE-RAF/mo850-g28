@@ -373,3 +373,8 @@ table.heatgrid { border-collapse: separate; border-spacing: 3px; font-size: 13px
 .sw.sigb { background: none; outline: 2px solid #2c2c2a; outline-offset: -2px; }
 .verdict-row > div.verdict-f { background: #fcebe5; }
 .method-note { font-size: 13.5px; background: var(--soft); border-radius: 8px; padding: 10px 14px; margin: 0; }
+.answers .hyp { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
+.answer-row { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 10px; background: #f1effc; }
+.answer-row b { font-size: 28px; line-height: 1; min-width: 86px; } .answer-row span { font-size: 13.5px; }
+.answer-row.no { background: #e9f6ef; } .answer-row.f { background: #fcebe5; }
+.answers .hyp p { color: var(--ink); margin: 4px 0 0; font-weight: 500; }

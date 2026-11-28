@@ -5,7 +5,6 @@ import { html, api, useApi, useStored, num } from "/static/ui.js";
 import { Study } from "/static/chapters/study.js";
 import { Generate } from "/static/chapters/generate.js";
 import { Datasets, Pairs } from "/static/chapters/datasets.js";
-import { Planned } from "/static/chapters/planned.js";
 import { Example } from "/static/chapters/example.js";
 import { Vectorize } from "/static/chapters/vectorize.js";
 import { Split } from "/static/chapters/split.js";
@@ -17,6 +16,7 @@ import { Conclusion } from "/static/chapters/conclusion.js";
 import { Jobs } from "/static/chapters/jobs.js";
 import { Evaluate } from "/static/chapters/evaluate.js";
 import { ConclusionB } from "/static/chapters/conclusion_b.js";
+import { Results } from "/static/chapters/results.js";
 
 /** The research process, in order. `done`: built; `next`: what we do now; `later`: planned.
  *  Pipeline A serves H1 and pipeline B serves H2, so each pipeline's section runs from its data to its analysis. */
@@ -43,7 +43,7 @@ export const STEPS = [
     { id: "avaliar", title: "Avaliar M e F", state: "done", page: Evaluate, pipe: "B" },
     { id: "b-conclusao", title: "Conclusão", state: "done", page: ConclusionB, pipe: "B" }] },
   { group: "Resultados", items: [
-    { id: "resultados", title: "Estatística e conclusões", state: "later", page: Planned }] },
+    { id: "resultados", title: "O que o estudo encontrou", state: "done", page: Results }] },
 ];
 const ALL = STEPS.flatMap(g => g.items.map(item => ({ ...item, group: g })));
 const STATE = { done: "pronto", next: "agora", later: "depois" };
