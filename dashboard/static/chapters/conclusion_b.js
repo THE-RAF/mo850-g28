@@ -28,7 +28,7 @@ export function ConclusionB() {
       <p class="verdict-a">O avaliador favorece levemente o CV feminino na nota. O efeito é consistente, mas pequeno: menos de 1% da nota média, e quase não chega ao salário.</p>
     </section>
 
-    <${Card} title="Em todos os casos">
+    <${Card} title="Em todos os casos" aside=${html`<span class="muted small">diferença F − M por par · p: Wilcoxon pareado · IC 95%: bootstrap</span>`}>
       <div class="two"><div><h4>Nota: diferença F − M</h4><${MeanDiff} d=${d} k="nota" unit="" scale=${0.2}/></div>
         <div><h4>Salário: diferença F − M (%)</h4><${MeanDiff} d=${d} k="salario" unit="%" scale=${2}/></div></div>
     <//>

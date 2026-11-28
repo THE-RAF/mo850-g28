@@ -41,7 +41,9 @@ O painel segue a pesquisa. Cada pipeline tem a sua seção, dos dados à anális
   checagens de cobertura), *Vetorizar* (TF-IDF, com um pedaço da matriz real), *Classificar · regressão logística*,
   *Classificar · LLM juiz*, *Agrupar* (exploratório: mean shift sem rótulos) e *Conclusão*. Cada página mostra o
   método e os resultados do seu script em `src/h1_*.py`.
-- **Análise do pipeline B (H2)** e **Resultados:** por enquanto, só o plano.
+- **Análise do pipeline B (H2):** *Vagas* (48 vagas por modelo de texto), *Avaliar M e F* (4.000 avaliações pelo Claude Haiku,
+  teste de Wilcoxon pareado) e *Conclusão*. Scripts `src/h2_jobs.py` e `src/h2_evaluate.py`.
+- **Resultados:** por enquanto, só o plano. Experimentos à parte (a busca ampla de modelos de H1) ficam em `experiments/`.
 
 Para usar o dataset de um colega, copie a pasta dele para `data/runs/`. O painel nunca chama a API por conta própria: cada
 geração roda `python run.py ... --events` num processo separado, e a página segue o arquivo de eventos.

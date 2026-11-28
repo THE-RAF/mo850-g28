@@ -372,3 +372,4 @@ table.heatgrid { border-collapse: separate; border-spacing: 3px; font-size: 13px
 .heatgrid tr.sep td { height: 8px; background: none; }
 .sw.sigb { background: none; outline: 2px solid #2c2c2a; outline-offset: -2px; }
 .verdict-row > div.verdict-f { background: #fcebe5; }
+.method-note { font-size: 13.5px; background: var(--soft); border-radius: 8px; padding: 10px 14px; margin: 0; }

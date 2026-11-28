@@ -12,3 +12,4 @@ data/runs/
 
 # zip built for sharing
 dist/
+experiments/h1_search/cache/

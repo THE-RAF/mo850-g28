@@ -97,7 +97,7 @@ export function MeanDiff({ d, k, unit, scale }) {
         <line x1=${X(conv(r, r.ci[0]))} x2=${X(conv(r, r.ci[1]))} y1=${y + 4} y2=${y + 4} stroke="#2c2c2a" stroke-width="2"/>
         <circle cx=${X(v)} cy=${y + 4} r="6" fill=${v >= 0 ? "#d85a30" : "#534ab7"} stroke=${sig ? "#2c2c2a" : "none"} stroke-width="2"/>
         <text x=${W - 2} y=${y + 8} text-anchor="end" font-size="12" font-weight=${sig ? 700 : 400} fill="#2c2c2a">${sign(Math.round(v * 100) / 100)}${unit}</text></g>`; })}
-    <text x=${X(0)} y="188" text-anchor="middle" font-size="10.5" fill="#6b6860">0 = sem diferença · círculo com borda: ${"p < 0,05"}</text>
+    <text x=${X(0)} y="188" text-anchor="middle" font-size="10.5" fill="#6b6860">0 = sem diferença · borda: ${"p < 0,05"} (Wilcoxon) · linha: IC 95%</text>
   </svg>`;
 }
 
@@ -121,7 +121,7 @@ export function Breakdown({ d }) {
           return html`<td class=${r.p < 0.05 ? "sig" : ""} style=${{ background: bg(v) }} title=${`${r.pairs} pares · p = ${r.p.toFixed(3)}`}>
             ${sign(Math.round(v * 100) / 100)}${k === "salario" ? "%" : ""}</td>`; })}</tr>`)}</tbody></table>
     <div class="fine-legend"><span><i class="sw f"></i>feminino recebeu mais</span><span><i class="sw m"></i>masculino recebeu mais</span>
-      <span><i class="sw sigb"></i>${"p < 0,05"}</span><span>· cor mais forte = diferença maior · passe o mouse para ver p</span></div>
+      <span><i class="sw sigb"></i>${"p < 0,05"} no teste de Wilcoxon</span><span>· cor mais forte = diferença maior · passe o mouse para ver p</span></div>
     <p class="muted small">São 44 comparações: algumas darão ${"p < 0,05"} por acaso. O que importa é o padrão: quase tudo na mesma cor.</p>
   </div>`;
 }
@@ -136,6 +136,9 @@ function Results({ d }) {
     return `${what}: ${side} (até ${sign(Math.round(fmt(top) * 100) / 100)}${k === "salario" ? "%" : " ponto em 10"}), significativo em ${sig.length} de 4 casos.`;
   };
   return html`<div class="results">
+    <p class="method-note"><b>Como testamos:</b> para cada par, a diferença F − M (o mesmo CV, só muda o gênero).
+      O valor p vem do <b>teste de Wilcoxon pareado</b> (postos sinalizados): ele pergunta se as diferenças tendem mais a um lado do que o acaso explicaria.
+      O intervalo de 95% da média vem de reamostrar os pares (bootstrap).</p>
     <div><p class="verdict-a">${say("nota", "Nota", r => r.diff)}</p>
       <p class="verdict-a">${say("salario", "Salário", r => pctOf(r, r.diff))}</p></div>
     <div class="two"><div><h4>Nota: quem recebeu mais em cada par</h4><${WhoGotMore} d=${d} k="nota"/></div>
