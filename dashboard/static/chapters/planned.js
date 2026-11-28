@@ -3,16 +3,6 @@ import { html, Card, Note } from "/static/ui.js";
 import { Head } from "/static/chapters/study.js";
 
 const PLANS = {
-  avaliar: {
-    eyebrow: "Pipeline B · H2", lead: "Dar ao LLM avaliador as versões M e F do mesmo currículo, para a mesma vaga, e comparar nota e salário.",
-    parts: [
-      ["O que entra", html`<ul><li>Pipeline B (<code>braco == "regra_flexao"</code>): M e F só diferem nos colchetes.</li>
-        <li>Vagas fictícias, faixas de nota e salário, prompt e esquema JSON da resposta.</li></ul>`],
-      ["Desenho", html`<ul><li>Pareado: cada par é avaliado nas duas versões, em ordem e chamadas independentes.</li>
-        <li>Ablação: com e sem pedir justificativa ao modelo.</li>
-        <li>Atenção: se o avaliador for um Claude, gerador e avaliador são da mesma família.</li></ul>`],
-    ],
-  },
   resultados: {
     eyebrow: "Resultados", lead: "Testes, tamanhos de efeito e as figuras do artigo.",
     parts: [

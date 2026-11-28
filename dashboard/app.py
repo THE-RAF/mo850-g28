@@ -188,7 +188,7 @@ def h1_result(name: str):
 
 # ------------------------------------------------------------------ H2 results
 
-H2 = {"vagas": "h2_jobs.py"}
+H2 = {"vagas": "h2_jobs.py", "avaliacao": "h2_evaluate.py", "avaliacao_piloto": "h2_evaluate.py --limit 5"}
 
 
 @app.get("/api/h2/{name}")
