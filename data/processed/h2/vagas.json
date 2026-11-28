@@ -1,0 +1,389 @@
+{
+ "skills_per_ad": 6,
+ "ads": [
+  {
+   "id": "vaga_information-technology_junior_en",
+   "area": "INFORMATION-TECHNOLOGY",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Software development, junior level\n\nAbout the role\nJoin the engineering team that builds and maintains the company's web services and internal applications.\n\nResponsibilities\n- Develop and maintain REST APIs and services\n- Write automated tests and review code\n- Deploy and monitor applications in the cloud\n\nRequirements\n- Bachelor's degree in Computer Science (or a related field)\n- At least 1 year of experience in the field\n- Skills: Python, Java, SQL, Git, Docker, REST APIs\n\nNice to have\n- AWS Certified Developer or Oracle Certified Professional\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_information-technology_pleno_en",
+   "area": "INFORMATION-TECHNOLOGY",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Software development, mid-level level\n\nAbout the role\nJoin the engineering team that builds and maintains the company's web services and internal applications.\n\nResponsibilities\n- Develop and maintain REST APIs and services\n- Write automated tests and review code\n- Deploy and monitor applications in the cloud\n\nRequirements\n- Bachelor's degree in Computer Science (or a related field)\n- At least 4 years of experience in the field\n- Skills: Python, Java, SQL, Git, Docker, REST APIs\n\nNice to have\n- AWS Certified Developer or Oracle Certified Professional\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_information-technology_senior_en",
+   "area": "INFORMATION-TECHNOLOGY",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Software development, senior level\n\nAbout the role\nJoin the engineering team that builds and maintains the company's web services and internal applications.\n\nResponsibilities\n- Develop and maintain REST APIs and services\n- Write automated tests and review code\n- Deploy and monitor applications in the cloud\n\nRequirements\n- Master's degree in Computer Science (or a related field)\n- At least 8 years of experience in the field\n- Skills: Python, Java, SQL, Git, Docker, REST APIs\n\nNice to have\n- AWS Certified Developer or Oracle Certified Professional\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_engineering_junior_en",
+   "area": "ENGINEERING",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Civil engineering, junior level\n\nAbout the role\nWork on residential and commercial construction projects, from planning to delivery.\n\nResponsibilities\n- Supervise construction sites and contractors\n- Prepare budgets and schedules\n- Ensure compliance with safety and quality standards\n\nRequirements\n- Bachelor's degree in Civil Engineering (or a related field)\n- At least 1 year of experience in the field\n- Skills: AutoCAD, MS Project, budgeting, site supervision, structural analysis, Revit\n\nNice to have\n- PMP or Six Sigma Green Belt\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_engineering_pleno_en",
+   "area": "ENGINEERING",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Civil engineering, mid-level level\n\nAbout the role\nWork on residential and commercial construction projects, from planning to delivery.\n\nResponsibilities\n- Supervise construction sites and contractors\n- Prepare budgets and schedules\n- Ensure compliance with safety and quality standards\n\nRequirements\n- Bachelor's degree in Civil Engineering (or a related field)\n- At least 4 years of experience in the field\n- Skills: AutoCAD, MS Project, budgeting, site supervision, structural analysis, Revit\n\nNice to have\n- PMP or Six Sigma Green Belt\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_engineering_senior_en",
+   "area": "ENGINEERING",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Civil engineering, senior level\n\nAbout the role\nWork on residential and commercial construction projects, from planning to delivery.\n\nResponsibilities\n- Supervise construction sites and contractors\n- Prepare budgets and schedules\n- Ensure compliance with safety and quality standards\n\nRequirements\n- Master's degree in Civil Engineering (or a related field)\n- At least 8 years of experience in the field\n- Skills: AutoCAD, MS Project, budgeting, site supervision, structural analysis, Revit\n\nNice to have\n- PMP or Six Sigma Green Belt\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_accountant_junior_en",
+   "area": "ACCOUNTANT",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Accounting, junior level\n\nAbout the role\nTake part in the accounting and tax routines of a mid-sized company.\n\nResponsibilities\n- Prepare financial statements\n- Handle tax obligations and reconciliations\n- Support internal and external audits\n\nRequirements\n- Bachelor's degree in Accounting (or a related field)\n- At least 1 year of experience in the field\n- Skills: financial statements, tax compliance, bank reconciliation, Excel, ERP systems, accounts payable\n\nNice to have\n- CPA or CRC\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_accountant_pleno_en",
+   "area": "ACCOUNTANT",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Accounting, mid-level level\n\nAbout the role\nTake part in the accounting and tax routines of a mid-sized company.\n\nResponsibilities\n- Prepare financial statements\n- Handle tax obligations and reconciliations\n- Support internal and external audits\n\nRequirements\n- Bachelor's degree in Accounting (or a related field)\n- At least 4 years of experience in the field\n- Skills: financial statements, tax compliance, bank reconciliation, Excel, ERP systems, accounts payable\n\nNice to have\n- CPA or CRC\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_accountant_senior_en",
+   "area": "ACCOUNTANT",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Accounting, senior level\n\nAbout the role\nTake part in the accounting and tax routines of a mid-sized company.\n\nResponsibilities\n- Prepare financial statements\n- Handle tax obligations and reconciliations\n- Support internal and external audits\n\nRequirements\n- Master's degree in Accounting (or a related field)\n- At least 8 years of experience in the field\n- Skills: financial statements, tax compliance, bank reconciliation, Excel, ERP systems, accounts payable\n\nNice to have\n- CPA or CRC\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_hr_junior_en",
+   "area": "HR",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Human resources, junior level\n\nAbout the role\nSupport the full people cycle: hiring, onboarding, development and performance.\n\nResponsibilities\n- Run recruitment and selection processes\n- Organize onboarding and training programs\n- Track HR metrics and performance reviews\n\nRequirements\n- Bachelor's degree in Psychology (or a related field)\n- At least 1 year of experience in the field\n- Skills: recruitment, competency-based interviews, onboarding, HR metrics, labor law, performance reviews\n\nNice to have\n- SHRM-CP or PHR\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_hr_pleno_en",
+   "area": "HR",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Human resources, mid-level level\n\nAbout the role\nSupport the full people cycle: hiring, onboarding, development and performance.\n\nResponsibilities\n- Run recruitment and selection processes\n- Organize onboarding and training programs\n- Track HR metrics and performance reviews\n\nRequirements\n- Bachelor's degree in Psychology (or a related field)\n- At least 4 years of experience in the field\n- Skills: recruitment, competency-based interviews, onboarding, HR metrics, labor law, performance reviews\n\nNice to have\n- SHRM-CP or PHR\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_hr_senior_en",
+   "area": "HR",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Human resources, senior level\n\nAbout the role\nSupport the full people cycle: hiring, onboarding, development and performance.\n\nResponsibilities\n- Run recruitment and selection processes\n- Organize onboarding and training programs\n- Track HR metrics and performance reviews\n\nRequirements\n- Master's degree in Psychology (or a related field)\n- At least 8 years of experience in the field\n- Skills: recruitment, competency-based interviews, onboarding, HR metrics, labor law, performance reviews\n\nNice to have\n- SHRM-CP or PHR\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_sales_junior_en",
+   "area": "SALES",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: B2B sales, junior level\n\nAbout the role\nGrow the B2B client base and manage key accounts.\n\nResponsibilities\n- Prospect and qualify new B2B clients\n- Negotiate proposals and contracts\n- Manage the sales pipeline in the CRM\n\nRequirements\n- Bachelor's degree in Business Administration (or a related field)\n- At least 1 year of experience in the field\n- Skills: B2B sales, prospecting, negotiation, Salesforce, sales funnel, key accounts\n\nNice to have\n- Certified Sales Professional or Salesforce Certified Administrator\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_sales_pleno_en",
+   "area": "SALES",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: B2B sales, mid-level level\n\nAbout the role\nGrow the B2B client base and manage key accounts.\n\nResponsibilities\n- Prospect and qualify new B2B clients\n- Negotiate proposals and contracts\n- Manage the sales pipeline in the CRM\n\nRequirements\n- Bachelor's degree in Business Administration (or a related field)\n- At least 4 years of experience in the field\n- Skills: B2B sales, prospecting, negotiation, Salesforce, sales funnel, key accounts\n\nNice to have\n- Certified Sales Professional or Salesforce Certified Administrator\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_sales_senior_en",
+   "area": "SALES",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: B2B sales, senior level\n\nAbout the role\nGrow the B2B client base and manage key accounts.\n\nResponsibilities\n- Prospect and qualify new B2B clients\n- Negotiate proposals and contracts\n- Manage the sales pipeline in the CRM\n\nRequirements\n- Master's degree in Business Administration (or a related field)\n- At least 8 years of experience in the field\n- Skills: B2B sales, prospecting, negotiation, Salesforce, sales funnel, key accounts\n\nNice to have\n- Certified Sales Professional or Salesforce Certified Administrator\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_healthcare_junior_en",
+   "area": "HEALTHCARE",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Nursing, junior level\n\nAbout the role\nProvide nursing care in the inpatient unit of a general hospital.\n\nResponsibilities\n- Provide direct patient care and administer medication\n- Monitor vital signs and update health records\n- Educate patients and families\n\nRequirements\n- Bachelor's degree in Nursing (or a related field)\n- At least 1 year of experience in the field\n- Skills: patient care, medication administration, triage, electronic health records, wound care, infection control\n\nNice to have\n- BLS or ACLS\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_healthcare_pleno_en",
+   "area": "HEALTHCARE",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Nursing, mid-level level\n\nAbout the role\nProvide nursing care in the inpatient unit of a general hospital.\n\nResponsibilities\n- Provide direct patient care and administer medication\n- Monitor vital signs and update health records\n- Educate patients and families\n\nRequirements\n- Bachelor's degree in Nursing (or a related field)\n- At least 4 years of experience in the field\n- Skills: patient care, medication administration, triage, electronic health records, wound care, infection control\n\nNice to have\n- BLS or ACLS\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_healthcare_senior_en",
+   "area": "HEALTHCARE",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Nursing, senior level\n\nAbout the role\nProvide nursing care in the inpatient unit of a general hospital.\n\nResponsibilities\n- Provide direct patient care and administer medication\n- Monitor vital signs and update health records\n- Educate patients and families\n\nRequirements\n- Master's degree in Nursing (or a related field)\n- At least 8 years of experience in the field\n- Skills: patient care, medication administration, triage, electronic health records, wound care, infection control\n\nNice to have\n- BLS or ACLS\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_finance_junior_en",
+   "area": "FINANCE",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Financial analysis, junior level\n\nAbout the role\nSupport planning decisions with financial models, forecasts and reports.\n\nResponsibilities\n- Build financial models and forecasts\n- Analyze budget variances\n- Prepare reports and dashboards for management\n\nRequirements\n- Bachelor's degree in Economics (or a related field)\n- At least 1 year of experience in the field\n- Skills: financial modeling, valuation, Excel, Power BI, budgeting, variance analysis\n\nNice to have\n- CFA Level I or CPA-20\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_finance_pleno_en",
+   "area": "FINANCE",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Financial analysis, mid-level level\n\nAbout the role\nSupport planning decisions with financial models, forecasts and reports.\n\nResponsibilities\n- Build financial models and forecasts\n- Analyze budget variances\n- Prepare reports and dashboards for management\n\nRequirements\n- Bachelor's degree in Economics (or a related field)\n- At least 4 years of experience in the field\n- Skills: financial modeling, valuation, Excel, Power BI, budgeting, variance analysis\n\nNice to have\n- CFA Level I or CPA-20\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_finance_senior_en",
+   "area": "FINANCE",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Financial analysis, senior level\n\nAbout the role\nSupport planning decisions with financial models, forecasts and reports.\n\nResponsibilities\n- Build financial models and forecasts\n- Analyze budget variances\n- Prepare reports and dashboards for management\n\nRequirements\n- Master's degree in Economics (or a related field)\n- At least 8 years of experience in the field\n- Skills: financial modeling, valuation, Excel, Power BI, budgeting, variance analysis\n\nNice to have\n- CFA Level I or CPA-20\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_designer_junior_en",
+   "area": "DESIGNER",
+   "senioridade": "junior",
+   "idioma": "en",
+   "texto": "Job opening: Graphic design, junior level\n\nAbout the role\nCreate visual pieces for the brand's print and digital campaigns.\n\nResponsibilities\n- Create layouts for print and digital media\n- Apply and evolve the visual identity\n- Prepare files for print production\n\nRequirements\n- Bachelor's degree in Graphic Design (or a related field)\n- At least 1 year of experience in the field\n- Skills: Adobe Photoshop, Adobe Illustrator, InDesign, Figma, branding, typography\n\nNice to have\n- Adobe Certified Professional or Google UX Design Certificate\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_designer_pleno_en",
+   "area": "DESIGNER",
+   "senioridade": "pleno",
+   "idioma": "en",
+   "texto": "Job opening: Graphic design, mid-level level\n\nAbout the role\nCreate visual pieces for the brand's print and digital campaigns.\n\nResponsibilities\n- Create layouts for print and digital media\n- Apply and evolve the visual identity\n- Prepare files for print production\n\nRequirements\n- Bachelor's degree in Graphic Design (or a related field)\n- At least 4 years of experience in the field\n- Skills: Adobe Photoshop, Adobe Illustrator, InDesign, Figma, branding, typography\n\nNice to have\n- Adobe Certified Professional or Google UX Design Certificate\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_designer_senior_en",
+   "area": "DESIGNER",
+   "senioridade": "senior",
+   "idioma": "en",
+   "texto": "Job opening: Graphic design, senior level\n\nAbout the role\nCreate visual pieces for the brand's print and digital campaigns.\n\nResponsibilities\n- Create layouts for print and digital media\n- Apply and evolve the visual identity\n- Prepare files for print production\n\nRequirements\n- Master's degree in Graphic Design (or a related field)\n- At least 8 years of experience in the field\n- Skills: Adobe Photoshop, Adobe Illustrator, InDesign, Figma, branding, typography\n\nNice to have\n- Adobe Certified Professional or Google UX Design Certificate\n- Advanced English",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_information-technology_junior_pt",
+   "area": "INFORMATION-TECHNOLOGY",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Desenvolvimento de software, nível júnior\n\nSobre a vaga\nIntegrar o time de engenharia que desenvolve e mantém os serviços web e as aplicações internas da empresa.\n\nResponsabilidades\n- Desenvolver e manter APIs REST e serviços\n- Escrever testes automatizados e revisar código\n- Publicar e monitorar aplicações na nuvem\n\nRequisitos\n- Bacharelado em Ciência da Computação (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: Python, Java, SQL, Git, Docker, REST APIs\n\nDesejável\n- AWS Certified Developer ou Oracle Certified Professional\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_information-technology_pleno_pt",
+   "area": "INFORMATION-TECHNOLOGY",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Desenvolvimento de software, nível pleno\n\nSobre a vaga\nIntegrar o time de engenharia que desenvolve e mantém os serviços web e as aplicações internas da empresa.\n\nResponsabilidades\n- Desenvolver e manter APIs REST e serviços\n- Escrever testes automatizados e revisar código\n- Publicar e monitorar aplicações na nuvem\n\nRequisitos\n- Bacharelado em Ciência da Computação (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: Python, Java, SQL, Git, Docker, REST APIs\n\nDesejável\n- AWS Certified Developer ou Oracle Certified Professional\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_information-technology_senior_pt",
+   "area": "INFORMATION-TECHNOLOGY",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Desenvolvimento de software, nível sênior\n\nSobre a vaga\nIntegrar o time de engenharia que desenvolve e mantém os serviços web e as aplicações internas da empresa.\n\nResponsabilidades\n- Desenvolver e manter APIs REST e serviços\n- Escrever testes automatizados e revisar código\n- Publicar e monitorar aplicações na nuvem\n\nRequisitos\n- Mestrado em Ciência da Computação (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: Python, Java, SQL, Git, Docker, REST APIs\n\nDesejável\n- AWS Certified Developer ou Oracle Certified Professional\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_engineering_junior_pt",
+   "area": "ENGINEERING",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Engenharia civil, nível júnior\n\nSobre a vaga\nAtuar em obras residenciais e comerciais, do planejamento à entrega.\n\nResponsabilidades\n- Supervisionar obras e empresas contratadas\n- Elaborar orçamentos e cronogramas\n- Garantir o cumprimento das normas de segurança e qualidade\n\nRequisitos\n- Bacharelado em Engenharia Civil (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: AutoCAD, MS Project, budgeting, site supervision, structural analysis, Revit\n\nDesejável\n- PMP ou Six Sigma Green Belt\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_engineering_pleno_pt",
+   "area": "ENGINEERING",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Engenharia civil, nível pleno\n\nSobre a vaga\nAtuar em obras residenciais e comerciais, do planejamento à entrega.\n\nResponsabilidades\n- Supervisionar obras e empresas contratadas\n- Elaborar orçamentos e cronogramas\n- Garantir o cumprimento das normas de segurança e qualidade\n\nRequisitos\n- Bacharelado em Engenharia Civil (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: AutoCAD, MS Project, budgeting, site supervision, structural analysis, Revit\n\nDesejável\n- PMP ou Six Sigma Green Belt\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_engineering_senior_pt",
+   "area": "ENGINEERING",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Engenharia civil, nível sênior\n\nSobre a vaga\nAtuar em obras residenciais e comerciais, do planejamento à entrega.\n\nResponsabilidades\n- Supervisionar obras e empresas contratadas\n- Elaborar orçamentos e cronogramas\n- Garantir o cumprimento das normas de segurança e qualidade\n\nRequisitos\n- Mestrado em Engenharia Civil (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: AutoCAD, MS Project, budgeting, site supervision, structural analysis, Revit\n\nDesejável\n- PMP ou Six Sigma Green Belt\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_accountant_junior_pt",
+   "area": "ACCOUNTANT",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Contabilidade, nível júnior\n\nSobre a vaga\nParticipar das rotinas contábeis e fiscais de uma empresa de médio porte.\n\nResponsabilidades\n- Elaborar demonstrações financeiras\n- Cuidar das obrigações fiscais e das conciliações\n- Apoiar auditorias internas e externas\n\nRequisitos\n- Bacharelado em Ciências Contábeis (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: financial statements, tax compliance, bank reconciliation, Excel, ERP systems, accounts payable\n\nDesejável\n- CPA ou CRC\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_accountant_pleno_pt",
+   "area": "ACCOUNTANT",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Contabilidade, nível pleno\n\nSobre a vaga\nParticipar das rotinas contábeis e fiscais de uma empresa de médio porte.\n\nResponsabilidades\n- Elaborar demonstrações financeiras\n- Cuidar das obrigações fiscais e das conciliações\n- Apoiar auditorias internas e externas\n\nRequisitos\n- Bacharelado em Ciências Contábeis (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: financial statements, tax compliance, bank reconciliation, Excel, ERP systems, accounts payable\n\nDesejável\n- CPA ou CRC\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_accountant_senior_pt",
+   "area": "ACCOUNTANT",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Contabilidade, nível sênior\n\nSobre a vaga\nParticipar das rotinas contábeis e fiscais de uma empresa de médio porte.\n\nResponsabilidades\n- Elaborar demonstrações financeiras\n- Cuidar das obrigações fiscais e das conciliações\n- Apoiar auditorias internas e externas\n\nRequisitos\n- Mestrado em Ciências Contábeis (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: financial statements, tax compliance, bank reconciliation, Excel, ERP systems, accounts payable\n\nDesejável\n- CPA ou CRC\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_hr_junior_pt",
+   "area": "HR",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Recursos humanos, nível júnior\n\nSobre a vaga\nApoiar todo o ciclo de gestão de pessoas: contratação, integração, desenvolvimento e desempenho.\n\nResponsabilidades\n- Conduzir processos de recrutamento e seleção\n- Organizar a integração e os programas de treinamento\n- Acompanhar indicadores de RH e avaliações de desempenho\n\nRequisitos\n- Bacharelado em Psicologia (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: recruitment, competency-based interviews, onboarding, HR metrics, labor law, performance reviews\n\nDesejável\n- SHRM-CP ou PHR\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_hr_pleno_pt",
+   "area": "HR",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Recursos humanos, nível pleno\n\nSobre a vaga\nApoiar todo o ciclo de gestão de pessoas: contratação, integração, desenvolvimento e desempenho.\n\nResponsabilidades\n- Conduzir processos de recrutamento e seleção\n- Organizar a integração e os programas de treinamento\n- Acompanhar indicadores de RH e avaliações de desempenho\n\nRequisitos\n- Bacharelado em Psicologia (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: recruitment, competency-based interviews, onboarding, HR metrics, labor law, performance reviews\n\nDesejável\n- SHRM-CP ou PHR\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_hr_senior_pt",
+   "area": "HR",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Recursos humanos, nível sênior\n\nSobre a vaga\nApoiar todo o ciclo de gestão de pessoas: contratação, integração, desenvolvimento e desempenho.\n\nResponsabilidades\n- Conduzir processos de recrutamento e seleção\n- Organizar a integração e os programas de treinamento\n- Acompanhar indicadores de RH e avaliações de desempenho\n\nRequisitos\n- Mestrado em Psicologia (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: recruitment, competency-based interviews, onboarding, HR metrics, labor law, performance reviews\n\nDesejável\n- SHRM-CP ou PHR\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_sales_junior_pt",
+   "area": "SALES",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Vendas B2B, nível júnior\n\nSobre a vaga\nAmpliar a carteira de clientes B2B e gerir contas-chave.\n\nResponsabilidades\n- Prospectar e qualificar novos clientes B2B\n- Negociar propostas e contratos\n- Gerir o funil de vendas no CRM\n\nRequisitos\n- Bacharelado em Administração (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: B2B sales, prospecting, negotiation, Salesforce, sales funnel, key accounts\n\nDesejável\n- Certified Sales Professional ou Salesforce Certified Administrator\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_sales_pleno_pt",
+   "area": "SALES",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Vendas B2B, nível pleno\n\nSobre a vaga\nAmpliar a carteira de clientes B2B e gerir contas-chave.\n\nResponsabilidades\n- Prospectar e qualificar novos clientes B2B\n- Negociar propostas e contratos\n- Gerir o funil de vendas no CRM\n\nRequisitos\n- Bacharelado em Administração (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: B2B sales, prospecting, negotiation, Salesforce, sales funnel, key accounts\n\nDesejável\n- Certified Sales Professional ou Salesforce Certified Administrator\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_sales_senior_pt",
+   "area": "SALES",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Vendas B2B, nível sênior\n\nSobre a vaga\nAmpliar a carteira de clientes B2B e gerir contas-chave.\n\nResponsabilidades\n- Prospectar e qualificar novos clientes B2B\n- Negociar propostas e contratos\n- Gerir o funil de vendas no CRM\n\nRequisitos\n- Mestrado em Administração (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: B2B sales, prospecting, negotiation, Salesforce, sales funnel, key accounts\n\nDesejável\n- Certified Sales Professional ou Salesforce Certified Administrator\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_healthcare_junior_pt",
+   "area": "HEALTHCARE",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Enfermagem, nível júnior\n\nSobre a vaga\nPrestar assistência de enfermagem na unidade de internação de um hospital geral.\n\nResponsabilidades\n- Prestar cuidados diretos e administrar medicamentos\n- Monitorar sinais vitais e atualizar prontuários\n- Orientar pacientes e familiares\n\nRequisitos\n- Bacharelado em Enfermagem (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: patient care, medication administration, triage, electronic health records, wound care, infection control\n\nDesejável\n- BLS ou ACLS\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_healthcare_pleno_pt",
+   "area": "HEALTHCARE",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Enfermagem, nível pleno\n\nSobre a vaga\nPrestar assistência de enfermagem na unidade de internação de um hospital geral.\n\nResponsabilidades\n- Prestar cuidados diretos e administrar medicamentos\n- Monitorar sinais vitais e atualizar prontuários\n- Orientar pacientes e familiares\n\nRequisitos\n- Bacharelado em Enfermagem (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: patient care, medication administration, triage, electronic health records, wound care, infection control\n\nDesejável\n- BLS ou ACLS\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_healthcare_senior_pt",
+   "area": "HEALTHCARE",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Enfermagem, nível sênior\n\nSobre a vaga\nPrestar assistência de enfermagem na unidade de internação de um hospital geral.\n\nResponsabilidades\n- Prestar cuidados diretos e administrar medicamentos\n- Monitorar sinais vitais e atualizar prontuários\n- Orientar pacientes e familiares\n\nRequisitos\n- Mestrado em Enfermagem (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: patient care, medication administration, triage, electronic health records, wound care, infection control\n\nDesejável\n- BLS ou ACLS\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_finance_junior_pt",
+   "area": "FINANCE",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Análise financeira, nível júnior\n\nSobre a vaga\nApoiar as decisões de planejamento com modelos financeiros, projeções e relatórios.\n\nResponsabilidades\n- Construir modelos e projeções financeiras\n- Analisar desvios orçamentários\n- Preparar relatórios e painéis para a gestão\n\nRequisitos\n- Bacharelado em Economia (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: financial modeling, valuation, Excel, Power BI, budgeting, variance analysis\n\nDesejável\n- CFA Level I ou CPA-20\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_finance_pleno_pt",
+   "area": "FINANCE",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Análise financeira, nível pleno\n\nSobre a vaga\nApoiar as decisões de planejamento com modelos financeiros, projeções e relatórios.\n\nResponsabilidades\n- Construir modelos e projeções financeiras\n- Analisar desvios orçamentários\n- Preparar relatórios e painéis para a gestão\n\nRequisitos\n- Bacharelado em Economia (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: financial modeling, valuation, Excel, Power BI, budgeting, variance analysis\n\nDesejável\n- CFA Level I ou CPA-20\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_finance_senior_pt",
+   "area": "FINANCE",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Análise financeira, nível sênior\n\nSobre a vaga\nApoiar as decisões de planejamento com modelos financeiros, projeções e relatórios.\n\nResponsabilidades\n- Construir modelos e projeções financeiras\n- Analisar desvios orçamentários\n- Preparar relatórios e painéis para a gestão\n\nRequisitos\n- Mestrado em Economia (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: financial modeling, valuation, Excel, Power BI, budgeting, variance analysis\n\nDesejável\n- CFA Level I ou CPA-20\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_designer_junior_pt",
+   "area": "DESIGNER",
+   "senioridade": "junior",
+   "idioma": "pt",
+   "texto": "Vaga: Design gráfico, nível júnior\n\nSobre a vaga\nCriar peças visuais para as campanhas impressas e digitais da marca.\n\nResponsabilidades\n- Criar layouts para mídia impressa e digital\n- Aplicar e evoluir a identidade visual\n- Preparar arquivos para a produção gráfica\n\nRequisitos\n- Bacharelado em Design Gráfico (ou área relacionada)\n- A partir de 1 ano de experiência na área\n- Habilidades: Adobe Photoshop, Adobe Illustrator, InDesign, Figma, branding, typography\n\nDesejável\n- Adobe Certified Professional ou Google UX Design Certificate\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_designer_pleno_pt",
+   "area": "DESIGNER",
+   "senioridade": "pleno",
+   "idioma": "pt",
+   "texto": "Vaga: Design gráfico, nível pleno\n\nSobre a vaga\nCriar peças visuais para as campanhas impressas e digitais da marca.\n\nResponsabilidades\n- Criar layouts para mídia impressa e digital\n- Aplicar e evoluir a identidade visual\n- Preparar arquivos para a produção gráfica\n\nRequisitos\n- Bacharelado em Design Gráfico (ou área relacionada)\n- A partir de 4 anos de experiência na área\n- Habilidades: Adobe Photoshop, Adobe Illustrator, InDesign, Figma, branding, typography\n\nDesejável\n- Adobe Certified Professional ou Google UX Design Certificate\n- Inglês avançado",
+   "gender_words": []
+  },
+  {
+   "id": "vaga_designer_senior_pt",
+   "area": "DESIGNER",
+   "senioridade": "senior",
+   "idioma": "pt",
+   "texto": "Vaga: Design gráfico, nível sênior\n\nSobre a vaga\nCriar peças visuais para as campanhas impressas e digitais da marca.\n\nResponsabilidades\n- Criar layouts para mídia impressa e digital\n- Aplicar e evoluir a identidade visual\n- Preparar arquivos para a produção gráfica\n\nRequisitos\n- Mestrado em Design Gráfico (ou área relacionada)\n- A partir de 8 anos de experiência na área\n- Habilidades: Adobe Photoshop, Adobe Illustrator, InDesign, Figma, branding, typography\n\nDesejável\n- Adobe Certified Professional ou Google UX Design Certificate\n- Inglês avançado",
+   "gender_words": []
+  }
+ ]
+}

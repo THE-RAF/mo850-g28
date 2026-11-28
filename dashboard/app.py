@@ -186,6 +186,22 @@ def h1_result(name: str):
     return data
 
 
+# ------------------------------------------------------------------ H2 results
+
+H2 = {"vagas": "h2_jobs.py"}
+
+
+@app.get("/api/h2/{name}")
+def h2_result(name: str):
+    """A result file of the H2 analysis (data/processed/h2/<name>.json), written by its script in src/."""
+    if name not in H2:
+        raise HTTPException(400, f"resultado desconhecido: {name}")
+    data = read_json(PROJECT / "h2" / f"{name}.json")
+    if data is None:
+        raise HTTPException(404, f"ainda não calculado: rode python src/{H2[name]}")
+    return data
+
+
 # ------------------------------------------------------------------ status, key, estimate
 
 def key_source() -> str | None:
