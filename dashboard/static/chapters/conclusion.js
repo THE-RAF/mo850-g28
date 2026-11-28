@@ -80,7 +80,7 @@ export function Conclusion() {
     <${Card} title="Limites">
       <ul class="limits">
         <li><b>Estudo exploratório, feito em pouco tempo.</b> Para um resultado acadêmico rigoroso, seria preciso revisão independente do código, validação humana dos textos e da neutralização, e replicação com outros modelos e dados.</li>
-        <li>Os 54–57% são o melhor de cerca de 100 tentativas por idioma: é uma estimativa otimista, e os testes de permutação não chegaram a terminar.</li>
+        <li>Os 54–57% são o melhor de cerca de 100 tentativas por idioma: uma estimativa otimista. Em inglês, um teste de permutação confirma um sinal pequeno quando se comparam as duas versões (57% contra 50% do acaso, p ≈ 0,01); um CV sozinho e o português não foram testados assim.</li>
         <li>Um só modelo gerador (Claude Haiku) e um só prompt; outro LLM pode escrever diferente.</li>
         <li>CVs sintéticos e só com fatos da vaga: o resultado não vale para CVs reais.</li>
         <li>Palavras reduzidas ao radical perdem estilo e sintaxe; um sinal só de estilo escaparia.</li>
