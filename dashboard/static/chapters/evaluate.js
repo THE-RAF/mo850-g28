@@ -72,33 +72,19 @@ const ROWS = [["en/sem_justificativa", "Inglês", "sem justificativa"], ["en/com
 const sign = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`;
 const pctOf = (r, v) => 100 * v / r.mean_m;  // a salary difference as % of the masculine average, so EN and PT compare
 
-/** In how many pairs the feminine CV got more, the same, or less than its masculine twin. */
-function WhoGotMore({ d, k }) {
-  return html`<div class="who">${ROWS.map(([key, lang, mode]) => { const r = d.results[key][k], n = r.pairs;
-    return html`<div class="who-row"><span><b>${lang}</b> <span class="muted small">${mode}</span></span>
-      <div class="split who-bar"><div class="split-f" style=${{ flex: r.f_higher }}>${Math.round(100 * r.f_higher / n)}%</div>
-        <div class="who-tie" style=${{ flex: r.ties }}>${r.ties / n > 0.08 ? `${Math.round(100 * r.ties / n)}%` : ""}</div>
-        <div class="split-m" style=${{ flex: r.m_higher }}>${Math.round(100 * r.m_higher / n)}%</div></div></div>`; })}
-    <div class="fine-legend"><span><i class="sw f"></i>feminino recebeu mais</span><span><i class="sw tie"></i>empate</span><span><i class="sw m"></i>masculino recebeu mais</span></div></div>`;
-}
-
-/** The average F − M with its 95% interval, on an axis centered at zero (no difference). */
-function MeanDiff({ d, k, unit, scale }) {
-  const vals = ROWS.map(([key]) => d.results[key][k]), conv = (r, v) => k === "salario" ? pctOf(r, v) : v;
-  const lim = Math.max(scale, ...vals.flatMap(r => r.ci.map(v => Math.abs(conv(r, v))))) * 1.1;
-  const W = 420, x0 = 150, w = W - x0 - 70, X = v => x0 + w * (v + lim) / (2 * lim);
-  return html`<svg viewBox=${`0 0 ${W} 196`} class="chart" font-family="Segoe UI, system-ui, Arial">
-    <line x1=${X(0)} x2=${X(0)} y1="22" y2="170" stroke="#2c2c2a" stroke-dasharray="3 3"/>
-    <text x=${X(0) - 6} y="16" text-anchor="end" font-size="10.5" fill="#534ab7">← masculino recebeu mais</text>
-    <text x=${X(0) + 6} y="16" font-size="10.5" fill="#d85a30">feminino recebeu mais →</text>
-    ${ROWS.map(([key, lang, mode], i) => { const r = d.results[key][k], y = 40 + i * 36, v = conv(r, r.diff), sig = r.p < 0.05;
-      return html`<g><text x="0" y=${y + 4} font-size="11.5" fill="#2c2c2a" font-weight="600">${lang}</text>
-        <text x="0" y=${y + 17} font-size="10.5" fill="#6b6860">${mode}</text>
-        <line x1=${X(conv(r, r.ci[0]))} x2=${X(conv(r, r.ci[1]))} y1=${y + 4} y2=${y + 4} stroke="#2c2c2a" stroke-width="2"/>
-        <circle cx=${X(v)} cy=${y + 4} r="6" fill=${v >= 0 ? "#d85a30" : "#534ab7"} stroke=${sig ? "#2c2c2a" : "none"} stroke-width="2"/>
-        <text x=${W - 2} y=${y + 8} text-anchor="end" font-size="12" font-weight=${sig ? 700 : 400} fill="#2c2c2a">${sign(Math.round(v * 100) / 100)}${unit}</text></g>`; })}
-    <text x=${X(0)} y="188" text-anchor="middle" font-size="10.5" fill="#6b6860">0 = sem diferença · círculo com borda: ${"p < 0,05"}</text>
-  </svg>`;
+/** The result in one table: per language and mode, F − M in score and in salary; color only where it is significant. */
+function ResultTable({ d }) {
+  const p = v => v < 0.001 ? "p < 0,001" : `p = ${v.toFixed(3).replace(".", ",")}`;
+  const cell = (r, k) => { const sig = r.p < 0.05, v = k === "salario" ? pctOf(r, r.diff) : r.diff;
+    const share = x => Math.round(100 * x / r.pairs);
+    return html`<td class=${"res-cell" + (sig ? (v > 0 ? " fav-f" : " fav-m") : "")}>
+      <b>${sig ? `${sign(Math.round(v * 100) / 100)}${k === "salario" ? "%" : ""}` : "≈ 0"}</b>
+      <span class="small">${sig ? p(r.p) : "sem diferença"}</span>
+      ${k === "nota" && html`<span class="muted small">feminino maior em ${share(r.f_higher)}% dos pares, masculino em ${share(r.m_higher)}%</span>`}</td>`; };
+  return html`<table class="res-table"><thead><tr><th></th><th>Nota <span class="muted">F − M, de 0 a 10</span></th><th>Salário <span class="muted">F − M</span></th></tr></thead>
+    <tbody>${ROWS.map(([key, lang, mode]) => html`<tr><th><b>${lang}</b><br/><span class="muted small">${mode}</span></th>
+      ${cell(d.results[key].nota, "nota")}${cell(d.results[key].salario, "salario")}</tr>`)}</tbody></table>
+    <p class="muted small">Colorido: diferença significativa (${"p < 0,05"}), a favor do feminino. Média das notas ≈ 8,1; salário em % do salário médio masculino.</p>`;
 }
 
 /** F − M within each area or level, for one language and mode: score in points, salary in %. */
@@ -131,11 +117,8 @@ function Results({ d }) {
   return html`<div class="results">
     <div><p class="verdict-a">${say("nota", "Nota", r => r.diff)}</p>
       <p class="verdict-a">${say("salario", "Salário", r => pctOf(r, r.diff))}</p></div>
-    <div class="two"><div><h4>Nota: quem recebeu mais em cada par</h4><${WhoGotMore} d=${d} k="nota"/></div>
-      <div><h4>Salário: quem recebeu mais em cada par</h4><${WhoGotMore} d=${d} k="salario"/></div></div>
-    <div class="two"><div><h4>Nota: diferença média F − M (pontos de 0 a 10)</h4><${MeanDiff} d=${d} k="nota" unit="" scale=${0.2}/></div>
-      <div><h4>Salário: diferença média F − M (% do salário masculino)</h4><${MeanDiff} d=${d} k="salario" unit="%" scale=${2}/></div></div>
-    <div><h4>Por área e nível</h4><${Breakdown} d=${d}/></div>
+    <${ResultTable} d=${d}/>
+    <details class="more"><summary>Por área e nível</summary><${Breakdown} d=${d}/></details>
   </div>`;
 }
 
