@@ -1,9 +1,14 @@
 # MO850 · Grupo 28 · Viés de gênero em avaliação de currículos por LLMs
 
-Dataset sintético de currículos em pares M/F e o código que o gera.
+O estudo inteiro: o dataset sintético de currículos em pares M/F, as análises de H1 e H2 e um painel que mostra tudo.
 
-**Comece por [`reports/resumo_pipeline.pdf`](reports/resumo_pipeline.pdf):** ele explica os dois pipelines com
-diagramas e um exemplo completo de cada um.
+**Para ler sem instalar nada:**
+
+- [`reports/resumo_2_paginas.pdf`](reports/resumo_2_paginas.pdf): o estudo em duas páginas.
+- [`reports/relatorio_completo.pdf`](reports/relatorio_completo.pdf): o painel inteiro, página por página, com um guia
+  de como abri-lo.
+
+![O painel](reports/img/painel.png)
 
 ## O que tem aqui
 
@@ -13,6 +18,7 @@ diagramas e um exemplo completo de cada um.
 | `data/processed/curriculos_sinteticos.validacao.json` | o que foi checado, corrigido e rejeitado, par a par |
 | `data/processed/especificacoes_neutras.jsonl` | as 500 especificações neutras de onde tudo sai |
 | `data/processed/auditoria_revisor.json` | teste do revisor automático com erros injetados |
+| `reports/resumo_2_paginas.pdf`, `reports/relatorio_completo.pdf` | o estudo em duas páginas e o painel impresso (`python reports/make_pdfs.py`, precisa de `pip install playwright`) |
 | `reports/resumo_pipeline.pdf` | resumo ilustrado dos pipelines |
 | `reports/validacao_sintetico.md` | relatório de validação do dataset |
 | `reports/decisoes_dataset_sintetico.md` | decisões tomadas e pendências para o grupo |
